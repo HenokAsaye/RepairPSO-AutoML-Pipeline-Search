@@ -48,7 +48,7 @@ Methods: `RS`, `TPE`, `GA`, `PSO` (Repair-PSO), the external baseline `TPOT`, an
 
 ## How to run
 
-Python 3.10 or newer (the paper used 3.12.16). On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`.
+Python 3.10 to 3.13 (the paper used 3.12.16; `tpot==1.1.0` does not install on Python 3.14). On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`.
 
 ```bash
 python3 -m venv .venv
