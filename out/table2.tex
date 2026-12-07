@@ -1,0 +1,29 @@
+\begin{tabular}{lcccccccc}
+\toprule
+Method & Mean $f$ & Std & Best $f$ & Gap (pp) & Test BA & Test AUC & $p$ & $p_{\text{Holm}}$ \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{blood-transfusion (OpenML 1464)} --- best-known fitness $f^\ast=0.2280$} \\
+\midrule
+Random Search & 0.2460 & $\pm$0.0051 & 0.2373 & 1.80 & 0.579 & 0.7646 & $0.477$ & $0.954$ \\
+TPE (from scratch) & 0.2424 & $\pm$0.0040 & 0.2359 & 1.44 & 0.599 & 0.7638 & $<0.001$ & $<0.001$ \\
+GA (from scratch) & 0.2461 & $\pm$0.0056 & 0.2361 & 1.81 & 0.585 & 0.7670 & $0.529$ & $0.954$ \\
+TPOT (graph)$^\dagger$ & 0.2441 & $\pm$0.0067 & 0.2280 & 1.61 & 0.642 & 0.7624 & $0.045$ & $0.135$ \\
+\textbf{Repair-PSO (ours)} & 0.2470 & $\pm$0.0043 & 0.2381 & 1.90 & 0.574 & 0.7644 & Reference & Reference \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{credit-g (OpenML 31)} --- best-known fitness $f^\ast=0.1947$} \\
+\midrule
+Random Search & 0.2175 & $\pm$0.0062 & 0.2009 & 2.27 & 0.617 & 0.7593 & $0.002$ & $0.007$ \\
+TPE (from scratch) & 0.2171 & $\pm$0.0036 & 0.2124 & 2.23 & 0.601 & 0.7717 & $0.009$ & $0.028$ \\
+GA (from scratch) & 0.2158 & $\pm$0.0081 & 0.2021 & 2.11 & 0.598 & 0.7651 & $0.191$ & $0.191$ \\
+TPOT (graph)$^\dagger$ & 0.2088 & $\pm$0.0060 & 0.1947 & 1.41 & 0.647 & 0.7705 & $0.015$ & $0.029$ \\
+\textbf{Repair-PSO (ours)} & 0.2133 & $\pm$0.0061 & 0.2027 & 1.85 & 0.622 & 0.7566 & Reference & Reference \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{vehicle (OpenML 54)} --- best-known fitness $f^\ast=0.0438$} \\
+\midrule
+Random Search & 0.0715 & $\pm$0.0065 & 0.0479 & 2.78 & 0.829 & 0.9584 & $0.020$ & $0.052$ \\
+TPE (from scratch) & 0.0688 & $\pm$0.0055 & 0.0501 & 2.50 & 0.832 & 0.9583 & $1.000$ & $1.000$ \\
+GA (from scratch) & 0.0724 & $\pm$0.0090 & 0.0470 & 2.86 & 0.816 & 0.9541 & $0.017$ & $0.052$ \\
+TPOT (graph)$^\dagger$ & 0.0533 & $\pm$0.0073 & 0.0438 & 0.95 & 0.837 & 0.9605 & $<0.001$ & $<0.001$ \\
+\textbf{Repair-PSO (ours)} & 0.0670 & $\pm$0.0080 & 0.0474 & 2.33 & 0.816 & 0.9529 & Reference & Reference \\
+\bottomrule
+\end{tabular}

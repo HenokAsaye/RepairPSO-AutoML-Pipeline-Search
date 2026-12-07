@@ -1,0 +1,29 @@
+\begin{tabular}{lp{5.6cm}cccc}
+\toprule
+ID & Configuration & Mean $f$ & Performance loss & $p$ & $p_{\text{Holm}}$ \\
+\midrule
+\multicolumn{6}{l}{\textit{blood-transfusion (OpenML 1464)}} \\
+\midrule
+Full Repair-PSO & Complete method (all components) & 0.2470 & Reference & -- & -- \\
+V1 & without dynamic inertia decay ($w_t=0.65$ constant) & 0.2446 & -0.98\% (improved) & $0.043$ & $0.171$ \\
+V2 & without boundary repair (step 1 of $R$) & 0.2472 & +0.09\% (degraded) & $0.746$ & $1.000$ \\
+V3 & without acyclicity and budget repair (infeasible $\Rightarrow L=1$) & 0.2464 & -0.27\% (improved) & $0.328$ & $0.985$ \\
+V4 & without the mutation step ($p_m=0$) & 0.2473 & +0.12\% (degraded) & $1.000$ & $1.000$ \\
+\midrule
+\multicolumn{6}{l}{\textit{credit-g (OpenML 31)}} \\
+\midrule
+Full Repair-PSO & Complete method (all components) & 0.2133 & Reference & -- & -- \\
+V1 & without dynamic inertia decay ($w_t=0.65$ constant) & 0.2104 & -1.35\% (improved) & $0.184$ & $0.657$ \\
+V2 & without boundary repair (step 1 of $R$) & 0.2111 & -1.00\% (improved) & $0.164$ & $0.657$ \\
+V3 & without acyclicity and budget repair (infeasible $\Rightarrow L=1$) & 0.2162 & +1.39\% (degraded) & $0.318$ & $0.657$ \\
+V4 & without the mutation step ($p_m=0$) & 0.2140 & +0.36\% (degraded) & $0.516$ & $0.657$ \\
+\midrule
+\multicolumn{6}{l}{\textit{vehicle (OpenML 54)}} \\
+\midrule
+Full Repair-PSO & Complete method (all components) & 0.0670 & Reference & -- & -- \\
+V1 & without dynamic inertia decay ($w_t=0.65$ constant) & 0.0674 & +0.50\% (degraded) & $1.000$ & $1.000$ \\
+V2 & without boundary repair (step 1 of $R$) & 0.0703 & +4.91\% (degraded) & $0.119$ & $0.357$ \\
+V3 & without acyclicity and budget repair (infeasible $\Rightarrow L=1$) & 0.0754 & +12.50\% (degraded) & $0.002$ & $0.008$ \\
+V4 & without the mutation step ($p_m=0$) & 0.0675 & +0.70\% (degraded) & $0.952$ & $1.000$ \\
+\bottomrule
+\end{tabular}
