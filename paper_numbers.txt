@@ -1,0 +1,77 @@
+1950 runs
+final     RPSO 0.1477 vs RS     0.1497  rel  +1.31%  pooled p 3.92e-03  Holm 1.18e-02  RPSO better in 87/150
+final     RPSO 0.1477 vs TPE    0.1478  rel  +0.05%  pooled p 8.52e-01  Holm 1.00e+00  RPSO better in 77/150
+final     RPSO 0.1477 vs GA     0.1476  rel  -0.08%  pooled p 7.24e-01  Holm 1.00e+00  RPSO better in 73/150
+final     RPSO 0.1477 vs SMAC   0.1552  rel  +4.84%  pooled p 2.40e-18  Holm 9.60e-18  RPSO better in 132/150
+final     RPSO 0.1477 vs TPOT   0.1658  rel +10.93%  pooled p 9.91e-24  Holm 4.95e-23  RPSO better in 138/150
+final     RPSO 0.1477 vs NOPROJ 0.1463  rel  -0.96%  pooled p 8.11e-03  Holm 3.25e-02  RPSO better in 55/150
+final     RPSO 0.1477 vs NOVS   0.1478  rel  +0.06%  pooled p 6.61e-01  Holm 1.00e+00  RPSO better in 71/150
+final     RPSO 0.1477 vs NOSH   0.1437  rel  -2.81%  pooled p 1.15e-08  Holm 8.02e-08  RPSO better in 45/150
+final     RPSO 0.1477 vs P1     0.1438  rel  -2.71%  pooled p 7.98e-07  Holm 4.79e-06  RPSO better in 49/150
+final     RPSO 0.1477 vs DP     0.1481  rel  +0.24%  pooled p 6.71e-01  Holm 1.00e+00  RPSO better in 79/150
+final     RPSO 0.1477 vs SP     0.1495  rel  +1.21%  pooled p 3.42e-03  Holm 1.71e-02  RPSO better in 87/150
+final     RPSO 0.1477 vs DE     0.1477  rel  -0.01%  pooled p 7.95e-01  Holm 1.00e+00  RPSO better in 73/150
+
+test_auc  RPSO 0.8421 vs RS     0.8453  rel  +0.38%  pooled p 3.67e-02  Holm 1.47e-01  RPSO better in 68/150
+test_auc  RPSO 0.8421 vs TPE    0.8476  rel  +0.65%  pooled p 5.78e-04  Holm 2.89e-03  RPSO better in 59/150
+test_auc  RPSO 0.8421 vs GA     0.8453  rel  +0.38%  pooled p 1.56e-01  Holm 2.22e-01  RPSO better in 70/150
+test_auc  RPSO 0.8421 vs SMAC   0.8446  rel  +0.29%  pooled p 1.11e-01  Holm 2.22e-01  RPSO better in 67/150
+test_auc  RPSO 0.8421 vs TPOT   0.8452  rel  +0.37%  pooled p 4.73e-02  Holm 1.47e-01  RPSO better in 63/150
+test_auc  RPSO 0.8421 vs NOPROJ 0.8433  rel  +0.14%  pooled p 5.45e-01  Holm 1.00e+00  RPSO better in 72/150
+test_auc  RPSO 0.8421 vs NOVS   0.8444  rel  +0.27%  pooled p 5.58e-02  Holm 3.90e-01  RPSO better in 62/150
+test_auc  RPSO 0.8421 vs NOSH   0.8416  rel  -0.06%  pooled p 3.80e-01  Holm 1.00e+00  RPSO better in 79/150
+test_auc  RPSO 0.8421 vs P1     0.8423  rel  +0.02%  pooled p 9.07e-01  Holm 1.00e+00  RPSO better in 74/150
+test_auc  RPSO 0.8421 vs DP     0.8436  rel  +0.18%  pooled p 6.14e-01  Holm 1.00e+00  RPSO better in 74/150
+test_auc  RPSO 0.8421 vs SP     0.8429  rel  +0.10%  pooled p 7.05e-01  Holm 1.00e+00  RPSO better in 76/150
+test_auc  RPSO 0.8421 vs DE     0.8439  rel  +0.21%  pooled p 1.87e-01  Holm 1.00e+00  RPSO better in 69/150
+
+test_acc  RPSO 0.7851 vs RS     0.7919  rel  +0.87%  pooled p 2.05e-03  Holm 8.21e-03  RPSO better in 54/150
+test_acc  RPSO 0.7851 vs TPE    0.7922  rel  +0.90%  pooled p 3.60e-04  Holm 1.80e-03  RPSO better in 49/150
+test_acc  RPSO 0.7851 vs GA     0.7897  rel  +0.59%  pooled p 3.06e-02  Holm 3.06e-02  RPSO better in 55/150
+test_acc  RPSO 0.7851 vs SMAC   0.7896  rel  +0.57%  pooled p 7.83e-03  Holm 1.57e-02  RPSO better in 54/150
+test_acc  RPSO 0.7851 vs TPOT   0.7692  rel  -2.06%  pooled p 2.33e-03  Holm 8.21e-03  RPSO better in 87/150
+test_acc  RPSO 0.7851 vs NOPROJ 0.7907  rel  +0.72%  pooled p 3.71e-03  Holm 2.59e-02  RPSO better in 52/150
+test_acc  RPSO 0.7851 vs NOVS   0.7873  rel  +0.28%  pooled p 1.63e-01  Holm 4.90e-01  RPSO better in 66/150
+test_acc  RPSO 0.7851 vs NOSH   0.7893  rel  +0.53%  pooled p 1.90e-02  Holm 1.14e-01  RPSO better in 50/150
+test_acc  RPSO 0.7851 vs P1     0.7888  rel  +0.47%  pooled p 4.30e-02  Holm 1.72e-01  RPSO better in 57/150
+test_acc  RPSO 0.7851 vs DP     0.7852  rel  +0.02%  pooled p 8.93e-01  Holm 1.00e+00  RPSO better in 65/150
+test_acc  RPSO 0.7851 vs SP     0.7841  rel  -0.12%  pooled p 7.88e-01  Holm 1.00e+00  RPSO better in 68/150
+test_acc  RPSO 0.7851 vs DE     0.7887  rel  +0.46%  pooled p 2.97e-02  Holm 1.49e-01  RPSO better in 56/150
+
+test_bacc RPSO 0.6978 vs RS     0.7107  rel  +1.81%  pooled p 5.75e-04  Holm 2.30e-03  RPSO better in 55/150
+test_bacc RPSO 0.6978 vs TPE    0.7112  rel  +1.88%  pooled p 1.45e-04  Holm 7.27e-04  RPSO better in 54/150
+test_bacc RPSO 0.6978 vs GA     0.7069  rel  +1.28%  pooled p 5.99e-03  Holm 1.20e-02  RPSO better in 56/150
+test_bacc RPSO 0.6978 vs SMAC   0.7097  rel  +1.67%  pooled p 1.38e-03  Holm 4.15e-03  RPSO better in 55/150
+test_bacc RPSO 0.6978 vs TPOT   0.7064  rel  +1.21%  pooled p 2.50e-02  Holm 2.50e-02  RPSO better in 62/150
+test_bacc RPSO 0.6978 vs NOPROJ 0.7103  rel  +1.76%  pooled p 4.22e-04  Holm 2.95e-03  RPSO better in 54/150
+test_bacc RPSO 0.6978 vs NOVS   0.7017  rel  +0.54%  pooled p 2.04e-01  Holm 6.12e-01  RPSO better in 71/150
+test_bacc RPSO 0.6978 vs NOSH   0.7061  rel  +1.17%  pooled p 4.06e-03  Holm 2.44e-02  RPSO better in 53/150
+test_bacc RPSO 0.6978 vs P1     0.7056  rel  +1.10%  pooled p 1.70e-02  Holm 8.52e-02  RPSO better in 58/150
+test_bacc RPSO 0.6978 vs DP     0.6978  rel  -0.01%  pooled p 6.82e-01  Holm 1.00e+00  RPSO better in 70/150
+test_bacc RPSO 0.6978 vs SP     0.6963  rel  -0.22%  pooled p 5.20e-01  Holm 1.00e+00  RPSO better in 77/150
+test_bacc RPSO 0.6978 vs DE     0.7031  rel  +0.75%  pooled p 2.60e-02  Holm 1.04e-01  RPSO better in 59/150
+
+time (s) at which Repair-PSO's mean best-so-far curve reaches each method's final mean (n/r = not within W):
+  blood_transfusion  RS n/r | TPE n/r | GA n/r | SMAC 16.0 | TPOT 0.5 | DP n/r | SP 32.0
+  credit_g           RS 20.0 | TPE 20.5 | GA 35.5 | SMAC 7.0 | TPOT 4.0 | DP 34.5 | SP 34.5
+  vehicle            RS 27.0 | TPE n/r | GA 37.5 | SMAC 12.5 | TPOT 16.5 | DP 34.0 | SP 22.5
+  diabetes           RS n/r | TPE n/r | GA n/r | SMAC 12.5 | TPOT 1.0 | DP n/r | SP n/r
+  qsar_biodeg        RS 14.0 | TPE 32.5 | GA 34.5 | SMAC 7.5 | TPOT 0.5 | DP 31.0 | SP 32.0
+
+evaluations per run (mean): full-fidelity / low-fidelity
+  blood_transfusion  RS 1892/0  TPE 1883/0  GA 2927/0  SMAC 82/0  TPOT 40/0  RPSO 333/1906  NOSH 1956/0
+  credit_g           RS 696/0  TPE 1273/0  GA 1179/0  SMAC 75/0  TPOT 33/0  RPSO 194/1068  NOSH 827/0
+  vehicle            RS 752/0  TPE 689/0  GA 797/0  SMAC 74/0  TPOT 31/0  RPSO 171/934  NOSH 872/0
+  diabetes           RS 1570/0  TPE 1451/0  GA 1658/0  SMAC 78/0  TPOT 37/0  RPSO 326/1867  NOSH 1629/0
+  qsar_biodeg        RS 747/0  TPE 1140/0  GA 1858/0  SMAC 75/0  TPOT 33/0  RPSO 323/1844  NOSH 1581/0
+
+measured training cost: full evaluation (from A3, no rungs) and low-fidelity evaluation (from Repair-PSO)
+  blood_transfusion  full 30.5 ms, low 26.0 ms, ratio 0.85
+  credit_g           full 72.3 ms, low 42.9 ms, ratio 0.59
+  vehicle            full 68.6 ms, low 51.5 ms, ratio 0.75
+  diabetes           full 36.7 ms, low 25.6 ms, ratio 0.70
+  qsar_biodeg        full 37.8 ms, low 25.8 ms, ratio 0.68
+
+share of candidates infeasible before projection (pooled): {'RS': 79.9, 'TPE': 29.3, 'GA': 3.9, 'SMAC': 78.0, 'RPSO': 35.5}
+per dataset, Repair-PSO: {'blood_transfusion': 34.7, 'credit_g': 41.2, 'vehicle': 47.6, 'diabetes': 32.1, 'qsar_biodeg': 30.4}
+TPOT runs repeated: 1  failed: 0
