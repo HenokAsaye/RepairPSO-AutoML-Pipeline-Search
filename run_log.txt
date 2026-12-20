@@ -1,38 +1,197 @@
-0 runs already in results.jsonl; 720 to go, 8 in parallel
-  20/720 runs done
-  40/720 runs done
-  60/720 runs done
-  80/720 runs done
-  100/720 runs done
-  120/720 runs done
-  140/720 runs done
-  160/720 runs done
-  180/720 runs done
-  200/720 runs done
-  220/720 runs done
-  240/720 runs done
-  260/720 runs done
-  280/720 runs done
-  300/720 runs done
-  320/720 runs done
-  340/720 runs done
-  360/720 runs done
-  380/720 runs done
-  400/720 runs done
-  420/720 runs done
-  440/720 runs done
-  460/720 runs done
-  480/720 runs done
-  500/720 runs done
-  520/720 runs done
-  540/720 runs done
-  560/720 runs done
-  580/720 runs done
-  600/720 runs done
-  620/720 runs done
-  640/720 runs done
-  660/720 runs done
-  680/720 runs done
-  700/720 runs done
-  720/720 runs done
-ALL DONE; new runs: 720
+0 runs already in results.jsonl; 1950 to go, 6 in parallel, W = 60 s
+2026-12-18 03:32:09,004 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-a375e4935968bca3ad56dee3da5bfb3e')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  25/1950 runs done, 5.0 min
+2026-12-18 03:37:18,789 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-e78a7d51e36b0aab3db157bbc617299a')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  50/1950 runs done, 9.0 min
+2026-12-18 03:43:26,671 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-78dc445fd3d1485808fcb82877d3524b')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  75/1950 runs done, 13.0 min
+  100/1950 runs done, 17.1 min
+  125/1950 runs done, 21.4 min
+  150/1950 runs done, 25.7 min
+  175/1950 runs done, 30.0 min
+  200/1950 runs done, 34.1 min
+  225/1950 runs done, 38.3 min
+2026-12-18 04:10:21,454 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-c676960c22f5e0a844506c068926aeac')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 04:13:13,735 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-907f961e992b612befda07ddc177df92')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  250/1950 runs done, 42.5 min
+  275/1950 runs done, 46.5 min
+  300/1950 runs done, 50.9 min
+2026-12-18 04:25:28,222 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-49b684366e4ed6394af50c065a48c3c3')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  325/1950 runs done, 55.3 min
+  350/1950 runs done, 59.4 min
+  375/1950 runs done, 63.6 min
+  400/1950 runs done, 67.8 min
+2026-12-18 04:41:49,334 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-856082317151841728da02494463a9e4')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  425/1950 runs done, 72.0 min
+2026-12-18 04:45:00,284 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-1b6bcfeb46de48d1f0b3566af623b379')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 04:46:03,725 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-a53f80de061196c223e3625d99d4bbb5')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  450/1950 runs done, 76.0 min
+  475/1950 runs done, 80.6 min
+  500/1950 runs done, 84.7 min
+  525/1950 runs done, 89.0 min
+2026-12-18 05:03:07,413 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-fb2569ebb860628106b3ace7780ee144')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  550/1950 runs done, 93.1 min
+2026-12-18 05:07:15,025 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-16eab9af91c88bc7d9d67ecd3b291b02')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  575/1950 runs done, 97.2 min
+  600/1950 runs done, 101.4 min
+2026-12-18 05:13:08,260 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-f1686ab04eeef3b7a1410ccc3314236a')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 05:16:35,518 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-6ba0342cb1186dded5a88f0ec33b3bd2')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  625/1950 runs done, 106.0 min
+  650/1950 runs done, 110.3 min
+  675/1950 runs done, 114.3 min
+2026-12-18 05:26:37,992 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-67f27e62ea7dc42ea4aaa7c82e008f04')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  700/1950 runs done, 118.4 min
+2026-12-18 05:30:19,927 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-597585d55e7c5e449613f121b25fd6cc')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 05:30:32,290 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-3e436f11ef99f664adf7ab85bd2f9d77')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  725/1950 runs done, 122.8 min
+=== resumed Fri Dec 18 06:38:16 PM EAT 2026 ===
+743 runs already in results.jsonl; 1207 to go, 6 in parallel, W = 60 s
+2026-12-18 18:39:27,100 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-38183b57a7917ae9a2d2455e15de491f')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 18:40:25,329 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-e026c44263ae4e13e2cc5ff12b67b0ca')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  25/1207 runs done, 82.1 min
+  50/1207 runs done, 108.0 min
+2026-12-18 20:26:24,713 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-9d81117dc737a5a59145292933527ffe')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  75/1207 runs done, 112.1 min
+  100/1207 runs done, 116.1 min
+2026-12-18 20:38:31,716 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-499e9ebcd28725e9270b39762c479f47')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  125/1207 runs done, 120.3 min
+  150/1207 runs done, 124.6 min
+2026-12-18 20:45:32,983 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-dfb07d5ea55adb2cfa395162c1641631')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  175/1207 runs done, 129.1 min
+  200/1207 runs done, 133.3 min
+2026-12-18 20:52:57,486 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-82de507859110f5cb8928fe2994937cb')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 20:54:31,432 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-5b9a4d10ecb6f96ac995d689dc1de725')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/home/henok/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/run.py", line 59, in _work
+    t = time.time(); r = run_one(_PROBS[ds], ds, m, seed, W)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/run.py", line 33, in run_one
+    if m == "TPOT": return sb.tpot(P, s, W)
+                           ^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/sota_baselines.py", line 57, in tpot
+    est.fit(P.Xtr, P.ytr)
+  File "/home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/tpot/tpot_estimator/templates/tpottemplates.py", line 568, in fit
+    return super().fit(X,y)
+           ^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/tpot/tpot_estimator/estimator.py", line 766, in fit
+    self._evolver_instance.optimize()
+  File "/home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/tpot/evolvers/base_evolver.py", line 513, in optimize
+    raise Exception("No individuals could be evaluated in the initial population as the max_eval_mins time limit was reached before any individuals could be evaluated.")
+Exception: No individuals could be evaluated in the initial population as the max_eval_mins time limit was reached before any individuals could be evaluated.
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/henok/selected_new_assignment/submission/code/run.py", line 79, in <module>
+    for r in pool.imap_unordered(_work, todo):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/henok/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+  File "/home/henok/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/run.py", line 59, in _work
+    t = time.time(); r = run_one(_PROBS[ds], ds, m, seed, W)
+      ^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/run.py", line 33, in run_one
+    if m == "TPOT": return sb.tpot(P, s, W)
+  ^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/sota_baselines.py", line 57, in tpot
+    est.fit(P.Xtr, P.ytr)
+  ^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/tpot/tpot_estimator/templates/tpottemplates.py", line 568, in fit
+    return super().fit(X,y)
+  ^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/tpot/tpot_estimator/estimator.py", line 766, in fit
+    self._evolver_instance.optimize()
+  ^^^^^^^^^^^^^^^^^
+  File "/home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/tpot/evolvers/base_evolver.py", line 513, in optimize
+    raise Exception("No individuals could be evaluated in the initial population as the max_eval_mins time limit was reached before any individuals could be evaluated.")
+
+Exception: No individuals could be evaluated in the initial population as the max_eval_mins time limit was reached before any individuals could be evaluated.
+.venv/bin/python failed with exit status 1.
+=== resumed Fri Dec 18 10:15:41 PM EAT 2026 (TPOT retry fix) ===
+959 runs already in results.jsonl; 991 to go, 6 in parallel, W = 60 s
+2026-12-18 22:19:58,174 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-0107b9c812577038cbc56b69daf422bc')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  25/991 runs done, 5.0 min
+2026-12-18 22:23:58,839 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-61703359df59b64c384ab90c2cb821f6')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  50/991 runs done, 9.1 min
+2026-12-18 22:25:26,041 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-a2cd574290d516999fca1275e95fb5bc')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  75/991 runs done, 13.2 min
+  100/991 runs done, 17.2 min
+2026-12-18 22:33:56,278 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-025950d2cc6b3d08f4225a2219ed2047')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  125/991 runs done, 21.3 min
+  150/991 runs done, 26.2 min
+  175/991 runs done, 30.4 min
+  200/991 runs done, 34.4 min
+  225/991 runs done, 38.5 min
+2026-12-18 22:56:14,620 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-11e51780279389b8c41cc2dcff0acd61')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-18 22:57:28,203 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-95915a9de055faf4779e272734f24014')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  250/991 runs done, 43.0 min
+  275/991 runs done, 47.4 min
+  300/991 runs done, 51.6 min
+  325/991 runs done, 542.4 min
+  350/991 runs done, 546.5 min
+  375/991 runs done, 550.6 min
+  400/991 runs done, 554.6 min
+2026-12-19 07:34:29,459 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-9444ddce48836a310372b12fd7ccec3b')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  425/991 runs done, 559.3 min
+2026-12-19 07:38:34,729 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-52435118f4426de69b66348095780b42')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  450/991 runs done, 563.5 min
+2026-12-19 07:41:42,039 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-adb653c90854652df5304b1d578eec9f')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  475/991 runs done, 567.7 min
+  500/991 runs done, 572.3 min
+2026-12-19 07:51:08,463 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-725fe9fe9ad1b2569fd9977a87823c35')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  525/991 runs done, 576.5 min
+2026-12-19 07:52:18,447 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-f6525532532be799c6894f84f893ce31')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  550/991 runs done, 580.5 min
+  575/991 runs done, 584.7 min
+  600/991 runs done, 588.8 min
+2026-12-19 08:06:31,536 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-09deba9205b203d144f7eeed74450362')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 08:07:18,362 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-aa5cb8e1f2d78ed9a8d5aa9a144360e5')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  625/991 runs done, 593.1 min
+  650/991 runs done, 597.4 min
+2026-12-19 08:14:53,130 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-948c8360fa1ed675f140f4fe44e01d13')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  675/991 runs done, 601.6 min
+2026-12-19 08:18:41,268 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-021f3171acb604052ec70cf186066f81')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 08:19:03,770 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-c772d3aea9dbe138d69713e2d1c8ac09')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  700/991 runs done, 605.8 min
+2026-12-19 08:24:35,340 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-3e1f4a38a153e542aff94b37ac967d14')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 08:25:47,590 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-e3c6de77bbdf9e83249f297b4687ec97')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  725/991 runs done, 610.2 min
+2026-12-19 08:27:06,848 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-d2257fd32cac499ef2238ffa33ae0939')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  750/991 runs done, 614.5 min
+  775/991 runs done, 618.6 min
+2026-12-19 08:36:01,332 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-1cc1cc6262bb985fd7943694e9ed8ccb')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 08:37:25,934 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-be25d1406bf6b94bee4a75162e8e22ea')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  800/991 runs done, 622.8 min
+2026-12-19 08:42:39,377 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-cd892caa4004073cdc3bfaa727e96589')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  825/991 runs done, 627.0 min
+  850/991 runs done, 631.1 min
+  875/991 runs done, 635.7 min
+  900/991 runs done, 639.7 min
+2026-12-19 08:57:55,426 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-27de94b275ec2764d4b03408ad7f5e19')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  925/991 runs done, 643.9 min
+2026-12-19 09:00:30,955 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-087dfaf65facbdf6205ae00028d975b8')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 09:01:06,738 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-de2ffc6f4ef0922e0fd98fc8d25bf36d')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 09:02:46,288 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-3d58f93c0501ac130f5746c0d6f76582')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+2026-12-19 09:03:42,053 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-0c0deaaa200621f6a97124e2fb6df017')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  950/991 runs done, 648.1 min
+  975/991 runs done, 652.5 min
+  991/991 runs done, 655.1 min
+ALL DONE; new runs: 991
+=== rerun of 18 suspend-affected runs Sat Dec 19 09:12:01 AM EAT 2026 ===
+1932 runs already in results.jsonl; 18 to go, 6 in parallel, W = 60 s
+2026-12-19 09:14:14,090 - distributed.worker.state_machine - WARNING - Async instruction for <Task cancelled name="execute('eval_objective_list-caab1c4677f15616a7ecd882459dd150')" coro=<Worker.execute() done, defined at /home/henok/selected_new_assignment/submission/code/.venv/lib/python3.12/site-packages/distributed/worker_state_machine.py:3606>> ended with CancelledError
+  18/18 runs done, 3.7 min
+ALL DONE; new runs: 18
+=== rerun of 9 runs around the 13-s suspend at 18:42 Sat Dec 19 09:20:10 AM EAT 2026 ===
+1941 runs already in results.jsonl; 9 to go, 6 in parallel, W = 60 s
+  9/9 runs done, 2.0 min
+ALL DONE; new runs: 9
