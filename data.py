@@ -1,4 +1,4 @@
-"""Datasets of the OpenML AutoML Benchmark (AMLB, OpenML study 271) used in the experiments.
+"""Datasets of the OpenML-CC18 suite used in the experiments (three of them are also in the AutoML Benchmark).
 Imputation and categorical encoding are applied once before the search (Section 3.1), so every
 pipeline operator receives a numeric matrix. Downloads are cached in openml_cache/."""
 import os, numpy as np, pandas as pd
@@ -6,8 +6,9 @@ from sklearn.datasets import fetch_openml
 from sklearn.model_selection import train_test_split, StratifiedKFold
 from pipeline import Problem
 
-# name -> OpenML data id; all three belong to the AMLB classification suite (study 271)
-OPENML_IDS = {"blood_transfusion": 1464, "credit_g": 31, "vehicle": 54}
+# name -> OpenML data id. All five belong to the OpenML-CC18 benchmark suite (study 99); the first three are also
+# in the AutoML Benchmark (AMLB, study 271) and were used in Phase 1.
+OPENML_IDS = {"blood_transfusion": 1464, "credit_g": 31, "vehicle": 54, "diabetes": 37, "qsar_biodeg": 1494}
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openml_cache")
 
 def load_xy(name):
