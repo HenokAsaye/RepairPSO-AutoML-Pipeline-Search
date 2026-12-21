@@ -1,74 +1,104 @@
 # Repair-PSO for AutoML Pipeline Topology Search
 
-Selected Topics in AI (ST-AI-2026), AAU SITE — Assignment 2, Topic #17
+Selected Topics in AI (ST-AI-2026), AAU SITE — Assignment 2, Topic #17 — Phase 2 (revised full paper)
 
-## Group 13 — member roster
+## Group 13 — member roster and contribution matrix
 
-| Member | Student ID |
-|---|---|
-| Abenezer Elias | UGR/3180/15 |
-| Abel Guta | UGR/0165/15 |
-| Bezawit Girma | UGR/6425/15 |
-| Henok Asaye | UGR/4382/15 |
-| Selamawit Kinetibeb | UGR/9049/15 |
+| Member | Student ID | Systematic review and gap analysis (paper Section 2) | Code repository and experiments (paper Sections 3–4) |
+|---|---|---|---|
+| Abenezer Elias (team leader) | UGR/3180/15 | Database searches and search strings (Crossref, Scopus, IEEE Xplore) | Dataset loading and splits (`data.py`), experiment runner (`run.py`), progress tracking (`progress.py`), run log, OpenML metadata cache |
+| Abel Guta | UGR/0165/15 | Title/abstract and full-text screening, eligibility criteria, PRISMA flow diagram | Repair-PSO and the Random Search, TPE and GA baselines (`optimizers.py`), SMAC3 and TPOT baselines (`sota_baselines.py`), anytime convergence figures, statistics log |
+| Bezawit Girma | UGR/6425/15 | Summary of key studies, search budgets and topology constraints | Pipeline encoding, projection and fitness (`pipeline.py`), dependencies, run logs (`results.jsonl`, removed suspended runs), boxplot figures and statistics file |
+| Henok Asaye | UGR/4382/15 | PRISMA screening records and counts, screening, included studies | Unit tests (`tests/`), quick analysis script (`analyze.py`), repository README, set-up and contribution file, results and ablation tables, PRISMA screening records, Phase-1 archive (`phase1/`) |
+| Selamawit Kinetibeb | UGR/9049/15 | Thematic taxonomy, gap analysis matrix and synthesis of the research gap | Statistics, tables and figure generation (`gen.py`), pooled statistics (`paper_numbers.py`), critical-difference diagrams, local copy of the OpenML datasets |
 
 ## What this is
 
 Repair-PSO is a particle swarm optimiser, written from scratch in NumPy, that searches the topology of a
 machine-learning pipeline (a DAG of up to 8 preprocessing nodes followed by an estimator) together with all
-hyperparameters. Every candidate is encoded as a vector in [0,1]^109. After every move, a repair operator clips
-the genes to [0,1], reverses or removes edges that would create a cycle, and deactivates the most expensive
-nodes until the pipeline fits the resource budget. Fitness is (1 − ROC-AUC) on 3 fixed cross-validation folds
-plus λ·(number of nodes / K + time-out indicator).
+hyperparameters. Every candidate is encoded as a vector in [0,1]^109. Phase 2 adds three operators:
 
-No metaheuristic or optimisation library (DEAP, NiaPy, PySwarms, ...) is used. scikit-learn is used only to train
-the operators of a decoded pipeline, never to drive the search.
+1. **Minimum-distortion orthogonal DAG projection** (`pipeline.project`): every moved particle is replaced by the
+   nearest feasible point (squared Euclidean distance). The projection clips to the box and then switches off the
+   cheapest set of nodes and edges so that the pipeline is acyclic and within the resource budget, exactly
+   (branch and bound over node sets plus a minimum-weight feedback arc set by dynamic programming over subsets).
+2. **Baldwinian velocity synchronisation**: after the projection, `v ← clip(x_new − x_old)`, so the momentum does
+   not carry the particle back into the infeasible region (Lamarckian velocity drift).
+3. **Successive-halving fidelity rungs**: each iteration scores all particles on 20 % of every fold's training
+   data, the best half on 50 %, and the best quarter on 100 %; only full-fidelity results update the bests.
+
+Fitness is (1 − ROC-AUC) on 3 fixed cross-validation folds plus λ·(number of nodes / K + time-out indicator).
+Every method gets the **same wall-clock budget of 60 s per run**.
+
+No metaheuristic or optimisation library (DEAP, NiaPy, PySwarms, ...) is used by Repair-PSO. scikit-learn is used
+only to train the operators of a decoded pipeline, never to drive the search. SMAC3 and TPOT are used only as
+external baselines.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `pipeline.py` | encoding Φ, repair operator R, fitness (Sections 3.1–3.2 of the paper) |
-| `optimizers.py` | Repair-PSO and the baselines Random Search, TPE and GA, all from scratch |
-| `tpot_baseline.py` | TPOT 1.1.0 (graph search space) run as an external baseline with the same folds, metric, time limit and budget |
-| `data.py` | the three OpenML AutoML Benchmark datasets (blood-transfusion 1464, credit-g 31, vehicle 54), imputation and one-hot encoding, 70/30 split, fixed folds |
-| `openml_cache/` | local copy of the three datasets, so no download is needed |
-| `run.py` | 3 datasets × 9 methods × 30 seeds = 810 runs → `results.jsonl` (resumable) |
+| `pipeline.py` | encoding Φ, projection P_Ω, Phase-1 repair (ablation), soft-penalty execution (ablation), multi-fidelity fitness with deadline (Sections 3.1–3.2 of the paper) |
+| `optimizers.py` | Repair-PSO and its ablation variants, and the from-scratch baselines Random Search, TPE and GA, all under a wall-clock budget |
+| `sota_baselines.py` | SMAC3 2.4.1 (random-forest Bayesian optimisation, the optimiser of Auto-sklearn) on the same encoding, and TPOT 1.1.0 (graph search space), both with the same wall-clock budget, folds and metric |
+| `data.py` | the five OpenML-CC18 datasets (blood-transfusion 1464, credit-g 31, vehicle 54, diabetes 37, qsar-biodeg 1494), imputation and one-hot encoding, 70/30 split, fixed folds |
+| `openml_cache/` | local copy of the five datasets, so no download is needed |
+| `run.py` | 5 datasets × 13 methods × 30 seeds = 1950 runs → `results.jsonl` (resumable) |
 | `progress.py` | shows how many runs are finished per dataset and method |
-| `gen.py` | Tables 2–3, figures (PDF + SVG) and statistics from `results.jsonl` → `out/` |
-| `analyze.py` | optional quick summary in the terminal |
-| `tests/test_core.py` | unit tests: the Section 3.4 walkthrough, feasibility after repair, random streams |
-| `results.jsonl` | the 810 run logs behind every number in the paper |
-| `run_log.txt`, `run_log_tpot.txt`, `gen_log.txt` | console logs of the runs and of `gen.py` (full statistics) |
+| `analyze.py` | quick terminal summary of `results.jsonl`, also while the experiment is running |
+| `gen.py` | all tables, figures (PDF + SVG) and statistics of Section 4 from `results.jsonl` → `out/` |
+| `paper_numbers.py` | the pooled numbers quoted in the text and abstract (pooled Wilcoxon tests, crossing times, evaluation counts, measured evaluation cost) → `paper_numbers.txt` |
+| `tests/test_core.py` | unit tests: projection exact against brute force, feasibility, the Section 3.4 walkthrough, random streams |
+| `results.jsonl` | the 1950 run logs behind every number in the paper |
+| `suspended_runs_removed.jsonl` | 27 runs that were in progress while the laptop was suspended (they lost part of their wall-clock budget); removed and rerun with the same seeds, see Section 4.1 "Run integrity" |
+| `run_log.txt`, `gen_log.txt` | console logs of the runs and of `gen.py` (full statistics) |
 | `out/` | generated tables, figures and `stats.json` used in the paper |
 | `prisma/` | screening records of the PRISMA 2020 review (IEEE Xplore and Scopus-only records) |
+| `CONTRIBUTIONS.md` | member roster, contribution matrix and the files each member is responsible for |
+| `phase1/` | frozen copy of the Phase-1 code and its 810 run logs (fixed budget of 100 evaluations); run its scripts from inside that folder |
 
-Methods: `RS`, `TPE`, `GA`, `PSO` (Repair-PSO), the external baseline `TPOT`, and the ablation variants
-`V1` (no inertia decay), `V2` (no boundary repair), `V3` (no acyclicity/budget repair), `V4` (no mutation).
+Methods in `run.py`:
+
+| Code | Method |
+|---|---|
+| `RPSO` | Repair-PSO (projection + velocity sync + successive halving) |
+| `RS`, `TPE`, `GA` | from-scratch Random Search, TPE and genetic algorithm on the same encoding and projection |
+| `SMAC` | SMAC3 hyperparameter-optimisation facade on the same encoding and projection |
+| `TPOT` | TPOT 1.1.0, graph search space, its own operator space |
+| `NOPROJ` | ablation A1: Phase-1 heuristic repair instead of the projection |
+| `NOVS` | ablation A2: no velocity synchronisation |
+| `NOSH` | ablation A3: no successive halving (every particle at full fidelity) |
+| `P1` | Phase-1 Repair-PSO (heuristic repair, no velocity sync, no halving) under the same budget |
+| `DP` | Death-Penalty PSO: infeasible candidates are discarded without training |
+| `SP` | Soft-Penalty PSO: infeasible candidates are trained and penalised (μ = 0.1) |
+| `DE` | ablation A4: + DE/current-to-pbest/1 donor for stagnant particles |
 
 ## How to run
 
-Python 3.10 to 3.13 (the paper used 3.12.16; `tpot==1.1.0` does not install on Python 3.14). On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`.
+Python 3.10 or newer (the paper used 3.12.16). On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-.venv/bin/python tests/test_core.py                                   # unit tests, a few seconds
-.venv/bin/python run.py --jobs 8 --methods RS TPE GA PSO V1 V2 V3 V4  # 720 runs of the from-scratch methods
-.venv/bin/python run.py --jobs 6 --methods TPOT                       # 90 TPOT runs (slow)
-.venv/bin/python progress.py                                          # how many runs are done
-.venv/bin/python gen.py                                               # tables, figures and statistics into out/
+.venv/bin/python tests/test_core.py          # unit tests, about 10 seconds
+.venv/bin/python run.py --jobs 6             # 1950 runs of 60 s each (about 5.6 hours with 6 parallel jobs)
+.venv/bin/python progress.py                 # how many runs are done
+.venv/bin/python analyze.py                  # quick look at the results so far
+.venv/bin/python gen.py                      # tables, figures and statistics into out/
+.venv/bin/python paper_numbers.py            # pooled numbers quoted in the text
 ```
 
-- `results.jsonl` already contains all 810 runs, so `gen.py` works without rerunning anything.
-  To rerun from scratch, delete `results.jsonl` first; finished runs are otherwise skipped, so an
-  interrupted run (e.g. after the computer goes to sleep) continues where it stopped.
-- Run time: the 720 from-scratch runs take about 1.5 CPU hours (about 12 minutes with `--jobs 8`).
-  The 90 TPOT runs take about 11 CPU hours (2–17 minutes each; about 2 hours with `--jobs 6`).
-  One process of the from-scratch methods needs about 170 MB of RAM; TPOT processes need considerably more, so use fewer jobs on a small laptop.
-- For timings comparable to the paper, limit each process to one thread:
-  `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python run.py ...`
-  (Windows PowerShell: `$env:OMP_NUM_THREADS=1` before the command).
-- Every run uses its own random stream derived from (seed, dataset, method), so results are reproducible and
-  methods never share random samples.
+- `results.jsonl` already contains all 1950 runs, so `gen.py` works without rerunning anything.
+  To rerun from scratch, delete `results.jsonl` first; finished runs are otherwise skipped, so an interrupted
+  experiment continues where it stopped.
+- The budget is wall-clock time, so results depend on the machine. Use at most one job per **physical** core and
+  keep the machine otherwise idle; `run.py` limits each process to one BLAS thread and shuffles the jobs so that
+  every method sees the same load. A quick pilot: `python run.py --seeds 0 --W 20 --out pilot.jsonl`.
+- TPOT and SMAC3 processes need more memory than the from-scratch methods (up to about 1 GB each).
+- Every run uses its own random stream derived from (seed, dataset, method), so methods never share random samples.
+- Do not let the machine sleep during the experiment: a suspension stops the process but not the wall clock.
+  On Linux, run it under `systemd-inhibit --what=sleep:idle:handle-lid-switch`.
+- A TPOT run that stops with "No individuals could be evaluated in the initial population" is repeated once with a
+  fresh budget; if the repeat also fails, it is scored as having found no pipeline (f = 1). Any other error in a
+  single run is logged and the run is skipped, so rerunning `run.py` retries it.
