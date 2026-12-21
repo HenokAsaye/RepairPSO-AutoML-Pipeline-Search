@@ -1,0 +1,789 @@
+\section{Related Work}
+\label{sec:related}
+
+An automatically built pipeline is the result of two intertwined searches: one
+over its topology (which preprocessing, feature-engineering and model operators
+appear, and how they connect) and one over the hyperparameters of each
+operator. Together they form a combinatorial and largely non-differentiable
+problem. Genetic programming, other evolutionary and nature-inspired
+heuristics, Bayesian and surrogate-assisted schemes, tree search, continuous
+relaxations and, most recently, large-language-model (LLM) agents have all been
+applied to it. This section first reports a systematic review of peer-reviewed
+work from 2023--2026 that follows the PRISMA 2020 statement
+(Section~\ref{sec:prisma}), groups the included studies into a thematic
+taxonomy (Section~\ref{sec:taxonomy}) and then measures them against five
+desirable properties (Section~\ref{sec:gap}). Out of \nIdent{} identified
+records, \nScreened{} reached screening and \nIncluded{} studies satisfied every
+eligibility criterion (Table~\ref{tab:prisma-source}, Fig.~\ref{fig:prisma}).
+
+% =====================================================================
+\subsection{Systematic Literature Review (PRISMA 2020)}
+\label{sec:prisma}
+
+\subsubsection{PRISMA 2020 overview.}
+The review follows the PRISMA 2020 statement; its protocol was not registered.
+We identified $N_{\mathrm{id}}=\nIdent$ records in total (Crossref \nCrossref,
+targeted DOI look-ups \nSeeds, Scopus \nScopus, IEEE Xplore \nIEEE). Before
+screening, $N_{\mathrm{rm}}=\nRemoved$ were removed: \nAutoRemoved{} by
+automated filters and within-source de-duplication, and \nDupDB{} as
+cross-database duplicates. We screened $N_{\mathrm{scr}}=\nScreened$ records on
+title and abstract and excluded $N_{\mathrm{ex,1}}=\nExclScreen$. We then
+assessed $N_{\mathrm{el}}=\nAssessed$ reports for eligibility and excluded
+$N_{\mathrm{ex,2}}=\nExclFull$, which left $N_{\mathrm{inc}}=\nIncluded$
+included studies:
+\begin{equation}
+\label{eq:prisma}
+\begin{aligned}
+N_{\mathrm{scr}} &= N_{\mathrm{id}} - N_{\mathrm{rm}} = \nIdent - \nRemoved = \nScreened,\\
+N_{\mathrm{el}}  &= N_{\mathrm{scr}} - N_{\mathrm{ex,1}} = \nScreened - \nExclScreen = \nAssessed,\\
+N_{\mathrm{inc}} &= N_{\mathrm{el}} - N_{\mathrm{ex,2}} = \nAssessed - \nExclFull = \nIncluded .
+\end{aligned}
+\end{equation}
+Table~\ref{tab:prisma-source} breaks every PRISMA stage down by source and
+exclusion reason (the criteria codes are defined under \emph{Eligibility
+criteria} below), and Fig.~\ref{fig:prisma} shows the matching flow diagram.
+Overall, $\nIncluded/\nScreened \approx 8.8\%$ of the screened records were
+included.
+
+\begin{table}[!htb]
+\centering
+\caption{PRISMA 2020 study-selection counts by source and stage. Crossref
+includes the \nSeeds{} targeted DOI look-ups; duplicates between IEEE Xplore
+and Scopus are counted in the Scopus column.}
+\label{tab:prisma-source}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l l rrr r@{}}
+\toprule
+\textbf{PRISMA stage} & \textbf{Criterion} & \textbf{Crossref} & \textbf{IEEE} & \textbf{Scopus} & \textbf{Total} \\
+\midrule
+Records identified & & 909 & 47 & 152 & \nIdent \\
+\quad removed: automated filters, within-source duplicates & & 678 & 0 & 0 & \nAutoRemoved \\
+\quad removed: cross-database duplicates & & 0 & 12 & 42 & \nDupDB \\
+\midrule
+Records screened (title and abstract) & & 231 & 35 & 110 & \nScreened \\
+\quad excluded: no pipeline topology or composition & E3 & 142 & 5 & 0 & \nExclScrA \\
+\quad excluded: out of scope & I4 & 32 & 8 & 7 & \nExclScrB \\
+\quad excluded: application-only use of AutoML & E2 & 15 & 16 & 84 & \nExclScrC \\
+\midrule
+Reports assessed for eligibility & & 42 & 6 & 19 & \nAssessed \\
+\quad excluded: application-only or out of scope & E2, I4 & 5 & 1 & 2 & \nExclA \\
+\quad excluded: venue fails indexing rule & E4 & 5 & 0 & 0 & \nExclB \\
+\quad excluded: no pipeline composition & E3 & 6 & 3 & 4 & \nExclC \\
+\quad excluded: first published before 2023 & I1 & 1 & 0 & 1 & \nExclD \\
+\quad excluded: no methodological contribution & I4 & 1 & 0 & 5 & \nExclE \\
+\midrule
+\textbf{Studies included} & & \textbf{24} & \textbf{2} & \textbf{7} & \textbf{\nIncluded} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Objective and research questions.}
+Our aim was to find methods that search or optimise the topology and
+composition of learning pipelines, joint structure--hyperparameter search
+included, with a particular eye on nature-inspired algorithms. The synthesis is
+organised around four research questions (RQs):
+\begin{itemize}
+  \item \textbf{RQ1.} How is pipeline topology represented (trees, graphs/DAGs,
+        grammars, programs) and which validity or resource constraints are enforced?
+  \item \textbf{RQ2.} Which nature-inspired or evolutionary methods are used, and
+        how are they combined with Bayesian or other auxiliary optimisers?
+  \item \textbf{RQ3.} Which benchmarks, metrics and evaluation protocols are used
+        in empirical studies from 2023--2026?
+  \item \textbf{RQ4.} Where do gaps remain for derivative-free, constraint-aware
+        and high-dimensional pipeline topology optimisation?
+\end{itemize}
+
+\subsubsection{Information sources and search strategy.}
+Records came from three sources (Table~\ref{tab:queries}). On 19~November~2026
+we ran six free-text queries (Q1--Q6) against the Crossref metadata and added
+targeted DOI look-ups of \nSeeds{} known studies; Scopus and IEEE Xplore
+followed on 20~November~2026 with Boolean queries. The ACM Digital Library,
+searched on 19~November~2026, served only as a coverage check. Its query
+returned \nACM{} records, among them all ten ACM-hosted studies included at that
+point, but the records were never exported and do not count towards the
+identification stage. All searches were limited to publication years
+2023--2026. The queries combined three concept blocks: (i)~AutoML and pipeline
+search; (ii)~topology or composition (DAG-, tree- or graph-based pipelines);
+and (iii)~optimisation of such pipelines, including nature-inspired optimisers.
+
+\begin{table}[!htb]
+\centering
+\caption{Search strings and records retrieved per source (2023--2026).}
+\label{tab:queries}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y r@{}}
+\toprule
+\textbf{Source} & \textbf{Query} & \textbf{Records} \\
+\midrule
+Scopus & \texttt{TITLE-ABS-KEY (("AutoML" OR "automated machine learning") AND (pipeline) AND (topology OR composition OR "pipeline search" OR DAG OR "pipeline optimization" OR TPOT OR NiaAML)) AND PUBYEAR > 2022 AND PUBYEAR < 2027} & \nScopus \\
+IEEE Xplore & \texttt{("All Metadata":AutoML OR "All Metadata":"automated machine learning") AND ("All Metadata":pipeline OR "All Metadata":TPOT) AND ("All Metadata":evolutionary OR "All Metadata":topology OR "All Metadata":"pipeline optimization")} & \nIEEE \\
+Crossref & Q1 \texttt{automated machine learning pipeline optimization}; Q2 \texttt{TPOT tree-based pipeline optimization}; Q3 \texttt{evolutionary AutoML pipeline}; Q4 \texttt{genetic programming AutoML pipeline}; Q5 \texttt{NiaAML AutoML}; Q6 \texttt{pipeline composition automated machine learning} (\texttt{query.bibliographic}) & \nCrossref \\
+DOI look-ups & Targeted resolution of known studies & \nSeeds \\
+\midrule
+ACM DL & \texttt{(AutoML OR "automated machine learning") AND (pipeline OR TPOT) AND (evolutionary OR topology OR "pipeline optimization")} \emph{(coverage check only)} & (\nACM) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Eligibility criteria.}
+Studies were \emph{included} if they (I1)~were first published in 2023--2026;
+(I2)~appeared as peer-reviewed journal articles, conference papers or book
+chapters; (I3)~were indexed in Scopus or published at a recognised AI/CS venue
+(e.g.\ KDD, ICDE, GECCO, IJCNN, IEEE CEC, IEEE SMC, \emph{Machine Learning});
+(I4)~contributed methodologically to AutoML pipeline topology, composition or
+search, including nature-inspired optimisation of such pipelines; and
+(I5)~had a resolvable DOI. Studies were \emph{excluded} if they were
+(E1)~unreviewed preprints; (E2)~domain applications that only use an existing
+AutoML tool; (E3)~hyperparameter-only, feature-engineering-only or
+neural-architecture search without pipeline composition; or (E4)~published in
+venues that fail the indexing rule. Reviews, surveys, benchmark comparisons of
+existing tools and position papers were excluded under I4.
+
+% ----------------------------- PRISMA FLOW ---------------------------
+\begin{figure}[!htb]
+\centering
+% scale the whole diagram (boxes, arrows and text together) to 80% of the text width
+% (original unscaled size is about 0.67\textwidth)
+\resizebox{0.8\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=4.9cm,
+              inner sep=3pt, fill=#1},
+  box/.default=white,
+  side/.style={draw, rounded corners=2pt, align=left, text width=4.6cm,
+               inner sep=3pt, fill=red!5},
+  stage/.style={font=\scriptsize\bfseries, rotate=90, anchor=center},
+  arr/.style={-{Stealth[length=4pt]}, thick},
+  node distance=0.5cm and 0.3cm]
+
+  % main column (heights chosen so each side box fits beside its main box)
+  \node[box=blue!6, minimum height=1.5cm] (id) {Records identified ($n{=}\nIdent$)\\
+      Crossref ($n{=}\nCrossref$), DOI look-ups ($n{=}\nSeeds$)\\
+      Scopus ($n{=}\nScopus$), IEEE Xplore ($n{=}\nIEEE$)};
+  \node[box, minimum height=1.5cm, below=of id] (scr) {Records screened\\ (title and abstract)\\ ($n{=}\nScreened$)};
+  \node[box, minimum height=0.9cm, below=of scr] (sought) {Reports sought for retrieval ($n{=}\nSought$)};
+  \node[box, minimum height=2.2cm, below=of sought] (elig) {Reports assessed for eligibility\\ ($n{=}\nAssessed$)};
+  \node[box=green!8, minimum height=1.0cm, below=of elig] (inc) {\textbf{Studies included in synthesis}\\
+      \textbf{and gap matrix} ($n{=}\nIncluded$)};
+
+  % side boxes
+  \node[side, right=of id] (rm) {Removed before screening ($n{=}\nRemoved$):\\
+      automated filters and within-source\\ duplicates ($n{=}\nAutoRemoved$);\\
+      cross-database duplicates ($n{=}\nDupDB$)};
+  \node[side, right=of scr] (ex1) {Records excluded ($n{=}\nExclScreen$):\\
+      not pipeline topology ($n{=}\nExclScrA$)\\ out of scope ($n{=}\nExclScrB$)\\
+      application-only ($n{=}\nExclScrC$)};
+  \node[side, right=of sought] (nr) {Reports not retrieved ($n{=}\nNotRetrieved$)};
+  \node[side, right=of elig] (ex2) {Reports excluded ($n{=}\nExclFull$):\\
+      application / out of scope ($n{=}\nExclA$)\\
+      venue / indexing rule ($n{=}\nExclB$)\\
+      no pipeline composition ($n{=}\nExclC$)\\
+      published before 2023 ($n{=}\nExclD$)\\
+      no new method ($n{=}\nExclE$)};
+
+  % arrows
+  \draw[arr] (id) -- (scr);
+  \draw[arr] (scr) -- (sought);
+  \draw[arr] (sought) -- (elig);
+  \draw[arr] (elig) -- (inc);
+  \draw[arr] (id) -- (rm);
+  \draw[arr] (scr) -- (ex1);
+  \draw[arr] (sought) -- (nr);
+  \draw[arr] (elig) -- (ex2);
+
+  % stage labels (same four stages as the PRISMA 2020 template)
+  \node[stage] at ($(id.west)+(-0.3,0)$) {Identification};
+  \node[stage] at ($(scr.west)!0.5!(sought.west)+(-0.3,0)$) {Screening};
+  \node[stage] at ($(elig.west)+(-0.3,0)$) {Eligibility};
+  \node[stage] at ($(inc.west)+(-0.3,0)$) {Included};
+\end{tikzpicture}%
+}
+\caption{PRISMA 2020 flow diagram of the study selection process.}
+\label{fig:prisma}
+\end{figure}
+
+\subsubsection{Selection process.}
+Before screening, the \nIdent{} identified records were reduced to
+\nScreened{} unique records. On the Crossref side, automated date,
+document-type, topic and venue-quality filters, together with the removal of
+duplicates between the six queries, reduced 909 records to 231
+(\nAutoRemoved{} removed). We then matched the Scopus and IEEE Xplore records
+against this corpus and against each other by DOI and normalised title, which
+removed \nDupDB{} cross-database duplicates. Title and abstract screening of the
+\nScreened{} records excluded \nExclScreen{} (no pipeline topology or
+composition: \nExclScrA; out of scope: \nExclScrB; application-only use of
+AutoML: \nExclScrC). We assessed the remaining \nSought{} reports for
+eligibility against criteria I1--I5 and E1--E4, using the full text where we
+could access it and otherwise the complete abstract and publication metadata.
+Of these, \nExclFull{} were excluded (application-only or out of scope:
+\nExclA; venue failing the indexing or peer-review rule: \nExclB; no pipeline
+composition: \nExclC; first published before 2023: \nExclD; no methodological
+contribution: \nExclE), which left \nIncluded{} studies for the synthesis.
+Notable exclusions at this stage were Celik et al.\ (first published online in
+December 2022), DREAM (Zhang et al., which repairs AutoKeras architecture
+search rather than composing pipelines) and a handbook chapter by Moore et al.\
+that reviews TPOT without contributing a new method. Figure~\ref{fig:prisma}
+shows the complete flow.
+
+Screening was split between two people. The literature lead handled the
+Crossref corpus, and a second team member took the IEEE Xplore records plus the
+Scopus records not already in that corpus. Each inclusion or exclusion went
+into a screening log along with its reason. Where the two passes overlapped,
+they disagreed on two records, TPOT-Clustering and AutoML-Med, which the first
+pass had excluded; after reading the full abstracts together we included both,
+since each searches complete pipelines. Not every record was screened
+independently by two reviewers.
+
+% ----------------------------- INCLUDED STUDIES ----------------------
+\subsubsection{Included studies.}
+Table~\ref{tab:included} lists the \nIncluded{} included studies with their
+venue type and search paradigm; full bibliographic details and DOIs are in the
+reference list. All DOIs were resolved via Crossref. We checked indexing
+against the Scopus export and the Scopus source list. All journals and book
+series of the included studies are Scopus-indexed except the \emph{Genetic and
+Evolutionary Computation} book series, and all conference papers appear in
+recognised AI/CS venues. We could not confirm the indexing of the two
+\emph{Genetic Programming Theory and Practice} chapters (B) or of the ACM DEEM
+and IEEE PerCom workshop papers (W) with the public Scopus source list; we kept
+them as peer-reviewed venues and label them as such in
+Table~\ref{tab:included}.
+
+\begin{table}[!t]
+\centering
+\caption{Studies included in the synthesis ($n=33$). Venue type: J = journal,
+C = main conference track, W = workshop or companion proceedings,
+B = book chapter.}
+\label{tab:included}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.92}
+\begin{tabularx}{\textwidth}{@{}r l c l c Y@{}}
+\toprule
+\# & \textbf{Study} & \textbf{Year} & \textbf{Venue} & \textbf{Type} & \textbf{Search paradigm} \\
+\midrule
+1  & Jurado \& Vanschoren~\cite{Jurado2023} & 2023 & IEEE SMC & C & Multi-objective EA, island model \\
+2  & Revin et al.~\cite{Revin2023} & 2023 & Knowl.-Based Syst. & J & Evolutionary graph pipelines \\
+3  & Arango \& Grabocka~\cite{Arango2023} & 2023 & ACM KDD & C & BO + pipeline embeddings \\
+4  & Kumar et al.~\cite{Kumar2023} & 2023 & GECCO Comp. & W & Tree-based GP (TPOT) \\
+5  & Kenny et al.~\cite{Kenny2023} & 2023 & GECCO & C & GP + BO hybrid \\
+6  & Nikitin et al.~\cite{Nikitin2023} & 2023 & IEEE CEC & C & Parallel evolutionary graphs \\
+7  & Guha et al.~\cite{Guha2023} & 2023 & GECCO & C & Multi-objective programs \\
+8  & Urbanowicz et al.~\cite{Urbanowicz2023} & 2023 & GPTP XIX & B & Fixed pipeline + HPO \\
+9  & Zhang et al.~\cite{Zhang2023} & 2023 & ACM DEEM & W & Learned performance predictor \\
+10 & Matsumoto et al.~\cite{Matsumoto2023} & 2023 & EuroGP (LNCS) & C & GP, lexicase vs.\ NSGA-II \\
+11 & Teixeira \& Pappa~\cite{Teixeira2023} & 2023 & BRACIS (LNAI) & C & GP fitness-landscape analysis \\
+12 & Oliveira et al.~\cite{Oliveira2023} & 2023 & J.\ Interact.\ Syst. & J & GA + BO, bias-corrected CV \\
+13 & Kenny et al.~\cite{Kenny20242} & 2024 & EvoApps & C & GP search-behaviour analysis \\
+14 & Getmanov \& Nikitin~\cite{Getmanov2024} & 2024 & IEEE CEC & C & Multimodal graph evolution \\
+15 & Huang et al.~\cite{Huang2024} & 2024 & PerCom W. & W & Baldwin-effect GA, edge budgets \\
+16 & Ribeiro et al.~\cite{Ribeiro2024} & 2024 & GPTP XX & B & Graph-based GP (TPOT2) \\
+17 & Moharil et al.~\cite{Moharil2024} & 2024 & Mach.\ Learn. & J & Pretrained transformers + BO \\
+18 & Kenny et al.~\cite{Kenny2024} & 2024 & GECCO & C & GP + BO hybrid \\
+19 & Hernandez et al.~\cite{Hernandez2024} & 2024 & GECCO Comp. & W & GP, lexicase-based validation \\
+20 & Kedziora et al.~\cite{Kedziora2024} & 2024 & Expert Syst.\ Appl. & J & Meta-knowledge space reduction \\
+21 & Nikitin et al.~\cite{Nikitin2024} & 2024 & Knowl.-Based Syst. & J & Graph evolution + sensitivity \\
+22 & Kalaitzidis et al.~\cite{Kalaitzidis2025} & 2025 & MAKE & J & Streaming pipeline search \\
+23 & Sim\~{o}es \& Correia~\cite{Simoes2025} & 2025 & EvoApps & C & Custom GA, data-centric \\
+24 & Hernandez et al.~\cite{Hernandez20252} & 2025 & GECCO Comp. & W & GP, lexicase vs.\ tournament \\
+25 & de S\'{a} et al.~\cite{Sa2025} & 2025 & GECCO Comp. & W & Grammar GP + Bayes nets \\
+26 & Fister et al.~\cite{Fister2025} & 2025 & SoftwareX & J & Swarm/DE metaheuristics \\
+27 & Hernandez et al.~\cite{Hernandez2025} & 2025 & Patterns & J & Tree-based GP (TPOT) \\
+28 & Teixeira \& Pappa~\cite{Teixeira2025} & 2025 & GECCO & C & GP with transformer surrogate \\
+29 & Li et al.~\cite{Li2025} & 2025 & IEEE ICDE & C & MCTS, data preparation \\
+30 & da Silva et al.~\cite{daSilva2025} & 2025 & IJCNN & C & GP, clustering pipelines \\
+31 & Francia et al.~\cite{Francia2025} & 2025 & IEEE BIBM & C & Sampling + sensitivity analysis \\
+32 & Gu et al.~\cite{Gu2026} & 2026 & IEEE TSC & J & LLM multi-agent generation \\
+33 & Chang \& Liu~\cite{Chang2026} & 2026 & ACM KDD & C & Differentiable DAG (data prep.) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!tbp]
+\centering
+\caption{Summary of eleven representative studies: method, evaluation data,
+key finding and main limitation.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm} Y >{\raggedright\arraybackslash}p{2.3cm} Y Y@{}}
+\toprule
+\textbf{Study} & \textbf{Method and contribution} & \textbf{Data / benchmark} & \textbf{Key finding} & \textbf{Main limitation} \\
+\midrule
+Arango \& Grabocka~\cite{Arango2023} (2023)
+ & Per-component pipeline embeddings searched with deep-kernel Bayesian optimisation, meta-learned across datasets
+ & Three large-scale pipeline meta-datasets; OpenML datasets
+ & State-of-the-art results in pipeline optimisation
+ & Pipeline stages are pre-defined; relies on prior meta-data \\
+Matsumoto et al.~\cite{Matsumoto2023} (2023)
+ & Compares lexicase and NSGA-II parent selection inside TPOT
+ & 13 DIGEN synthetic datasets and one clinical dataset
+ & Lexicase converges significantly faster; similar hold-out accuracy
+ & Compares variants of TPOT only; GP-based \\
+Oliveira et al.~\cite{Oliveira2023} (2023)
+ & ASTeC: GA plus Bayesian optimisation with bias-corrected CV for text-classification pipelines
+ & 23 public sentiment and intent datasets
+ & Equal to or better than TPOT, Google AutoML and MLJAR on 21 of 23 datasets (statistical tests)
+ & Fixed stages; text only; no repair \\
+Kedziora et al.~\cite{Kedziora2024} (2024)
+ & Meta-knowledge from past AutoML runs shrinks the configuration space before search
+ & 20 datasets (AutoWeka4MCPS)
+ & Relevant meta-knowledge improves outcomes; moderate culling of the space works best
+ & Restricts another optimiser; no topology search \\
+Hernandez et al.~\cite{Hernandez2024} (2024)
+ & Lexidate: lexicase-based validation for parent selection in TPOT2
+ & 6 OpenML classification tasks
+ & Accuracy comparable to 10-fold CV on most tasks, with less training and simpler pipelines
+ & Compared only with CV inside TPOT2; GP-based \\
+Huang et al.~\cite{Huang2024} (2024)
+ & Baldwin-effect GA for AutoML on tiny edge devices, with early elimination
+ & Two benchmark datasets (HAPT, PAMAP2)
+ & Outperforms conventional genetic algorithms
+ & No AutoML baselines; penalty and elimination, not repair \\
+Nikitin et al.~\cite{Nikitin2024} (2024)
+ & EVOSENS: structural sensitivity analysis guides evolutionary search of graph pipelines
+ & Tabular, multimodal and computer-vision tasks
+ & More robust and interpretable flexible pipelines across domains
+ & GP-style evolution; simplification, not repair \\
+Kalaitzidis et al.~\cite{Kalaitzidis2025} (2025)
+ & AML4S: streaming AutoML that re-selects the best pipeline after each detected drift
+ & Real and synthetic data streams
+ & Outperforms online-learning and streaming AutoML methods
+ & Fixed three-stage skeleton; exhaustive grid scales poorly \\
+Fister et al.~\cite{Fister2025} (2025)
+ & NiaAML: nature-inspired metaheuristics (e.g.\ PSO, DE) compose pipelines
+ & Illustrative example (software paper)
+ & Demonstrates a nature-inspired AutoML framework
+ & Fixed skeleton; no benchmark or statistical tests \\
+Sim\~{o}es \& Correia~\cite{Simoes2025} (2025)
+ & EDCA: GA-based data-centric AutoML that also optimises data cleaning and reduction
+ & AMLB classification datasets
+ & Statistically similar to FLAML and TPOT while using significantly less data
+ & Structure set by data analysis, partly evolved; no repair \\
+Chang \& Liu~\cite{Chang2026} (2026)
+ & DAGPipe: gradient-based learning of data-preparation DAGs (NOTEARS relaxation)
+ & 12 tabular datasets
+ & Best average rank among state-of-the-art preprocessing methods
+ & Gradient-based; data preparation only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!tbp]
+\centering
+\caption{Search budgets and pipeline-topology constraints of the eleven
+representative studies, as reported in their full texts, compared with the proposed method (last row).
+``Runs'' is the number of independent repetitions per configuration; n/r = not reported.}
+\label{tab:budget}
+% adjustbox guarantees that the whole table always fits on one page
+\begin{adjustbox}{max totalheight=0.84\textheight, center}%
+\fontsize{8}{9.2}\selectfont%
+\setlength{\tabcolsep}{3pt}%
+\renewcommand{\arraystretch}{1.0}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{1.9cm} Y >{\raggedright\arraybackslash}p{0.75cm} Y Y@{}}
+\toprule
+\textbf{Study} & \textbf{Optimiser} & \textbf{Search budget (per run)} & \textbf{Runs} & \textbf{Pipeline topology} & \textbf{Constraint / validity handling} \\
+\midrule
+Arango \& Grabocka~\cite{Arango2023}
+ & Bayesian opt.\ (deep-kernel GP)
+ & 5 warm-start + 95 BO iterations; separately 10-min and 60-min wall-clock budgets
+ & n/r
+ & Fixed sequence of 2--5 stages, one algorithm per stage
+ & Valid by construction (stage-wise space) \\
+Matsumoto et al.~\cite{Matsumoto2023}
+ & Tree GP (TPOT)
+ & Population 100$\rightarrow$50, 100 generations (clinical); 80$\rightarrow$40, 20 generations (DIGEN)
+ & 50 / 40
+ & Expression tree over 32 operators; grows and shrinks by insert/shrink mutations
+ & Valid by construction; no explicit depth bound reported \\
+Oliveira et al.~\cite{Oliveira2023}
+ & $(\mu,\lambda)$-GA + BO
+ & $\mu=6$, $\lambda=12$, 5 generations; 5--10 BO evaluations per candidate per generation
+ & n/r
+ & Fixed combination of text preprocessing methods and one classifier
+ & Valid by construction \\
+Kedziora et al.~\cite{Kedziora2024}
+ & SMAC (Auto\-Weka\-4MCPS)
+ & 2 h per AutoML run; meta-knowledge from five 2-h runs per dataset
+ & 5
+ & Multi-component pipelines from a fixed maximal configuration space, reduced to the top-$k$ predictors
+ & Invalid pipelines excluded on the fly by expert rules (AVATAR) \\
+Hernandez et al.~\cite{Hernandez2024}
+ & Graph GP (TPOT2)
+ & 200 generations; 30-min limit per pipeline evaluation
+ & 40
+ & Directed acyclic graph
+ & Cycles prevented during mutation; invalid or timed-out pipelines removed \\
+Huang et al.~\cite{Huang2024}
+ & Baldwin-effect GA
+ & 2 populations $\times$ 50 individuals, 30 generations, 5 evaluations per growth step ($\approx$21 h)
+ & n/r
+ & Fixed individual: feature candidate, model and hyperparameters
+ & Memory $>$100\,MB $\Rightarrow$ fitness $=-1$ (penalty); latency in the objective \\
+Nikitin et al.~\cite{Nikitin2024}
+ & Graph evolution (FEDOT)
+ & 1-h and 4-h time limits
+ & 10
+ & Directed acyclic graph
+ & Sensitivity analysis on the $N$ best graphs every $K$ generations removes harmful nodes and edges (simplification) \\
+Kalaitzidis et al.~\cite{Kalaitzidis2025}
+ & Exhaustive grid
+ & All 657 pipelines ($3\times3\times73$) at start-up and after every detected drift, on a 450-instance window
+ & n/r
+ & Fixed sequence: preprocessing $\rightarrow$ feature selection $\rightarrow$ classifier
+ & Valid by construction \\
+Fister et al.~\cite{Fister2025}
+ & PSO, DE, \dots\ (NiaPy)
+ & User-set population size and number of evaluations; no fixed budget reported
+ & n/r
+ & Fixed sequence: feature selection $\rightarrow$ feature transformation $\rightarrow$ classifier; composition and tuning in two stages
+ & Valid by construction \\
+Sim\~{o}es \& Correia~\cite{Simoes2025}
+ & GA
+ & 900\,s per run; population 50, tournament 3, restart after 5 generations without improvement
+ & 30
+ & Fixed order: data reduction $\rightarrow$ imputation $\rightarrow$ scaling $\rightarrow$ encoding $\rightarrow$ model; data-reduction steps optional
+ & Valid by construction \\
+Chang \& Liu~\cite{Chang2026}
+ & Gradient descent
+ & 200 training epochs ($\approx$27 min); baselines given 60 min
+ & 3
+ & Directed acyclic graph over $K=12$ preprocessing nodes, top-3 routing per feature, depth $\le 3$
+ & NOTEARS acyclicity penalty (augmented Lagrangian), sparsity and depth regularisers, type-compatibility masks \\
+\midrule
+\textbf{Repair-PSO (ours)}
+ & PSO, from scratch
+ & 60\,s wall-clock per run, identical for every compared method; swarm of $N=20$; 8\,s limit per pipeline
+ & 30
+ & Directed acyclic graph over at most $K=8$ preprocessing nodes feeding one estimator
+ & Repair: minimum-distortion projection onto acyclic DAGs within the cost budget $\kappa_{\max}=10$ \\
+\bottomrule
+\end{tabularx}%
+\end{adjustbox}
+\end{table}
+
+\subsubsection{Summary of key studies.}
+Eleven representative studies get a closer look in Table~\ref{tab:summary}.
+Three criteria guided the choice: together they had to cover every search
+paradigm in Table~\ref{tab:included} (genetic programming, other evolutionary
+and nature-inspired heuristics, Bayesian and meta-knowledge-based search,
+exhaustive search and differentiable structure learning), they had to include
+the work closest to ours, and their full texts had to be available so that
+search budgets and topology constraints could be extracted. The table lists,
+for each study, its method and contribution, the evaluation data, the key
+finding and the main limitation with respect to the properties of
+Section~\ref{sec:gap}.
+
+\subsubsection{Search budgets and topology constraints.}
+How comparable are these studies, and how freely do they explore pipeline
+structure? Table~\ref{tab:budget} answers both questions for the same eleven
+studies by listing their search budgets and the constraints they place on the
+pipeline topology. Three points stand out. Budgets, to begin with, come in
+units that cannot be compared: wall-clock time per run
+(900\,s~\cite{Simoes2025}, 1--4\,h~\cite{Nikitin2024}, 2\,h~\cite{Kedziora2024},
+10--60\,min~\cite{Arango2023}), numbers of generations or iterations (5 to 200
+generations \cite{Oliveira2023,Huang2024,Matsumoto2023,Hernandez2024}, 100 BO
+iterations~\cite{Arango2023}), exhaustive enumeration (657
+pipelines~\cite{Kalaitzidis2025}) or training epochs (200~\cite{Chang2026}),
+and one study sets no budget at all~\cite{Fister2025}. The number of
+independent runs ranges from 3 to 50 and is often missing altogether, so no
+comparison at equal effort is possible. Next, a general directed acyclic graph
+is searched in only three of the eleven studies
+\cite{Hernandez2024,Nikitin2024,Chang2026}; the rest rely on fixed stage
+sequences or expression trees, and DAGPipe alone states an explicit depth bound
+($\le 3$)~\cite{Chang2026}. Finally, structural validity and resource limits are
+enforced by construction, by excluding or removing invalid candidates
+\cite{Kedziora2024,Hernandez2024}, through fitness penalties
+\cite{Huang2024,Chang2026} or by pruning harmful nodes and edges
+\cite{Nikitin2024}, and never by repairing an infeasible DAG back into the
+feasible region. These observations shaped our own protocol: one wall-clock
+budget per run that is identical for every compared method, 30 independent
+runs, an explicit bound on the number of DAG nodes, and a repair operator that
+restores acyclicity and resource feasibility (property P3).
+
+\subsubsection{Synthesis by research question.}
+\emph{RQ1 (representation and constraints).} Tree-based genetic programming in
+the TPOT family remains the dominant representation
+\cite{Hernandez2025,Kumar2023}, now extended from supervised learning to
+clustering pipelines~\cite{daSilva2025}, with a shift to general graph/DAG
+encodings in TPOT2 and in evolutionary graph frameworks
+\cite{Ribeiro2024,Revin2023,Nikitin2023,Getmanov2024,Nikitin2024}. DAGPipe
+relaxes the DAG topology into a continuous space~\cite{Chang2026},
+program-level representations appear in multi-objective
+AutoML-Zero~\cite{Guha2023}, and LLM agents generate pipelines directly as
+code~\cite{Gu2026}. Other systems fix or pre-determine the pipeline skeleton
+and search only its components
+\cite{Fister2025,Urbanowicz2023,Francia2025,Li2025,Oliveira2023}, or shrink the
+configuration space before search~\cite{Kedziora2024}. Validity is typically
+enforced implicitly by grammar-restricted variation operators; explicit
+handling of resource constraints is rare and appears mainly as device budgets
+in edge-oriented search~\cite{Huang2024}, as a complexity
+objective~\cite{Guha2023} or as sensitivity-guided simplification of
+over-complex graphs~\cite{Nikitin2024}.
+
+\emph{RQ2 (optimisers).} The literature falls into three main strands and two
+emerging ones. (i)~\emph{Genetic programming}, including studies of its
+selection operators~\cite{Matsumoto2023,Hernandez20252,Hernandez2024}, search
+behaviour~\cite{Kenny20242} and fitness landscape~\cite{Teixeira2023}.
+(ii)~\emph{Other evolutionary and nature-inspired heuristics}: multi-objective
+migration models~\cite{Jurado2023}, sensitivity-guided graph
+evolution~\cite{Nikitin2024}, data-centric evolution~\cite{Simoes2025}, genetic
+algorithms combined with Bayesian optimisation~\cite{Oliveira2023},
+Baldwin-effect genetic algorithms~\cite{Huang2024} and swarm/differential
+evolution component search~\cite{Fister2025}. (iii)~\emph{Hybrid and
+model-based search}: GP coupled with Bayesian
+optimisation~\cite{Kenny2023,Kenny2024}, pipeline embeddings, performance
+predictors and meta-knowledge~\cite{Arango2023,Zhang2023,Kedziora2024},
+transformer surrogates or generators~\cite{Teixeira2025,Moharil2024}, Monte
+Carlo tree search~\cite{Li2025} and sampling with sensitivity
+analysis~\cite{Francia2025}. The emerging strands are (iv)~\emph{LLM agents}
+that generate and iteratively refine pipelines from execution
+feedback~\cite{Gu2026} and (v)~\emph{differentiable} structure learning of the
+pipeline DAG~\cite{Chang2026}. Complementary work addresses streaming
+settings~\cite{Kalaitzidis2025} and the interpretation of evolved
+pipelines~\cite{Sa2025}.
+
+\emph{RQ3 (evaluation).} Most studies evaluate on OpenML classification and
+regression tasks or domain-specific collections (time series, clustering, text,
+biomedical, multimodal data), reporting accuracy-type metrics (balanced
+accuracy, ROC-AUC, F1 or log-loss) together with search time or pipeline size.
+Beyond that, protocols diverge widely: the number of repeated runs, the choice
+of baselines and the use of significance tests all vary. Comparisons against
+several independent AutoML systems backed by statistical testing are
+rare~\cite{Simoes2025,Oliveira2023}, and this makes direct comparison across
+studies difficult.
+
+\emph{RQ4 (gaps).} Derivative-free search of joint topology and hyperparameter
+spaces, explicit constraint repair, a rigorous public-benchmark protocol and a
+self-contained nature-inspired optimiser: no included study offers all four.
+Section~\ref{sec:gap} turns these gaps into desirable properties.
+
+% =====================================================================
+\subsection{Thematic Taxonomy and Positioning of This Work}
+\label{sec:taxonomy}
+
+The included studies group into four paradigms. For each one we summarise the
+cluster and state how Repair-PSO differs from it.
+
+\subsubsection{Genetic programming and evolutionary graph search.}
+TPOT, TPOT2 and their extensions evolve pipelines as expression trees or graphs
+\cite{Hernandez2025,Kumar2023,Ribeiro2024}, with refined selection and
+validation schemes \cite{Hernandez20252,Hernandez2024,Matsumoto2023}, and
+evolutionary graph frameworks search general DAGs
+\cite{Getmanov2024,Nikitin2024,Nikitin2023,Revin2023}. These methods handle
+open topologies, but they are prone to bloat and early loss of diversity, and
+they keep infeasible structures out through restricted variation operators or
+simplification rather than repair. \emph{Difference:} Repair-PSO searches a
+bounded DAG through a fixed-length continuous encoding, which limits bloat, and
+moves particles by velocity updates instead of crossover and subtree mutation;
+feasibility is restored by an explicit projection onto the feasible set.
+
+\subsubsection{Other nature-inspired heuristics.}
+Self-contained engines beyond GP include Baldwin-effect genetic
+algorithms~\cite{Huang2024}, data-centric evolution~\cite{Simoes2025},
+migration models~\cite{Jurado2023} and swarm or differential-evolution
+component search~\cite{Fister2025}. They search fixed or partly fixed pipeline
+skeletons. \emph{Difference:} Repair-PSO is a nature-inspired optimiser that
+searches the topology itself, not only the components of a given skeleton.
+
+\subsubsection{Model-based and hybrid search.}
+Bayesian optimisation with pipeline embeddings~\cite{Arango2023}, GP coupled
+with Bayesian optimisation~\cite{Kenny2023,Kenny2024}, performance predictors
+and surrogates~\cite{Teixeira2025,Zhang2023}, pre-trained
+transformers~\cite{Moharil2024}, meta-knowledge~\cite{Kedziora2024} and Monte
+Carlo tree search~\cite{Li2025} steer the search with a learned or statistical
+model. They usually fix or pre-determine the skeleton and fill in its
+components. \emph{Difference:} Repair-PSO needs no surrogate or prior training
+and treats the topology as part of the search space.
+
+\subsubsection{Emerging paradigms: differentiable search and LLM agents.}
+DAGPipe relaxes the pipeline DAG into a continuous space and learns it by
+gradient descent with a continuous acyclicity penalty~\cite{Chang2026}, and LLM
+agents write and refine pipelines as code~\cite{Gu2026}. \emph{Difference:}
+Repair-PSO is derivative-free, so no operator choice has to be made
+differentiable, and it enforces acyclicity and the resource budget exactly, by
+projection, rather than through a penalty.
+
+% =====================================================================
+\subsection{Desirable Properties and Gap Analysis}
+\label{sec:gap}
+
+Building on RQ1--RQ4, we define five properties that an ideal pipeline
+topology search method should satisfy. For each property we also give the rule
+we used to mark it in Table~\ref{tab:gap-matrix}: \cmark{} = fully satisfied,
+\pmark{} = partially satisfied, \xmark{} = not addressed. The marks are based
+on each study's stated method and evaluation. Two properties are tailored to
+pipeline topology search. Instead of
+high-dimensional scalability in general, P2 asks for an open topology searched
+jointly with its hyperparameters, because in this problem the dimension of the
+search space grows with the number of nodes and possible edges
+(Eq.~\eqref{eq:dim}). Instead of an optimality gap to the state of the art, P4
+asks for a rigorous benchmark protocol, because the included studies use
+different datasets, budgets and metrics (Table~\ref{tab:budget}), so a gap to
+their reported results cannot be measured consistently. The gap of our own
+method to the best-known value is reported in Section~\ref{sec:results}.
+
+\begin{description}
+  \item[P1 -- Derivative-free search.] Pipelines are optimised without
+  gradients through the pipeline (e.g.\ evolutionary, swarm, tree or Bayesian
+  search). \pmark: the study only accelerates or restricts another system's
+  search and has no search procedure of its own.
+  \item[P2 -- Open topology with joint hyperparameters.] Both the pipeline
+  structure (which operators, how many, how they are connected) and the
+  operator hyperparameters are searched together. \pmark: the pipeline
+  skeleton is fixed or pre-determined and only its components or
+  hyperparameters are chosen, only part of the pipeline is searched
+  (e.g.\ data preparation), or the search space is not a pipeline
+  (e.g.\ programs).
+  \item[P3 -- Explicit constraint handling and repair.] Invalid or
+  resource-infeasible pipelines (structural validity, latency, memory or
+  model-size budgets) are explicitly repaired back into the feasible region
+  rather than only penalised or discarded. \pmark: constraints are handled
+  only indirectly, e.g.\ as an extra objective or penalty, by simplification
+  or by early elimination.
+  \item[P4 -- Rigorous benchmark protocol.] Evaluation on public benchmarks
+  against strong, independent AutoML baselines, over multiple independent
+  runs, with statistical significance testing. \pmark: public benchmarks and
+  external baselines are used, but repeated-run statistical testing is not
+  the basis of the comparison, or baselines are limited to variants of the
+  same system.
+  \item[P5 -- Self-contained nature-inspired optimiser beyond GP.] The core
+  search engine is a custom swarm- or evolution-based metaheuristic other
+  than tree/graph genetic programming, implemented without relying on a
+  third-party optimisation library. \pmark: a non-GP evolutionary engine is
+  used, but it is not the study's own self-contained optimiser.
+\end{description}
+
+\begin{table}[!htbp]
+\centering
+\caption{Gap analysis matrix of the included studies (2023--2026) against the
+desirable properties P1--P5. \cmark{} = satisfied, \pmark{} = partially
+satisfied, \xmark{} = not addressed. Study numbers follow
+Table~\ref{tab:included}. Topology: Tree = GP expression tree; DAG = directed
+acyclic graph; Fixed = fixed or pre-determined stage sequence; Program = algorithm
+program; Code = LLM-generated code; n/a = no search of its own; n/r = not reported.
+Budget: search budget per run as reported in the full text (it.\ = iterations, gen.\ = generations); n/e = not
+extracted, as budgets were extracted for the eleven key studies only (details in Table~\ref{tab:budget}).}
+\label{tab:gap-matrix}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}r Y l l ccccc@{}}
+\toprule
+\# & \textbf{Study} & \textbf{Topology} & \textbf{Budget (per run)} & \textbf{P1} & \textbf{P2} & \textbf{P3} & \textbf{P4} & \textbf{P5} \\
+\midrule
+1  & Jurado \& Vanschoren~\cite{Jurado2023} & n/r & n/e & \cmark & \pmark & \xmark & \pmark & \pmark \\
+2  & Revin et al.~\cite{Revin2023} & DAG & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+3  & Arango \& Grabocka~\cite{Arango2023} & Fixed & 100 BO it.; 10--60 min & \cmark & \pmark & \xmark & \pmark & \xmark \\
+4  & Kumar et al.~\cite{Kumar2023} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+5  & Kenny et al.~\cite{Kenny2023} & Tree & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+6  & Nikitin et al.~\cite{Nikitin2023} & DAG & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+7  & Guha et al.~\cite{Guha2023} & Program & n/e & \cmark & \pmark & \pmark & \xmark & \pmark \\
+8  & Urbanowicz et al.~\cite{Urbanowicz2023} & Fixed & n/e & \cmark & \xmark & \xmark & \xmark & \xmark \\
+9  & Zhang et al.~\cite{Zhang2023} & n/a & n/e & \pmark & \xmark & \xmark & \xmark & \xmark \\
+10 & Matsumoto et al.~\cite{Matsumoto2023} & Tree & 20--100 gen. & \cmark & \cmark & \xmark & \pmark & \xmark \\
+11 & Teixeira \& Pappa~\cite{Teixeira2023} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+12 & Oliveira et al.~\cite{Oliveira2023} & Fixed & 5 gen. & \cmark & \pmark & \xmark & \cmark & \pmark \\
+13 & Kenny et al.~\cite{Kenny20242} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+14 & Getmanov \& Nikitin~\cite{Getmanov2024} & DAG & n/e & \cmark & \cmark & \pmark & \pmark & \xmark \\
+15 & Huang et al.~\cite{Huang2024} & Fixed & 30 gen.\ ($\approx$21 h) & \cmark & \pmark & \pmark & \xmark & \cmark \\
+16 & Ribeiro et al.~\cite{Ribeiro2024} & DAG & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+17 & Moharil et al.~\cite{Moharil2024} & Fixed & n/e & \cmark & \pmark & \xmark & \pmark & \xmark \\
+18 & Kenny et al.~\cite{Kenny2024} & Tree & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+19 & Hernandez et al.~\cite{Hernandez2024} & DAG & 200 gen. & \cmark & \cmark & \xmark & \pmark & \xmark \\
+20 & Kedziora et al.~\cite{Kedziora2024} & Fixed & 2 h & \pmark & \pmark & \xmark & \xmark & \xmark \\
+21 & Nikitin et al.~\cite{Nikitin2024} & DAG & 1--4 h & \cmark & \cmark & \pmark & \xmark & \xmark \\
+22 & Kalaitzidis et al.~\cite{Kalaitzidis2025} & Fixed & 657 pipelines & \cmark & \pmark & \xmark & \pmark & \xmark \\
+23 & Sim\~{o}es \& Correia~\cite{Simoes2025} & Fixed & 900 s & \cmark & \pmark & \xmark & \cmark & \cmark \\
+24 & Hernandez et al.~\cite{Hernandez20252} & DAG & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+25 & de S\'{a} et al.~\cite{Sa2025} & Tree & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+26 & Fister et al.~\cite{Fister2025} & Fixed & none fixed & \cmark & \pmark & \xmark & \xmark & \cmark \\
+27 & Hernandez et al.~\cite{Hernandez2025} & Tree/DAG & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+28 & Teixeira \& Pappa~\cite{Teixeira2025} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+29 & Li et al.~\cite{Li2025} & Fixed & n/e & \cmark & \pmark & \xmark & \pmark & \xmark \\
+30 & da Silva et al.~\cite{daSilva2025} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
+31 & Francia et al.~\cite{Francia2025} & Fixed & n/e & \cmark & \pmark & \xmark & \xmark & \xmark \\
+32 & Gu et al.~\cite{Gu2026} & Code & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
+33 & Chang \& Liu~\cite{Chang2026} & DAG ($K{=}12$, depth $\le 3$) & 200 epochs ($\approx$27 min) & \xmark & \pmark & \pmark & \pmark & \xmark \\
+\midrule
+   & \textbf{Proposed work (ours)} & \textbf{DAG ($K{\le}8$)} & \textbf{60 s wall-clock} & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Synthesis and research gap identification.}
+Reading Table~\ref{tab:gap-matrix} column by column, \textbf{P1} turns out to be
+largely solved. Nearly every study with a search procedure of its own works
+without gradients, whether through genetic programming or evolutionary,
+Bayesian, tree-search, surrogate-based or LLM-driven strategies.
+DAGPipe~\cite{Chang2026} is the exception: it learns the data-preparation DAG
+by gradient descent over a continuous relaxation, an emerging alternative that
+comes at the price of relaxing every operator choice into a differentiable
+form. \textbf{P2} is satisfied mainly by the genetic-programming family (TPOT,
+TPOT2 and their extensions
+\cite{Kumar2023,Kenny2023,Kenny2024,Ribeiro2024,Matsumoto2023,Hernandez2024,Hernandez20252,daSilva2025}),
+by evolutionary graph frameworks
+\cite{Revin2023,Nikitin2023,Getmanov2024,Nikitin2024} and by LLM agents that
+write complete pipelines~\cite{Gu2026}. Methods built on Bayesian
+optimisation, sampling, tree search, meta-knowledge or pre-trained models
+usually fix or pre-determine the pipeline skeleton, or search only part of it,
+and choose only its components
+\cite{Arango2023,Moharil2024,Kalaitzidis2025,Li2025,Francia2025,Kedziora2024,Oliveira2023,Chang2026}.
+The topology column of Table~\ref{tab:gap-matrix} confirms this pattern: 11 of
+the 33 studies search a fixed or pre-determined stage sequence, 9 a GP
+expression tree and only 8 a general directed acyclic graph, the
+representation adopted in this work.
+
+It is in the remaining three properties that the gap opens up. \textbf{P3} is
+fully met by no included study; constraints enter only indirectly, as an extra
+objective~\cite{Guha2023}, as a continuous acyclicity
+penalty~\cite{Chang2026}, through simplification of over-complex pipelines
+\cite{Getmanov2024,Nikitin2024}, or through early elimination of weak
+candidates under device budgets~\cite{Huang2024}. Why does this matter? Each
+candidate pipeline costs a full train-and-validate cycle. Throwing infeasible
+candidates away, or merely penalising them, wastes that budget and, under tight
+resource limits such as edge deployment, may leave much of the feasible region
+unexplored, whereas repairing them keeps the whole population usable.
+\textbf{P4} is fully satisfied by only two studies: EDCA~\cite{Simoes2025},
+which reports 30 independent runs on AMLB datasets against FLAML and TPOT with
+Bonferroni-corrected Mann--Whitney tests, and ASTeC~\cite{Oliveira2023}, which
+compares against TPOT, Google Cloud AutoML and MLJAR on 23 public datasets with
+statistical tests. Other studies compare against external systems on public
+benchmarks without repeated-run significance testing as the basis of the
+comparison
+\cite{Jurado2023,Arango2023,Getmanov2024,Sa2025,Li2025,Gu2026,Chang2026}, or
+compare only against variants of the same system
+\cite{Kenny2023,Kenny2024,Ribeiro2024,Matsumoto2023,Hernandez2024}.
+\textbf{P5}, finally, is rare because genetic programming dominates the field.
+A self-contained nature-inspired engine beyond GP appears in just three
+studies: NiaAML~\cite{Fister2025}, EDCA~\cite{Simoes2025} and the
+Baldwin-effect genetic algorithm of Huang et al.~\cite{Huang2024}. The point is
+not academic, since GP-based pipeline search is prone to bloat (pipelines grow
+without getting fitter) and to an early loss of population diversity. Swarm
+and differential-evolution operators explore in other ways, yet they have
+hardly been tried on open pipeline topologies.
+
+Which studies come closest, then? EDCA~\cite{Simoes2025} and, to a lesser
+extent, ASTeC~\cite{Oliveira2023} combine a genetic algorithm with a rigorous
+protocol (P4). Their pipeline structure, however, is derived from a data
+analysis step or fixed per stage and only partly evolved (P2 partial), and
+infeasible candidates are not repaired (P3 absent). NiaAML~\cite{Fister2025}
+uses swarm and evolutionary metaheuristics, but it searches a fixed pipeline
+skeleton (P2 partial) and has no constraint repair or rigorous protocol (P3,
+P4 absent). Huang et al.~\cite{Huang2024} handle device budgets only through
+early elimination and compare against generic genetic algorithms rather than
+AutoML baselines (P3 partial, P4 absent). On the other side, open-topology
+methods such as EVOSENS~\cite{Nikitin2024} or ProcessML~\cite{Gu2026} search
+unrestricted pipelines, but they rely on genetic programming or LLM generation
+rather than a self-contained nature-inspired engine (P5 absent). No existing
+study satisfies all five properties at once. Our method is designed to close
+this gap. It is a from-scratch nature-inspired optimiser that searches open
+pipeline topologies together with their hyperparameters and explicitly repairs
+infeasible candidates. It is the only study in Table~\ref{tab:gap-matrix} that
+fully satisfies all five properties, and the only one that fully satisfies P3.
+Its evaluation (Section~\ref{sec:experiments}) meets P4: five datasets of the
+OpenML-CC18 suite, two established AutoML optimisers (SMAC3, the Bayesian
+optimiser inside Auto-sklearn, and the evolutionary system TPOT) and three
+from-scratch optimisers as baselines, one identical wall-clock budget for every
+method, 30 independent runs per method and dataset, Friedman and Nemenyi rank
+tests and Holm-corrected Wilcoxon signed-rank tests.
