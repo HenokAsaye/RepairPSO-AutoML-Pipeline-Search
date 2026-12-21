@@ -4,6 +4,8 @@ scipy==1.18.1
 scikit-learn==1.9.1
 matplotlib==3.11.2
 pandas==3.1.2
-# TPOT baseline only (run.py --methods TPOT); not used by Repair-PSO itself
+# external baselines only (run.py --methods SMAC TPOT); not used by Repair-PSO itself
+smac==2.4.1            # if building it fails, run "pip install swig" first
+ConfigSpace==1.2.2
 tpot==1.1.0
-setuptools<81        # TPOT 1.1.0 still imports pkg_resources
+setuptools<81          # TPOT 1.1.0 still imports pkg_resources

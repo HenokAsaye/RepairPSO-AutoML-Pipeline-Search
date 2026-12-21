@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{blood-transf.} & \multicolumn{2}{c}{credit-g} & \multicolumn{2}{c}{vehicle} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Variant & Mean $f$ ($\Delta f$) & $p_{\text{Holm}}$ & Mean $f$ ($\Delta f$) & $p_{\text{Holm}}$ & Mean $f$ ($\Delta f$) & $p_{\text{Holm}}$ \\
+\midrule
+Full method (Phase 1) & 0.2470 & -- & 0.2133 & -- & 0.0670 & -- \\
+V1: no inertia decay ($w=0.65$) & 0.2446 (-1.0\%) & 0.171 & 0.2104 (-1.4\%) & 0.657 & 0.0674 (+0.5\%) & 1.000 \\
+V2: no boundary repair & 0.2472 (+0.1\%) & 1.000 & 0.2111 (-1.0\%) & 0.657 & 0.0703 (+4.9\%) & 0.357 \\
+V3: no structural repair (reject) & 0.2464 (-0.3\%) & 0.985 & 0.2162 (+1.4\%) & 0.657 & 0.0754 (+12.5\%) & \textbf{0.008} \\
+V4: no mutation & 0.2473 (+0.1\%) & 1.000 & 0.2140 (+0.4\%) & 0.657 & 0.0675 (+0.7\%) & 1.000 \\
+\bottomrule
+\end{tabular}
