@@ -1,11 +1,19 @@
-"""Builds every table, figure and statistic of Section 4 from results.jsonl:
+"""Builds every table, figure and statistic of Section 4 from results.jsonl (main experiment, 1950 runs) and
+phase1/results.jsonl (450 of the 810 Phase-1 runs, for the ablation of the basic swarm components):
+  out/table_summary.tex summary over the five datasets: mean, std, best, gap to the best-known value, pooled p, W/T/L
   out/table_main.tex    search fitness at the wall-clock budget, mean +- std, Holm-Wilcoxon markers, W/T/L, ranks
-  out/table_test.tex    held-out test ROC-AUC and accuracy, mean +- std, markers, W/T/L
+  out/table_auc.tex     held-out test ROC-AUC, same layout
+  out/table_acc.tex     held-out test accuracy, same layout
   out/table_repair.tex  constraint-handling ablation: valid pipelines, time on infeasible pipelines, time saved, p
-  out/table_comp.tex    component ablation of the Phase-2 operators (projection, velocity sync, halving, DE)
-  out/fig_anytime.*, out/fig_anytime_abl.*, out/fig_box.*, out/fig_cd.*   (PDF for LaTeX, SVG as vector source)
-  out/stats.json        every number quoted in the text
-Usage: python gen.py [--results results.jsonl] [--allow-incomplete]"""
+  out/table_comp.tex    component ablation of the new operators (projection, velocity sync, halving, DE)
+  out/table_basic.tex   ablation of inertia decay, boundary repair, structural repair and mutation (Phase-1 runs)
+  out/fig_anytime.*         anytime convergence of the six main methods
+  out/fig_abl_constraint.*  anytime convergence of the constraint-handling schemes
+  out/fig_abl_components.*  anytime convergence of the new operators and the DE hybrid
+  out/fig_box.*             distribution of the final fitness
+  out/fig_cd.*              critical-difference diagrams          (figures: PDF for LaTeX, SVG as vector source)
+  out/stats.json        the statistics behind the tables and the text
+Usage: python gen.py [--results results.jsonl] [--phase1 phase1/results.jsonl] [--allow-incomplete] [--out out]"""
 import argparse, json, os, platform, numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -13,6 +21,7 @@ from scipy.stats import wilcoxon, friedmanchisquare, rankdata, t as tdist
 from run import MAIN, ABL, DATASETS, SEEDS, W_DEFAULT
 
 ap = argparse.ArgumentParser(); ap.add_argument("--results", default="results.jsonl"); ap.add_argument("--allow-incomplete", action="store_true")
+ap.add_argument("--phase1", default="phase1/results.jsonl")
 ap.add_argument("--out", default="out"); a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 R = [json.loads(l) for l in open(a.results)]
@@ -187,29 +196,33 @@ stats["comp_wtl"] = wtl
 
 # ------------------------------------------------------------------ figures
 def save(fig, fn): fig.savefig(f"{a.out}/{fn}.pdf", bbox_inches="tight"); fig.savefig(f"{a.out}/{fn}.svg", bbox_inches="tight"); plt.close(fig)
-def anytime(methods, fn, rows_spec=None):
-    rows_spec = rows_spec or [methods]
-    fig, axs = plt.subplots(len(rows_spec), len(DS), figsize=(3.1*len(DS), 2.9*len(rows_spec)), squeeze=False)
-    for ri, ms in enumerate(rows_spec):
-        for ax, ds in zip(axs[ri], DS):
-            lo, hi = np.inf, -np.inf
-            for m in ms:
-                mu, se = mean_curve(ds, m)
-                ax.plot(GRID, mu, color=COL[m], lw=2.0 if m == "RPSO" else 1.2, label=NAME[m]); ax.fill_between(GRID, mu-se, mu+se, color=COL[m], alpha=.12)
-                sel = GRID >= 10
-                if np.isfinite(mu[sel]).any(): lo = min(lo, np.nanmin((mu-se)[sel])); hi = max(hi, np.nanmax((mu+se)[sel]))
-            pad = 0.06*(hi-lo) if hi > lo else 1e-3
-            ax.set_xlim(0, W); ax.set_ylim(lo-pad, hi+pad); ax.grid(alpha=.3); ax.tick_params(labelsize=8)
-            if ri == 0: ax.set_title(DSL[ds], fontsize=9)
-            if ri == len(rows_spec)-1: ax.set_xlabel("Wall-clock time (s)", fontsize=8)
-        axs[ri][0].set_ylabel("Best-so-far $f$ (mean, 95% CI)", fontsize=8)
-        h, l = axs[ri][0].get_legend_handles_labels()
-        axs[ri][-1].legend(h, l, fontsize=7.5, loc="upper left", bbox_to_anchor=(1.03, 1.0), frameon=False)
+def grid(height):
+    """One panel per dataset, three per row; the unused cells of the last row are left free (legend)."""
+    nr = -(-len(DS)//3); fig, axs = plt.subplots(nr, 3, figsize=(8.6, height*nr), squeeze=False); axs = axs.ravel()
+    for ax in axs[len(DS):]: ax.axis("off")
+    return fig, axs
+def anytime(methods, fn, height=2.9):
+    fig, axs = grid(height)
+    for ax, ds in zip(axs, DS):
+        lo, hi = np.inf, -np.inf
+        for m in methods:
+            mu, se = mean_curve(ds, m)
+            ax.plot(GRID, mu, color=COL[m], lw=2.0 if m == "RPSO" else 1.2, label=NAME[m]); ax.fill_between(GRID, mu-se, mu+se, color=COL[m], alpha=.12)
+            sel = GRID >= 10
+            if np.isfinite(mu[sel]).any(): lo = min(lo, np.nanmin((mu-se)[sel])); hi = max(hi, np.nanmax((mu+se)[sel]))
+        pad = 0.06*(hi-lo) if hi > lo else 1e-3
+        ax.set_xlim(0, W); ax.set_ylim(lo-pad, hi+pad); ax.grid(alpha=.3); ax.tick_params(labelsize=8)
+        ax.set_title(DSL[ds], fontsize=9); ax.set_xlabel("Wall-clock time (s)", fontsize=8)
+    for ax in axs[:len(DS):3]: ax.set_ylabel("Best-so-far $f$ (mean, 95% CI)", fontsize=8)
+    h, l = axs[0].get_legend_handles_labels()
+    if len(DS) < len(axs): axs[-1].legend(h, l, fontsize=9, loc="center", frameon=False)
+    else: axs[0].legend(h, l, fontsize=7)
     fig.tight_layout(); save(fig, fn)
 anytime(MAIN, "fig_anytime")
-anytime(None, "fig_anytime_abl", rows_spec=[["RPSO", "NOPROJ", "DP", "SP"], ["RPSO", "NOVS", "NOSH", "P1", "DE"]])
+anytime(["RPSO", "NOPROJ", "DP", "SP"], "fig_abl_constraint", 3.1)
+anytime(["RPSO", "NOVS", "NOSH", "P1", "DE"], "fig_abl_components", 3.1)
 
-fig, axs = plt.subplots(1, len(DS), figsize=(3.1*len(DS), 2.8))
+fig, axs = grid(2.8)
 for ax, ds in zip(axs, DS):
     bp = ax.boxplot([arr(ds, m, "final") for m in MAIN], patch_artist=True, widths=.55, medianprops=dict(color="k"))
     for p, m in zip(bp["boxes"], MAIN): p.set_facecolor(COL[m]); p.set_alpha(.6)
@@ -220,13 +233,14 @@ for ax, ds in zip(axs, DS):
         if n_out: ax.annotate(f"{n_out} above\n(max {np.nanmax(arr(ds, m, 'final')):.2f})", (i+1, top), fontsize=6, ha="center", va="top", color=COL[m])
     ax.set_ylim(top=max(top, ax.get_ylim()[0] + 1e-3) if np.nanmax(allv) > top else None)
     ax.set_xticks(range(1, len(MAIN)+1)); ax.set_xticklabels([SHORT[m] for m in MAIN], fontsize=7, rotation=35); ax.set_title(DSL[ds], fontsize=9); ax.grid(alpha=.3, axis="y"); ax.tick_params(axis="y", labelsize=8)
-axs[0].set_ylabel(f"Fitness at $W$ = {W:.0f} s ({len(SEEDS)} runs)", fontsize=8); fig.tight_layout(); save(fig, "fig_box")
+for ax in axs[:len(DS):3]: ax.set_ylabel(f"Fitness at $W$ = {W:.0f} s ({len(SEEDS)} runs)", fontsize=8)
+fig.tight_layout(); save(fig, "fig_box")
 
 def cd_diagram(ax, fr, title):
     """Critical-difference diagram (Demsar 2006): average ranks on an axis, methods whose ranks differ by less
     than the Nemenyi CD are joined by a bar."""
     avg = fr["avg_rank"]; k = len(avg); cd = fr["cd"]; ms = sorted(avg, key=avg.get)
-    ax.set_xlim(0.5, k + 0.5); ax.set_ylim(0, 1.12); ax.axis("off"); y0 = 0.78
+    ax.set_xlim(0.5, k + 0.5); ax.set_ylim(0.3, 1.12); ax.axis("off"); y0 = 0.78
     ax.plot([1, k], [y0, y0], color="k", lw=1)
     for r in range(1, k + 1): ax.plot([r, r], [y0, y0 + 0.04], color="k", lw=1); ax.text(r, y0 + 0.07, str(r), ha="center", fontsize=8)
     ax.plot([1, 1 + cd], [0.96, 0.96], color="k", lw=2); ax.plot([1, 1], [0.94, 0.98], color="k", lw=1); ax.plot([1 + cd, 1 + cd], [0.94, 0.98], color="k", lw=1)
@@ -245,7 +259,7 @@ def cd_diagram(ax, fr, title):
     for n, (i, j) in enumerate(cliques):
         yb = y0 - 0.05 - 0.035*n; ax.plot([avg[ms[i]] - 0.03, avg[ms[j]] + 0.03], [yb, yb], color="k", lw=3, solid_capstyle="round")
     ax.set_title(f"{title}\nFriedman $\\chi^2$={fr['chi2']:.1f}, p={fr['p']:.1e}, N={fr['N']} blocks", fontsize=9, pad=2)
-fig, axs = plt.subplots(1, 2, figsize=(12, 3.8))
+fig, axs = plt.subplots(2, 1, figsize=(6.2, 5.6))
 cd_diagram(axs[0], stats["friedman"]["final"], "Search fitness at the wall-clock budget (lower is better)")
 cd_diagram(axs[1], stats["friedman"]["test_auc"], "Held-out test ROC-AUC (higher is better)")
 fig.tight_layout(); save(fig, "fig_cd")
@@ -287,6 +301,32 @@ with open(f"{a.out}/table_summary.tex", "w") as fh:
     fh.write("\\begin{tabular}{@{}lcccccc@{}}\n\\toprule\n"
              "Method & Mean $f$ & Std & Best $f$ & Gap (pp) & Wilcoxon $p_{\\text{Holm}}$ & W/T/L \\\\\n\\midrule\n"
              + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n")
+
+# ------------------------------------------------------------------ Table: basic swarm components (Phase-1 runs)
+# Full Phase-1 method against the variants without one component: fixed budget of 100 evaluations, three datasets,
+# 30 seeds. Wilcoxon signed-rank test paired by seed, Holm-corrected over the four variants on each dataset.
+R1 = [json.loads(l) for l in open(a.phase1)]
+DS1 = ["blood_transfusion", "credit_g", "vehicle"]
+BASIC = {"V1": "V1: no inertia decay ($w=0.65$)", "V2": "V2: no boundary repair", "V3": "V3: no structural repair (reject)", "V4": "V4: no mutation"}
+def arr1(ds, m):
+    rs = sorted([r for r in R1 if r["ds"] == ds and r["m"] == m], key=lambda r: r["seed"])
+    assert [r["seed"] for r in rs] == list(range(30)), f"{a.phase1}: {ds}/{m} incomplete"
+    return np.array([r["best"] for r in rs])
+stats["basic"] = {}; cells = {m: [] for m in BASIC}; full = []
+for ds in DS1:
+    ref = arr1(ds, "PSO"); ps = [pw(ref, arr1(ds, m)) for m in BASIC]
+    stats["basic"][ds] = {"full": dict(mean=ref.mean(), sd=ref.std(ddof=1))}; full.append(f"{ref.mean():.4f} & --")
+    for m, p, ph in zip(BASIC, ps, holm(ps)):
+        b = arr1(ds, m); d = 100*(b.mean() - ref.mean())/ref.mean()
+        stats["basic"][ds][m] = dict(mean=b.mean(), sd=b.std(ddof=1), delta_pct=d, p=p, ph=ph)
+        cells[m].append(f"{b.mean():.4f} ({d:+.1f}\\%) & " + (f"\\textbf{{{fp(ph)}}}" if ph < ALPHA else fp(ph)))
+tex = ["\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
+       " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{DSN[ds]}}}" for ds in DS1) + " \\\\",
+       "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(l){6-7}",
+       "Variant" + " & Mean $f$ ($\\Delta f$) & $p_{\\text{Holm}}$"*3 + " \\\\", "\\midrule",
+       "Full method (Phase 1) & " + " & ".join(full) + " \\\\"]
+tex += [f"{BASIC[m]} & " + " & ".join(cells[m]) + " \\\\" for m in BASIC] + ["\\bottomrule", "\\end{tabular}"]
+open(f"{a.out}/table_basic.tex", "w").write("\n".join(tex) + "\n")
 
 # ------------------------------------------------------------------ environment and report
 import sklearn, scipy
