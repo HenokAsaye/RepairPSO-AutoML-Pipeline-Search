@@ -1,0 +1,64 @@
+\section{Conclusion and Future Directions}
+\label{sec:conclusion}
+
+This paper addressed AutoML pipeline topology search, the joint search over
+the structure of a pipeline and the hyperparameters of its operators. A PRISMA
+2020 review of 33 studies from 2023--2026 showed that no existing method
+combines an open pipeline topology, explicit repair of infeasible pipelines and
+a self-contained nature-inspired optimiser, and that infeasible candidates are
+either penalised or discarded. Repair-PSO closes this gap with a particle
+swarm, written from scratch, over a fixed-length continuous encoding of a
+bounded pipeline DAG. After every move, a particle is replaced by its exact
+minimum-distortion projection onto the feasible set, its velocity is
+re-synchronised with the projected position (Baldwinian velocity update), and
+the swarm is screened on 20\%, 50\% and 100\% of the training data.
+
+The evaluation gave every method the same wall-clock budget of 60\,s
+per run and covered \nRuns{} runs on five OpenML-CC18 datasets. Under this
+budget, Repair-PSO reached a significantly lower search loss than the
+established AutoML optimisers SMAC3 and TPOT: 4.8\% and 10.9\% lower, W/T/L
+4/1/0 and 5/0/0, pooled Wilcoxon $p=2.4\times10^{-18}$ and
+$9.9\times10^{-24}$, with a Friedman rank difference of more than three
+critical differences. It reached their final quality within the first 17\,s
+of the budget. It was statistically tied with the from-scratch GA and TPE.
+Every pipeline that Repair-PSO evaluated was valid, against 60--71\% of the
+candidates of a death-penalty swarm, while a soft-penalty swarm spent 24--38\%
+of its training time on pipelines that can never be deployed and was
+significantly worse (1.2\% higher loss, Holm-adjusted $p=0.017$).
+
+Three findings qualify these results and are reported as measured. First, the
+advantage in search loss did not carry over to held-out data: test ROC-AUC did
+not differ significantly between the six methods, and Repair-PSO's balanced
+accuracy was slightly but significantly lower than that of SMAC3 and TPOT.
+Second, the projection was not significantly better than discarding infeasible
+candidates or than a simpler repair heuristic, and neither velocity
+synchronisation nor the DE/current-to-pbest/1 hybrid had a measurable effect.
+Third, successive halving made the search significantly worse: on datasets of
+fewer than 1100 rows, a low-fidelity evaluation costs 59--85\% of a full one, so
+the rungs reduced the number of full evaluations by a factor of about five.
+
+These findings point to three directions. (i) A confirmatory study of
+Repair-PSO without fidelity rungs, the best configuration in our data, on
+larger datasets, new seeds and budgets of minutes to hours, with a cost-aware
+rung schedule that is used only when low-fidelity evaluations are actually
+cheap. (ii) Repeated or nested cross-validation as the search objective, to
+reduce the selection bias that let the validation gains disappear on the test
+data. (iii) A multi-objective variant that treats predictive quality and
+resource cost, for example training time or inference latency on edge
+devices, as separate objectives and returns a Pareto front of valid pipelines,
+for which the projection guarantees feasibility at no extra training cost.
+
+\section*{Open Science and Artifact Availability}
+All source code, the dataset loaders with a local copy of the five OpenML-CC18
+datasets, the configuration of every experiment, the run log of all \nRuns{}
+runs (including the 27 runs removed after system suspensions), the run
+log of the earlier experiment behind Table~\ref{tab:basic}, the statistics
+file and the scripts that produce every table and figure of
+Section~\ref{sec:experiments} (\texttt{gen.py}, with SVG and PDF versions of all
+figures) and every pooled number in the text (\texttt{paper\_numbers.py}) are
+publicly available at
+\url{https://github.com/HenokAsaye/RepairPSO-AutoML-Pipeline-Search}.
+Repair-PSO, the projection and the from-scratch baselines use only NumPy and
+scikit-learn and no optimisation library; ten unit tests check the projection
+against brute-force enumeration and the worked example of
+Section~\ref{sec:walkthrough}.
