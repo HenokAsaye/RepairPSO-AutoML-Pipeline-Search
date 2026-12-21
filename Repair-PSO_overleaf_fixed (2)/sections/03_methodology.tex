@@ -1,0 +1,441 @@
+\section{Proposed Methodology}
+\label{sec:method}
+
+% ---------------------------------------------------------------- 3.0
+The gap identified in Section~\ref{sec:gap} is what Repair-PSO, the
+nature-inspired optimiser presented here, is built to close. It searches the
+structure of a pipeline, meaning which preprocessing operators are used and how
+they are wired into a directed acyclic graph (DAG), at the same time as the
+hyperparameters of every operator and of the final estimator (property P2), and
+it never needs gradients of the pipeline (P1). Because each candidate is
+encoded as a fixed-length continuous vector, a particle swarm~\cite{Kennedy1995}
+can move through the search space. Whenever a particle moves, an explicit
+\emph{minimum-distortion projection} pulls the candidate back onto the feasible
+set, restoring acyclicity and the resource budget rather than penalising or
+discarding it (P3), and the particle's velocity is then re-synchronised with
+the repaired position. Each iteration screens the moved swarm with
+\emph{successive-halving fidelity rungs}, so that only the most promising
+candidates are trained on all of the data. Diversity comes from an inertia
+weight that decays over the wall-clock budget~\cite{Shi1998} and a mutation
+step. The optimiser itself is our own from-scratch code built on array
+operations; existing libraries only train the operators inside a pipeline and
+play no part in the search (P5). Figure~\ref{fig:arch} shows the end-to-end
+search loop.
+
+Compared with an earlier version of the method, which we call Phase~1 and keep
+as an ablation variant, three operators are new, each answering a weakness of that version. (i)~The Phase-1 repair
+reversed every edge that pointed against the order keys and deleted the most
+expensive node; it always produced a feasible pipeline, but it often moved the
+particle much further than necessary. It is replaced by the exact Euclidean
+projection of Eq.~\eqref{eq:projection}. (ii)~Phase~1 wrote the repaired
+position back into the particle but left its velocity unchanged, so the
+momentum kept pushing the particle back into cyclic or over-budget regions
+(\emph{Lamarckian velocity drift}); Eq.~\eqref{eq:vsync} removes this drift.
+(iii)~Phase~1 trained every candidate on all of the data from the first
+iteration on; the successive-halving rungs of Eq.~\eqref{eq:rungs} spend this
+cost only on candidates that survive cheaper screening. An optional
+differential-evolution donor (Eq.~\eqref{eq:de}) is tested as a hybrid in the
+ablation study.
+
+Section~\ref{sec:formulation} formalises the optimisation problem, the encoding
+and the fitness function. Section~\ref{sec:update} gives the state update
+equations together with the projection, velocity synchronisation, mutation,
+fidelity and hybrid operators, and Section~\ref{sec:complexity} analyses the
+time and space complexity. Section~\ref{sec:walkthrough} traces one iteration
+by hand, and Section~\ref{sec:pseudocode} gives the complete pseudocode. The
+evaluation follows the protocol motivated in Section~\ref{sec:gap}: one
+wall-clock budget per run, identical for every compared method, and 30
+independent runs (P4).
+
+% ------------------------------------------------ architecture figure
+\begin{figure}[!htb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blk/.style={draw, rounded corners=2pt, align=center, minimum height=1.15cm,
+              text width=2.7cm, inner sep=2pt, fill=#1},
+  blk/.default=white,
+  arr/.style={-{Stealth[length=4pt]}, thick},
+  node distance=0.45cm]
+  \node[blk] (data) {OpenML data,\\ operator library,\\ budgets $\kappa_{\max}$, $W$};
+  \node[blk=blue!6, right=of data] (init) {Initialise swarm\\ $\mathbf{x}_i^0\sim U(0,1)^D$,\\ $\mathbf{v}_i^0=\mathbf{0}$};
+  \node[blk, right=of init] (vel) {Velocity update\\ inertia $w(\tau)$\\ Eqs.~\eqref{eq:inertia}--\eqref{eq:velocity}};
+  \node[blk, right=of vel] (mut) {Mutation, Eq.~\eqref{eq:mutation}\\ (or DE donor for\\ stagnant particles)};
+  \node[blk=green!8, right=of mut] (proj) {Projection $P_\Omega$\\ (box, budget,\\ cycles)\\ Eq.~\eqref{eq:projection}};
+  \node[blk=green!8, right=of proj] (sync) {Velocity sync\\ $\mathbf{v}\leftarrow\mathbf{x}^{t+1}-\mathbf{x}^{t}$\\ Eq.~\eqref{eq:vsync}};
+  \node[blk=orange!10, below=0.9cm of sync] (sh) {Successive halving\\ 20, 50, 100\,\% of data\\ Eq.~\eqref{eq:rungs}};
+  \node[blk, below=0.9cm of proj] (best) {Update $\mathbf{p}_i$, $\mathbf{g}$\\ (full data only)\\ Eq.~\eqref{eq:best}};
+  \node[blk=blue!6, below=0.9cm of mut] (stop) {Budget $W$ spent?\\ yes: return $\Phi(\mathbf{g})$};
+  \draw[arr] (data) -- (init);
+  \draw[arr] (init) -- (vel);
+  \draw[arr] (vel) -- (mut);
+  \draw[arr] (mut) -- (proj);
+  \draw[arr] (proj) -- (sync);
+  \draw[arr] (sync) -- (sh);
+  \draw[arr] (sh) -- (best);
+  \draw[arr] (best) -- (stop);
+  \draw[arr] (stop.west) -| node[pos=0.75, left, align=right, font=\scriptsize] {no: next\\ iteration} (vel.south);
+\end{tikzpicture}%
+}
+\caption{Architecture of Repair-PSO. Each iteration moves the
+particles, mutates them (or builds a DE donor for stagnant ones), projects
+every candidate onto the feasible set (shaded green), synchronises the velocity
+with the projected position, and screens the swarm on growing fractions of the
+training data; only full-fidelity results update the personal and global
+bests. The loop runs until the wall-clock budget $W$ is spent.}
+\label{fig:arch}
+\end{figure}
+
+% ---------------------------------------------------------------- 3.1
+\subsection{Problem Formulation and Fitness Function}
+\label{sec:formulation}
+
+\subsubsection{Pipeline as a bounded DAG.}
+Let $\mathcal{O}_{\mathrm{pre}}$ be a library of preprocessing operators (e.g.\
+scaling, normalisation, PCA, feature selection, quantile transformation) and
+$\mathcal{O}_{\mathrm{est}}$ a library of estimators (e.g.\ logistic
+regression, random forest, extra trees, gradient boosting, support vector
+machine, $k$-nearest neighbours). Missing-value imputation and categorical
+encoding are applied once before the search, so every operator in
+$\mathcal{O}_{\mathrm{pre}}$ maps a numeric matrix to a numeric matrix and any
+composition is type-compatible. A pipeline is a DAG $G=(V,E)$ with a source
+node (the input features), at most $K$ preprocessing nodes
+$v_1,\dots,v_K$, and a sink node that is the final estimator. A node without
+incoming edges reads the input features, a node with several incoming edges
+concatenates their outputs, and every node without outgoing edges feeds the
+estimator. Under these rules every acyclic graph over the active nodes is an
+executable pipeline, and the number of operator nodes is bounded by $K$.
+
+\subsubsection{Continuous encoding.}
+A candidate pipeline is represented by a vector $\theta\in[0,1]^{D}$ made up
+of four groups of genes:
+\begin{itemize}
+  \item for each node $k=1,\dots,K$: an activation gene $a_k$, an operator gene
+        $o_k$, an order key $\pi_k$ and $H$ hyperparameter genes
+        $\mathbf{z}_k\in[0,1]^{H}$;
+  \item for each ordered pair of distinct nodes $(i,j)$: an edge gene $e_{ij}$;
+  \item an estimator gene $s$ and $H_e$ estimator hyperparameter genes
+        $\mathbf{z}_e\in[0,1]^{H_e}$.
+\end{itemize}
+The dimensionality is therefore
+\begin{equation}
+\label{eq:dim}
+D = K\,(3+H) \;+\; K(K-1) \;+\; 1 + H_e = \Theta\!\left(K^{2} + K H\right).
+\end{equation}
+For example, $K=8$ nodes with $H=3$ and $H_e=4$ gives $D=109$. The decoding
+function $\Phi$ turns $\theta$ into a pipeline. Node $k$ is active if
+$a_k\ge 0.5$, and it uses operator
+$\mathcal{O}_{\mathrm{pre}}\big[\min(\lfloor o_k|\mathcal{O}_{\mathrm{pre}}|\rfloor,
+|\mathcal{O}_{\mathrm{pre}}|-1)\big]$. The estimator is chosen from $s$ in the
+same way. A hyperparameter gene $z\in[0,1]$ is mapped to the range $[\ell,u]$
+of its hyperparameter as $\ell+z(u-\ell)$, on a logarithmic scale for
+scale-type hyperparameters and by flooring for categorical ones; genes that the
+selected operator does not need are ignored. Finally, the directed edge
+$v_i\rightarrow v_j$ exists if $e_{ij}\ge 0.5$ and both nodes are active. We
+call the activation and edge genes the \emph{structural} genes; they alone
+decide which nodes and edges exist.
+
+\subsubsection{Optimisation problem.}
+We formulate pipeline search as the constrained minimisation
+\begin{equation}
+\label{eq:objective}
+\begin{aligned}
+\min_{\theta}\quad & f(\theta) = \mathcal{L}_{\mathrm{ML}}\big(\Phi(\theta);\,\mathcal{D}_{\mathrm{val}}\big) + \lambda\,\mathrm{Penalty}(\theta)\\
+\text{s.t.}\quad   & h_1(\theta) = \big|\{\text{directed cycles in } \Phi(\theta)\}\big| = 0,\\
+                   & g_1(\theta) = \kappa\big(\Phi(\theta)\big) - \kappa_{\max} \le 0,\\
+                   & g_2(\theta) = |V(\theta)| - K \le 0,\\
+                   & \theta_{\min} = \mathbf{0} \le \theta \le \mathbf{1} = \theta_{\max},
+\end{aligned}
+\end{equation}
+where $\mathcal{L}_{\mathrm{ML}}$ is the validation loss, measured as
+$1-$ROC-AUC (macro-averaged one-vs-rest for more than two classes) averaged
+over $q$ cross-validation folds of the training data;
+$\kappa(G)=\kappa(o_e)+\sum_{v\in V}\kappa(o_v)$ is the estimated cost of a
+pipeline, obtained from fixed relative training-cost weights of its operators
+(Table~\ref{tab:costs}), and $\kappa_{\max}$ is the resource budget; and
+$|V(\theta)|$ is the number of active preprocessing nodes. The penalty term
+\begin{equation}
+\label{eq:penalty}
+\mathrm{Penalty}(\theta) = \frac{|V(\theta)|}{K} + \mathrm{I}\big[\tau(\theta) > \tau_{\max}\big]
+\end{equation}
+has two parts. The first favours smaller pipelines when accuracy is similar, a
+guard against the bloat discussed in Section~\ref{sec:gap}. The second is a
+unit penalty for pipelines whose training time $\tau(\theta)$ exceeds the time
+limit $\tau_{\max}$; such an evaluation is stopped and receives
+$\mathcal{L}_{\mathrm{ML}}=1$. With $\lambda$ kept small, accuracy dominates the
+fitness. Note that $h_1$ and $g_1$ play no role in the penalty: the projection
+of Section~\ref{sec:update} enforces them before evaluation, and $g_2$ together
+with the bounds holds by construction of the encoding and by the box step of
+the projection. We write
+$\Omega=\{\theta\in[0,1]^D : h_1(\theta)=0,\ g_1(\theta)\le 0\}$ for the
+feasible set.
+
+% ---------------------------------------------------------------- 3.2
+\subsection{Agent State Update Equations}
+\label{sec:update}
+
+\subsubsection{Velocity and position update.}
+To initialise the swarm, we draw every position uniformly from $[0,1]^D$, set
+all velocities to zero, project and evaluate every particle, and set
+$\mathbf{p}_i$ to the initial position and $\mathbf{g}$ to the best of them.
+Each particle $i=1,\dots,N$ holds a position $\mathbf{x}_i^{t}\in[0,1]^D$ (an
+encoded pipeline), a velocity $\mathbf{v}_i^{t}\in\mathbb{R}^D$, its personal
+best position $\mathbf{p}_i$ and the global best position $\mathbf{g}$ of the
+swarm. Because every run has a wall-clock budget $W$ rather than a fixed number
+of iterations, the inertia weight decays linearly with the elapsed time
+$\tau\in[0,W]$,
+\begin{equation}
+\label{eq:inertia}
+w(\tau) = w_{\max} - \left(w_{\max} - w_{\min}\right)\frac{\tau}{W},
+\end{equation}
+so that the swarm explores widely at first and refines later. The candidate
+move of particle $i$ is then
+\begin{align}
+\mathbf{v}_i^{t+1} &= \operatorname{clip}_{[-v_{\max},\,v_{\max}]}\Big( w(\tau)\,\mathbf{v}_i^{t}
+  + c_1\,\mathbf{r}_1\odot\big(\mathbf{p}_i - \mathbf{x}_i^{t}\big)
+  + c_2\,\mathbf{r}_2\odot\big(\mathbf{g} - \mathbf{x}_i^{t}\big)\Big), \label{eq:velocity}\\
+\tilde{\mathbf{x}}_i^{t+1} &= \mathbf{x}_i^{t} + \mathbf{v}_i^{t+1}, \label{eq:position}
+\end{align}
+where $c_1$ and $c_2$ are the cognitive and social coefficients,
+$\mathbf{r}_1,\mathbf{r}_2\sim U(0,1)^D$ are drawn independently for every
+dimension (with single scalar draws $r_1,r_2\sim U(0,1)$, as used for
+readability in the numerical walkthrough, Eq.~\eqref{eq:velocity} reduces to
+the standard PSO update), $\odot$ is the element-wise product, and velocities
+are clamped to $\pm v_{\max}$ so that they cannot explode. The unconstrained
+candidate $\tilde{\mathbf{x}}_i^{t+1}$ is never evaluated: it is first mutated
+(Eq.~\eqref{eq:mutation}) and then projected onto $\Omega$.
+
+\subsubsection{Mutation for diversity.}
+To counter premature convergence, each particle is mutated with probability
+$p_m$ before the projection: every gene $d$ is perturbed with probability $1/D$
+(at least one gene per mutated particle) as
+\begin{equation}
+\label{eq:mutation}
+\tilde{x}_{i,d}^{t+1} \leftarrow \tilde{x}_{i,d}^{t+1} + \varepsilon,\qquad \varepsilon\sim\mathcal{N}(0,\sigma_m^2).
+\end{equation}
+A mutated activation, operator or edge gene can switch a node or an edge on or
+off, so mutation also produces structural changes that the velocity update
+would reach only slowly.
+
+\subsubsection{Minimum-distortion orthogonal DAG projection.}
+The new position is the feasible point closest to the candidate,
+\begin{equation}
+\label{eq:projection}
+\mathbf{x}_i^{t+1} = P_{\Omega}\big(\tilde{\mathbf{x}}_i^{t+1}\big)
+ = \arg\min_{\mathbf{z}\in\Omega_{\delta}(\tilde{\mathbf{x}}_i^{t+1})}
+   \big\|\mathbf{z}-\tilde{\mathbf{x}}_i^{t+1}\big\|_2^{2}.
+\end{equation}
+Two details make this well defined. First, ``switched off'' means a gene below
+$0.5$, an open half-space, so a nearest point would not exist; we therefore
+require a switched-off structural gene to lie at most at $\bar{a}=0.5-\delta$
+with a small margin $\delta=0.01$. Second, changing an operator gene could also
+lower the cost of a pipeline, but it would replace the operator that a node
+runs and throw away what the swarm has learned about it. The projection
+therefore moves only structural genes: $\Omega_\delta(\tilde{\mathbf{x}})$ is
+the set of feasible points that agree with
+$\operatorname{clip}_{[0,1]}(\tilde{\mathbf{x}})$ on every operator, order-key
+and hyperparameter gene.
+
+The projection is computed in two exact stages. The box stage clips every gene
+to $[0,1]$, $\mathbf{y}=\operatorname{clip}_{[0,1]}(\tilde{\mathbf{x}})$, which
+is the Euclidean projection onto the unit box. The structural stage then
+projects $\mathbf{y}$ onto the feasible set. Switching on a node or an edge can
+never repair a cycle or a budget violation, so the only useful moves are to
+switch off a set $S\subseteq A$ of the active nodes $A$ and a set
+$F\subseteq E$ of the active edges, each by moving its gene down to $\bar{a}$.
+The projection is the solution of the small combinatorial problem
+\begin{equation}
+\label{eq:proj-comb}
+\begin{aligned}
+\min_{S\subseteq A,\;F\subseteq E}\quad &
+  \sum_{k\in S}\big(a_k-\bar{a}\big)^{2} + \sum_{(i,j)\in F}\big(e_{ij}-\bar{a}\big)^{2}\\
+\text{s.t.}\quad & \kappa(o_e) + \textstyle\sum_{k\in A\setminus S}\kappa(o_k) \le \kappa_{\max},\\
+ & \big(A\setminus S,\; E[A\setminus S]\setminus F\big)\ \text{is acyclic},
+\end{aligned}
+\end{equation}
+where $E[A\setminus S]$ are the active edges between the nodes that remain. For
+a fixed node set, the cheapest edge set $F$ is a minimum-weight feedback arc
+set with weights $(e_{ij}-\bar{a})^2$. We compute it exactly with a dynamic
+programme over subsets of nodes, in the style of Held and Karp~\cite{HeldKarp1962}:
+if $c(U)$ is the smallest weight of the edges that point backwards when the
+nodes of $U$ are placed first, then
+\begin{equation}
+\label{eq:fas}
+c(\emptyset)=0,\qquad
+c(U) = \min_{v\in U}\Big[c\big(U\setminus\{v\}\big) + \sum_{u\in U\setminus\{v\}} w(v\rightarrow u)\Big],
+\end{equation}
+where $v$ is the node placed last within $U$ and
+$w(v\rightarrow u)=(e_{vu}-\bar{a})^2$ if the edge $v\rightarrow u$ is active and $0$
+otherwise. The edges that point backwards in the optimal order form $F$. The node sets
+$S$ that satisfy the budget are enumerated in order of increasing cost
+$\sum_{k\in S}(a_k-\bar{a})^2$, and the enumeration stops as soon as this cost
+alone exceeds the best total found (branch and bound). A point that is already
+feasible is not moved at all. Because the structural stage is exact, its
+result is the nearest feasible point to $\mathbf{y}$; it coincides with the
+joint projection of Eq.~\eqref{eq:projection} whenever no active structural
+gene leaves the box during the move, which is the usual case. The projection
+also removes edges only when a cycle exists, whereas the Phase-1 repair
+reversed every edge that pointed against the order keys, cyclic or not.
+
+\subsubsection{Baldwinian velocity synchronisation.}
+After the projection the repaired genes are written back into the particle, as
+in Phase~1, and the velocity is re-derived from the step the particle actually
+made:
+\begin{equation}
+\label{eq:vsync}
+\mathbf{v}_i^{t+1} \leftarrow \operatorname{clip}_{[-v_{\max},\,v_{\max}]}\big(\mathbf{x}_i^{t+1}-\mathbf{x}_i^{t}\big).
+\end{equation}
+We call this \emph{Baldwinian} velocity synchronisation: what the particle ``learned'' from the repair is passed back
+to its momentum. Without it, an edge gene that the projection has just switched
+off keeps a velocity that points across the threshold, and in the next
+iteration the inertia term carries the particle straight back into the cyclic
+or over-budget region, where it is projected again (Lamarckian velocity drift).
+With Eq.~\eqref{eq:vsync} the velocity component of a switched-off gene becomes
+small and points away from the infeasible side, and the velocity of a
+box-clipped gene becomes the step to the bound. Velocity and position therefore
+always describe the same, feasible, trajectory.
+
+\subsubsection{Successive-halving fidelity rungs.}
+Training every moved particle on all of the data spends most of the budget on
+candidates that turn out to be poor. Repair-PSO therefore screens each
+iteration's swarm with successive halving~\cite{Jamieson2016,Li2018}. At
+fidelity $r\in(0,1]$ the loss $\mathcal{L}^{(r)}_{\mathrm{ML}}$ is computed as
+in Eq.~\eqref{eq:objective}, except that each fold's training part is replaced
+by a fixed stratified subsample of a fraction $r$ of its rows; validation always
+uses the complete validation part of the fold, so all rungs are scored on the
+same data. The rungs are
+\begin{equation}
+\label{eq:rungs}
+\text{Budget}_{\text{rung}}:\quad
+r_1 = 20\%\ \text{for all } N \;\rightarrow\;
+r_2 = 50\%\ \text{for the best } \lceil N/2\rceil \;\rightarrow\;
+r_3 = 100\%\ \text{for the best } \lceil N/4\rceil ,
+\end{equation}
+where ``best'' refers to the fitness at the previous rung. If training cost
+grows linearly with the number of rows, an iteration costs about
+$0.2N+0.5\cdot N/2+N/4=0.7N$ full evaluations instead of $N$, and the cheapest
+rung already removes pipelines that time out or fail. On small datasets the
+fixed cost of fitting a pipeline breaks this assumption; Section~\ref{sec:ablation}
+measures the actual cost and its consequence. Only full-fidelity
+results update the bests,
+\begin{equation}
+\label{eq:best}
+\mathbf{p}_i \leftarrow \mathbf{x}_i^{t+1}\ \text{if}\ f^{(1)}(\mathbf{x}_i^{t+1}) < f(\mathbf{p}_i),\qquad
+\mathbf{g} \leftarrow \arg\min_i f(\mathbf{p}_i),
+\end{equation}
+where $f^{(1)}$ is the fitness at $r_3=100\%$; particles stopped at a lower
+rung keep their new position but not their personal best. The personal and
+global bests therefore always carry the same full-fidelity fitness $f$ that is
+reported for every compared method. The search stops when the wall-clock
+budget $W$ is spent, discarding an evaluation that is still running, and
+returns the decoded pipeline $\Phi(\mathbf{g})$.
+
+\subsubsection{Optional hybrid: DE/current-to-pbest/1 donor.}
+To test whether differential evolution helps particles that have stopped
+improving, we add an optional donor step from JADE~\cite{Zhang2009}. If the
+personal best of particle $i$ has not improved for $s$ consecutive iterations,
+its velocity move is replaced by
+\begin{equation}
+\label{eq:de}
+\mathbf{u}_i = \mathbf{x}_i^{t} + F\big(\mathbf{p}_{\mathrm{best}} - \mathbf{x}_i^{t}\big) + F\big(\mathbf{x}_{r_1}^{t} - \mathbf{x}_{r_2}^{t}\big),\qquad
+\tilde{x}_{i,d}^{t+1} = \begin{cases} u_{i,d} & \text{if } U(0,1)<CR \text{ or } d=d_{\mathrm{rand}},\\ x_{i,d}^{t} & \text{otherwise,}\end{cases}
+\end{equation}
+where $\mathbf{p}_{\mathrm{best}}$ is the personal best of a particle drawn from
+the best $20\%$ of the swarm, $r_1\neq r_2\neq i$ are random particles, and the
+trial vector then passes through the projection (Eq.~\eqref{eq:projection})
+and velocity synchronisation (Eq.~\eqref{eq:vsync}) like any other move. We use
+$F=0.5$, $CR=0.9$ and $s=3$. Section~\ref{sec:ablation} tests this hybrid as
+variant A4; it is not part of the default method.
+
+Table~\ref{tab:params} lists the default control parameters.
+
+\begin{table}[!htb]
+\centering
+\caption{Default control parameters of Repair-PSO, as used in the
+main experiment of Section~\ref{sec:experiments}; the earlier experiment of
+Table~\ref{tab:basic} differs as stated there.}
+\label{tab:params}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y l@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Default} \\
+\midrule
+$W$ & wall-clock budget per run (all methods) & 60\,s \\
+$N$ & swarm size & 20 \\
+$K$, $H$, $H_e$ & max.\ preprocessing nodes, hyperparameter genes per node / estimator & 8, 3, 4 ($D=109$) \\
+$w_{\max}$, $w_{\min}$ & initial and final inertia weight & 0.9, 0.4 \\
+$c_1$, $c_2$ & cognitive and social coefficients & 1.5, 1.5 \\
+$v_{\max}$ & velocity clamp & 0.2 \\
+$p_m$, $\sigma_m$ & mutation probability and step size & 0.1, 0.1 \\
+$\delta$ & margin of a switched-off structural gene ($\bar{a}=0.49$) & 0.01 \\
+$r_1, r_2, r_3$ & successive-halving training fractions, promotion rate & 0.2, 0.5, 1.0; $\tfrac12$ \\
+$F$, $CR$, $s$ & DE donor (variant A4 only): scale, crossover rate, stagnation limit & 0.5, 0.9, 3 \\
+$\lambda$ & penalty weight & 0.01 \\
+$q$, $\tau_{\max}$ & cross-validation folds in $\mathcal{L}_{\mathrm{ML}}$, time limit per pipeline & 3, 8\,s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------- 3.3
+\subsection{Computational Complexity}
+\label{sec:complexity}
+
+Let $N$ be the swarm size, $I$ the number of iterations completed within the
+budget $W$, $D$ the dimensionality of Eq.~\eqref{eq:dim} and
+$C_{\mathrm{eval}}$ the cost of one full-fidelity fitness evaluation. The cost
+of each operation for one particle in one iteration is as follows.
+\begin{itemize}
+  \item \emph{Inertia, velocity and position update}
+        (Eqs.~\eqref{eq:inertia}--\eqref{eq:position}), \emph{mutation}
+        (Eq.~\eqref{eq:mutation}) and the \emph{DE donor} (Eq.~\eqref{eq:de}):
+        a constant number of element-wise operations on vectors of length $D$,
+        i.e.\ $O(D)$.
+  \item \emph{Decoding} $\Phi$: one pass over all genes, $O(D)$.
+  \item \emph{Projection} $P_\Omega$ (Eqs.~\eqref{eq:projection}--\eqref{eq:fas}):
+        the box stage and the feasibility check are $O(D)$, and a feasible
+        point stops there. Otherwise, at most $2^{K}$ node sets are enumerated,
+        and for each the feedback-arc-set programme of Eq.~\eqref{eq:fas} costs
+        $O(2^{K}K^{2})$, so the worst case is $O(4^{K}K^{2})$. This is
+        exponential in $K$ but independent of $N$, $I$ and the data; with the
+        fixed bound $K=8$ it is a constant, and branch and bound keeps the
+        measured cost far below that of training one pipeline (see below). For much larger $K$ the exact feedback-arc-set
+        step would have to be replaced by a heuristic.
+  \item \emph{Velocity synchronisation} (Eq.~\eqref{eq:vsync}): $O(D)$.
+  \item \emph{Fitness evaluation}: $C_{\mathrm{eval}}$ at full fidelity, i.e.\
+        training and validating the decoded pipeline on $q$ folds. For $n$
+        training samples and $m$ features,
+        $C_{\mathrm{eval}} = O\big(q\,[\,C_{\mathrm{est}}(n,m') + \sum_{v\in V}C_{v}(n,m)\,]\big)$,
+        where $C_v$ and $C_{\mathrm{est}}$ are the training costs of the
+        preprocessing operators and of the estimator and $m'$ is the number of
+        features reaching the estimator; it is bounded by the time limit
+        $\tau_{\max}$. With the rungs of Eq.~\eqref{eq:rungs}, one iteration
+        costs about $0.7\,N\,C_{\mathrm{eval}}$ instead of
+        $N\,C_{\mathrm{eval}}$.
+  \item \emph{Personal- and global-best update}: comparing fitness values is
+        $O(1)$ and copying a position is $O(D)$; ranking the swarm at each rung
+        is $O(N\log N)$.
+\end{itemize}
+Initialising the swarm costs $O\big(N(D+C_{\mathrm{eval}})\big)$. Summing over
+$N$ particles and $I$ iterations gives the total time and space complexity
+\begin{equation}
+\label{eq:complexity}
+\text{Time} = O\Big(I\,\big(N D + N\,4^{K}K^{2} + N\log N + 0.7\,N C_{\mathrm{eval}}\big)\Big),
+\qquad
+\text{Space} = O(N D + 2^{K}),
+\end{equation}
+where the space term covers the positions, velocities and personal bests of all
+particles plus the global best, and the $2^{K}$ table of the
+feedback-arc-set programme, excluding the training data and the temporary
+memory of a single pipeline, which is released after each evaluation. With the projection counted as a
+constant for fixed $K$, this is $O\big(T\,(N D + N C_{\mathrm{eval}})\big)$ time
+and $O(ND)$ space with $T=I$. In practice $C_{\mathrm{eval}}$ dominates by a
+wide margin: on our benchmark, training and validating one pipeline on all of the
+data takes 31--72\,ms on average (Section~\ref{sec:ablation}), whereas the projection
+takes 0.17\,ms on average and at most 3\,ms (measured on 3000 random
+positions).
+For that reason every method in Section~\ref{sec:experiments} receives the same
+wall-clock budget $W$; under such a budget, the number of iterations $I$ is
+whatever the method's own cost per iteration allows, so a cheaper iteration
+(through successive halving) or fewer wasted evaluations (through projection
+instead of penalties) turn directly into more search.
