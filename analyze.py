@@ -1,13 +1,23 @@
-import json, numpy as np, pandas as pd
+"""Quick terminal summary of results.jsonl while the experiment is running or after it (no files written).
+Shows, per dataset, the mean fitness at the wall-clock budget, test ROC-AUC and accuracy of every method
+with at least one finished run, and the two-sided Wilcoxon p-value against Repair-PSO on the seeds both have.
+Usage: python analyze.py"""
+import json, numpy as np
 from scipy.stats import wilcoxon
+from run import METHODS, DATASETS, W_DEFAULT
 R = [json.loads(l) for l in open("results.jsonl")]
-df = pd.DataFrame([{k: v for k, v in r.items() if k != "hist"} for r in R])
-names = {"RS":"Random Search","TPE":"TPE (from scratch)","GA":"GA (from scratch)","PSO":"Repair-PSO (ours)","TPOT":"TPOT"}
-for ds in ["blood_transfusion","credit_g","vehicle"]:
-    d = df[df.ds==ds]; fbest = d.best.min()
-    print("\n==", ds, "best-known", round(fbest,4))
-    ref = d[d.m=="PSO"].sort_values("seed").best.values
-    for m in ["RS","TPE","GA","TPOT","PSO","V1","V2","V3","V4"]:
-        x = d[d.m==m].sort_values("seed"); b = x.best.values
-        p = wilcoxon(ref, b).pvalue if m!="PSO" else float("nan")
-        print(f"{m:4s} mean {b.mean():.4f} sd {b.std(ddof=1):.4f} min {b.min():.4f} gap {100*(b.mean()-fbest):.2f}pp p={p:.4g} bacc {x.test_bacc.mean():.3f} auc {x.test_auc.mean():.4f} rep {x.repairs.mean():.1f} t {x.acct_eval_time.mean():.1f}s")
+def final(r): c = [f for t, f in r["traj"] if t <= W_DEFAULT]; return min(c) if c else np.nan
+for ds in DATASETS:
+    by = {m: {r["seed"]: r for r in R if r["ds"] == ds and r["m"] == m} for m in METHODS}
+    if not any(by.values()): continue
+    print(f"\n== {ds}")
+    ref = by["RPSO"]
+    for m in METHODS:
+        if not by[m]: continue
+        f = np.array([final(r) for r in by[m].values()]); auc = np.array([r["test_auc"] for r in by[m].values()])
+        acc = np.array([r["test_acc"] for r in by[m].values()]); seeds = sorted(set(by[m]) & set(ref))
+        p = ""
+        if m != "RPSO" and len(seeds) >= 6:
+            a = [final(ref[s]) for s in seeds]; b = [final(by[m][s]) for s in seeds]
+            p = f"  p={wilcoxon(a, b).pvalue:.4f} (n={len(seeds)})" if a != b else ""
+        print(f"  {m:6s} n={len(f):2d}  f {np.nanmean(f):.4f}+-{np.nanstd(f):.4f}  AUC {np.nanmean(auc):.4f}  acc {np.nanmean(acc):.3f}{p}")
