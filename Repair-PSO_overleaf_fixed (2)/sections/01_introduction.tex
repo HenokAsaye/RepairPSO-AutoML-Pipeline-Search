@@ -1,0 +1,124 @@
+\section{Introduction}
+\label{sec:intro}
+
+% Paragraph 1 -- motivation and relevance
+Most of the work in applying machine learning to tabular data goes into
+building the pipeline: picking preprocessing and feature-transformation
+operators, wiring them together, choosing an estimator and setting the
+hyperparameters of every part. These choices largely decide how well the model
+predicts, and making them by hand costs expert time for every new dataset.
+Automated machine learning (AutoML) systems therefore build complete pipelines
+automatically \cite{Hernandez2025,Kedziora2024,Gu2026}, and pipeline search is
+now used in settings as different as biomedical data analysis
+\cite{Francia2025}, streaming data \cite{Kalaitzidis2025} and devices with tight
+resource budgets \cite{Huang2024}. Every candidate pipeline has to be trained
+and validated before its quality is known, so the search is expensive, and the
+way it moves through the space of pipeline \emph{topologies} decides which
+pipelines can be found at all within a realistic budget of time.
+
+% Paragraph 2 -- current landscape
+Recent work on pipeline topology search falls into three groups. The largest is
+genetic programming (GP) and evolutionary graph search: TPOT and its
+graph-based successor TPOT2 evolve pipelines as expression trees or graphs
+\cite{Kumar2023,Ribeiro2024,Hernandez2025}, later studies refine their
+selection and validation schemes \cite{Matsumoto2023,Hernandez2024,Hernandez20252}
+or combine them with Bayesian optimisation \cite{Kenny2023,Kenny2024}, and
+evolutionary frameworks search general directed acyclic graphs (DAGs)
+\cite{Revin2023,Nikitin2023,Getmanov2024,Nikitin2024}. The second group is
+model-based: Bayesian optimisation with pipeline embeddings~\cite{Arango2023},
+pre-trained transformers~\cite{Moharil2024}, learned performance predictors and
+surrogates \cite{Zhang2023,Teixeira2025} and meta-knowledge~\cite{Kedziora2024}
+steer the search towards promising configurations, in the tradition of
+random-forest Bayesian optimisers such as SMAC~\cite{Hutter2011,Lindauer2022}
+that power Auto-sklearn~\cite{Feurer2015}. A third, emerging group uses Monte
+Carlo tree search~\cite{Li2025}, continuous relaxations of the pipeline
+DAG~\cite{Chang2026} or large-language-model agents~\cite{Gu2026}. Between them,
+these approaches have largely solved derivative-free search for well-performing
+pipelines, and the GP and graph-evolution families can already search open
+pipeline topologies.
+
+% Paragraph 3 -- the operational gap (with citations)
+The systematic review in Section~\ref{sec:related} nevertheless finds three
+failure modes that current methods leave open. First, when a pipeline DAG is
+encoded in a continuous space, as swarm and Bayesian optimisers require, many sampled or moved candidates are infeasible: they contain a directed cycle or
+exceed the resource budget. In our experiments, 80\% of uniformly sampled
+encodings and 30--48\% of the moved particle positions of a swarm were
+infeasible before repair (Section~\ref{sec:ablation}). Existing methods treat this only
+indirectly: as an extra objective~\cite{Guha2023}, as a continuous acyclicity
+penalty~\cite{Chang2026}, by simplifying over-complex
+pipelines~\cite{Getmanov2024,Nikitin2024}, by early elimination under a device
+budget~\cite{Huang2024}, or by removing invalid and timed-out
+pipelines~\cite{Hernandez2024,Kedziora2024}. None of the 33 included studies
+repairs an infeasible pipeline back into the feasible region, so the budget is
+either spent on pipelines that can never be deployed (penalties) or the
+information in the candidate is lost (rejection). Second, the field is
+dominated by GP, which is prone to bloat and to an early loss of population
+diversity~\cite{Kenny20242,Teixeira2023}, while the few self-contained
+nature-inspired engines beyond GP \cite{Fister2025,Simoes2025,Huang2024} search
+fixed or partly fixed pipeline skeletons. Third, model-based methods typically
+fix the pipeline skeleton and choose only its
+components~\cite{Arango2023,Moharil2024}, and gradient-based methods must relax
+every discrete choice into a differentiable form~\cite{Chang2026}. Evaluation
+protocols add a fourth problem: budgets are stated in incompatible units, and
+only two included studies compare against independent AutoML systems over
+repeated runs with significance tests~\cite{Simoes2025,Oliveira2023}.
+
+% Paragraph 4 -- proposed solution and contributions
+This paper proposes \emph{Repair-PSO}, a particle swarm optimiser written from
+scratch for AutoML pipeline topology search. Each candidate, a DAG of up to $K$
+preprocessing nodes followed by an estimator, is encoded as a fixed-length
+vector in $[0,1]^D$ that holds the activation, operator, order key and
+hyperparameters of every node, one gene per possible edge, and the estimator
+with its hyperparameters. After every move, the particle is replaced by its
+\emph{minimum-distortion orthogonal projection} onto the feasible set: the
+nearest point, in Euclidean distance, whose pipeline is acyclic and within the
+resource budget, computed exactly by branch and bound and a feedback-arc-set
+dynamic programme. Its velocity is then re-synchronised with the projected
+position, so that the momentum no longer carries it back into infeasible
+regions, and each iteration screens the swarm on 20\,\%, 50\,\% and 100\,\% of
+the training data (successive halving), so that full training is spent only on
+the most promising candidates. Only feasible pipelines are evaluated and
+remembered, the fixed-length encoding with a size penalty prevents bloat, and
+the projection costs 0.17\,ms on average, against 31--72\,ms for training
+and validating even the small pipelines of our benchmark on all of the data.
+
+% Paragraph 5 -- explicit novel contributions
+The main contributions of this work are summarized as follows:
+\begin{itemize}
+  \item \emph{Problem framing:} a formulation of AutoML pipeline topology
+        search as a derivative-free minimisation over a fixed-length continuous
+        encoding of a bounded DAG, with fitness $(1-\text{ROC-AUC})$ plus a
+        size and time-out penalty, under acyclicity and resource-budget
+        constraints, together with an exact minimum-distortion projection onto
+        its feasible set.
+  \item \emph{Algorithm and operators:} Repair-PSO, a from-scratch particle
+        swarm optimiser that combines the projection with Baldwinian velocity
+        synchronisation, successive-halving fidelity rungs, a time-decaying
+        inertia weight and mutation, and an optional DE/current-to-pbest/1
+        hybrid tested by ablation.
+  \item \emph{Empirical rigour:} \nRuns{} runs on five OpenML-CC18 datasets
+        under one identical wall-clock budget per run, against from-scratch
+        Random Search, TPE and GA and the established AutoML optimisers SMAC3
+        and TPOT, with Friedman and Nemenyi rank tests, Holm-corrected Wilcoxon
+        W/T/L counts, anytime convergence curves and an ablation that replaces
+        the projection by death and soft penalties. Repair-PSO reaches a
+        significantly lower search loss than SMAC3 and TPOT (W/T/L 9/1/0,
+        pooled Wilcoxon $p<10^{-17}$) and than the soft-penalty swarm, but
+        not a better held-out ROC-AUC; the ablation also shows that
+        successive halving does not pay off on small datasets. We report
+        these negative findings together with the positive ones. The code
+        and all run logs are released.
+\end{itemize}
+
+% Paragraph 5 -- roadmap
+The remainder of this manuscript is organized as follows:
+Section~\ref{sec:related} presents the systematic literature review adhering to
+PRISMA 2020 guidelines alongside the Gap Analysis Synthesis Matrix;
+Section~\ref{sec:method} formalizes the mathematical optimization model, the
+projection and state update equations, Big-O complexity and the from-scratch
+algorithmic engine; Section~\ref{sec:experiments} details the experimental
+setup, the comparison with state-of-the-art baselines under equal wall-clock
+budgets, statistical hypothesis testing across 30 independent runs, anytime
+convergence trajectories and ablation studies; and
+Section~\ref{sec:conclusion} concludes the paper and outlines future research
+directions.
