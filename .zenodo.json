@@ -1,0 +1,36 @@
+{
+  "title": "Repair-PSO: Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search",
+  "upload_type": "software",
+  "description": "<p>Source code, dataset loaders, run logs and paper of Repair-PSO, a particle swarm optimiser written from scratch that searches the topology and hyperparameters of machine-learning pipelines and projects every infeasible candidate onto the nearest valid pipeline graph. Includes the logs of 1950 runs on five OpenML-CC18 datasets under an equal 60-second wall-clock budget and the scripts that produce the tables and figures of the paper.</p>",
+  "creators": [
+    {
+      "name": "Elias, Abenezer",
+      "affiliation": "School of Information Technology and Engineering, Addis Ababa University"
+    },
+    {
+      "name": "Guta, Abel",
+      "affiliation": "School of Information Technology and Engineering, Addis Ababa University"
+    },
+    {
+      "name": "Girma, Bezawit",
+      "affiliation": "School of Information Technology and Engineering, Addis Ababa University"
+    },
+    {
+      "name": "Asaye, Henok",
+      "affiliation": "School of Information Technology and Engineering, Addis Ababa University"
+    },
+    {
+      "name": "Kinetibeb, Selamawit",
+      "affiliation": "School of Information Technology and Engineering, Addis Ababa University"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "AutoML",
+    "pipeline topology search",
+    "particle swarm optimisation",
+    "constraint repair",
+    "equal wall-clock budget"
+  ]
+}

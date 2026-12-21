@@ -16,7 +16,7 @@ Repair-PSO for AutoML Pipeline Topology Search.
 | Member | Files |
 |---|---|
 | Abenezer Elias | `data.py`, `run.py`, `progress.py`, `run_log.txt`, `openml_cache/openml/openml.org/api/` (dataset metadata) |
-| Abel Guta | `optimizers.py`, `sota_baselines.py`, `gen_log.txt`, `out/fig_anytime.*`, `out/fig_anytime_abl.*` |
+| Abel Guta | `optimizers.py`, `sota_baselines.py`, `gen_log.txt`, `out/fig_anytime.*`, `out/fig_abl_*` |
 | Bezawit Girma | `pipeline.py`, `requirements.txt`, `results.jsonl`, `suspended_runs_removed.jsonl`, `out/fig_box.*`, `out/stats.json` |
-| Henok Asaye | `README.md`, `CONTRIBUTIONS.md`, `.gitignore`, `analyze.py`, `tests/test_core.py`, `out/table_*.tex`, `prisma/`, `phase1/` |
+| Henok Asaye | `README.md`, `CONTRIBUTIONS.md`, `LICENSE`, `.zenodo.json`, `.gitignore`, `analyze.py`, `tests/test_core.py`, `out/table_*.tex`, `prisma/`, `phase1/` |
 | Selamawit Kinetibeb | `gen.py`, `paper_numbers.py`, `paper_numbers.txt`, `out/fig_cd.*`, `openml_cache/openml/openml.org/data/` (dataset files) |

@@ -46,16 +46,19 @@ external baselines.
 | `run.py` | 5 datasets × 13 methods × 30 seeds = 1950 runs → `results.jsonl` (resumable) |
 | `progress.py` | shows how many runs are finished per dataset and method |
 | `analyze.py` | quick terminal summary of `results.jsonl`, also while the experiment is running |
-| `gen.py` | all tables, figures (PDF + SVG) and statistics of Section 4 from `results.jsonl` → `out/` |
+| `gen.py` | all result tables, figures (PDF + SVG) and statistics of Section 4 from `results.jsonl`, plus the ablation of the basic swarm components from `phase1/results.jsonl` → `out/` |
 | `paper_numbers.py` | the pooled numbers quoted in the text and abstract (pooled Wilcoxon tests, crossing times, evaluation counts, measured evaluation cost) → `paper_numbers.txt` |
 | `tests/test_core.py` | unit tests: projection exact against brute force, feasibility, the Section 3.4 walkthrough, random streams |
-| `results.jsonl` | the 1950 run logs behind every number in the paper |
+| `results.jsonl` | the 1950 run logs of the main experiment |
 | `suspended_runs_removed.jsonl` | 27 runs that were in progress while the laptop was suspended (they lost part of their wall-clock budget); removed and rerun with the same seeds, see Section 4.1 "Run integrity" |
 | `run_log.txt`, `gen_log.txt` | console logs of the runs and of `gen.py` (full statistics) |
 | `out/` | generated tables, figures and `stats.json` used in the paper |
 | `prisma/` | screening records of the PRISMA 2020 review (IEEE Xplore and Scopus-only records) |
 | `CONTRIBUTIONS.md` | member roster, contribution matrix and the files each member is responsible for |
 | `phase1/` | frozen copy of the Phase-1 code and its 810 run logs (fixed budget of 100 evaluations); run its scripts from inside that folder |
+| `main.tex`, `sections/`, `tables/`, `figures/`, `references.bib` | LaTeX source of the paper (Springer LNCS, pdfLaTeX) |
+| `Repair-PSO_paper.pdf` | the compiled paper |
+| `LICENSE`, `.zenodo.json` | MIT licence; metadata for the Zenodo archive |
 
 Methods in `run.py`:
 
@@ -102,3 +105,9 @@ python3 -m venv .venv
 - A TPOT run that stops with "No individuals could be evaluated in the initial population" is repeated once with a
   fresh budget; if the repeat also fails, it is scored as having found no pipeline (f = 1). Any other error in a
   single run is logged and the run is skipped, so rerunning `run.py` retries it.
+
+## Licence
+
+The code, run logs and generated results are released under the MIT licence (see `LICENSE`). The datasets in
+`openml_cache/` are third-party data from OpenML, where all five are marked as public; please cite their original
+sources. The copyright of the paper text remains with its authors.
