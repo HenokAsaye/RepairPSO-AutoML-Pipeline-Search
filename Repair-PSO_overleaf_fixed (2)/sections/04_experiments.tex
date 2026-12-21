@@ -1,0 +1,564 @@
+\section{Experimental Setup and Empirical Results}
+\label{sec:experiments}
+
+In this section we evaluate Repair-PSO (Section~\ref{sec:method}) on AutoML
+pipeline topology search. Because the cost of one evaluation differs widely
+between AutoML systems, \emph{every method receives the same wall-clock budget}
+rather than the same number of evaluations, and the comparison
+includes two established AutoML optimisers, the Bayesian optimiser SMAC3 and
+the evolutionary system TPOT. We use five public datasets of the OpenML-CC18
+suite, 30 independent runs per method and dataset, Friedman and Nemenyi rank
+tests and Holm-corrected Wilcoxon signed-rank tests, and an ablation that
+replaces the projection by death and soft penalties. Every number below comes
+from the code released with this paper; the run log (\texttt{results.jsonl})
+contains all \nRuns{} runs of the main experiment, and the 450 runs behind
+Table~\ref{tab:basic} are logged separately. No run was discarded because of its
+result; the only runs that were repeated are listed under ``Run integrity''
+below.
+
+% ---------------------------------------------------------------- 4.1
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\subsubsection{Research questions.}
+The experiments answer four research questions. We number them RQ5--RQ8 to
+keep them apart from the review questions RQ1--RQ4 of Section~\ref{sec:related}.
+\begin{itemize}
+  \item \textbf{RQ5 (effectiveness at equal cost).} Given the same wall-clock
+        budget, does Repair-PSO reach significantly better search fitness than
+        from-scratch Random Search, TPE and GA and than the established AutoML
+        optimisers SMAC3 and TPOT, and how fast does it get there?
+        (Section~\ref{sec:results}, Tables~\ref{tab:fitness-summary}
+        and~\ref{tab:main}, Figs.~\ref{fig:anytime}--\ref{fig:box})
+  \item \textbf{RQ6 (held-out performance).} Do the differences in search
+        fitness carry over to held-out test ROC-AUC and accuracy?
+        (Section~\ref{sec:results}, Table~\ref{tab:test})
+  \item \textbf{RQ7 (constraint handling).} Is the projection what drives the
+        result, compared with discarding infeasible pipelines (death penalty)
+        or training and penalising them (soft penalty)? How many valid
+        pipelines does each scheme evaluate, and how much time does it save?
+        (Section~\ref{sec:ablation}, Table~\ref{tab:repair}, Fig.~\ref{fig:anytime-rep})
+  \item \textbf{RQ8 (components).} What do the exact projection, velocity
+        synchronisation, successive halving, inertia decay, boundary repair
+        and mutation each contribute, and does the DE/current-to-pbest/1
+        hybrid help?
+        (Section~\ref{sec:ablation}, Tables~\ref{tab:comp}
+        and~\ref{tab:basic}, Fig.~\ref{fig:anytime-abl})
+\end{itemize}
+
+\subsubsection{Benchmarks.}
+We use five binary and multi-class classification datasets of the OpenML-CC18
+benchmark suite (OpenML study 99)~\cite{Bischl2021}, downloaded through
+scikit-learn's OpenML interface (Table~\ref{tab:datasets}). The first three belong to the OpenML AutoML Benchmark as
+well~\cite{Gijsbers2024}; diabetes and qsar-biodeg were added so that the rank
+tests rest on more than three datasets. The datasets differ in size, feature
+type and difficulty: blood-transfusion has four numeric features and an
+imbalanced target, credit-g has 13 categorical attributes, vehicle has four
+classes, diabetes has eight numeric features, and qsar-biodeg has 41 molecular
+descriptors. As stated in Section~\ref{sec:formulation}, missing-value
+imputation (median) and one-hot encoding of categorical attributes are applied
+once before the search. Each dataset is split once, stratified and with a fixed
+seed, into 70\% search data and 30\% held-out test data. The fitness
+$\mathcal{L}_{\mathrm{ML}}$ of Eq.~\eqref{eq:objective} is $1-$ROC-AUC, a standard metric for
+this problem, averaged over $q=3$
+fixed stratified folds of the search data; for vehicle we use the
+macro-averaged one-vs-rest ROC-AUC. The fold assignment and the subsamples of
+the fidelity rungs are fixed, so the fitness is a deterministic function of the
+pipeline. The test split is used only once per run: we refit the returned
+pipeline on all search data and report its test ROC-AUC, accuracy and balanced
+accuracy.
+
+\begin{table}[!htb]
+\centering
+\caption{Benchmark datasets (OpenML-CC18) and data splits. Features: original
+attributes, with the number of numeric features after one-hot encoding in
+brackets.}
+\label{tab:datasets}
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrlr@{}}
+\toprule
+Dataset & OpenML ID & Samples & Features & Classes (share) & Search / test \\
+\midrule
+blood-transfusion & 1464 &  748 & 4       & 2 (76\,\% / 24\,\%) & 523 / 225 \\
+credit-g          &   31 & 1000 & 20 (61) & 2 (70\,\% / 30\,\%) & 700 / 300 \\
+vehicle           &   54 &  846 & 18      & 4 (balanced)        & 592 / 254 \\
+diabetes          &   37 &  768 & 8       & 2 (65\,\% / 35\,\%) & 537 / 231 \\
+qsar-biodeg       & 1494 & 1055 & 41      & 2 (66\,\% / 34\,\%) & 738 / 317 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Search space and constraints.}
+Repair-PSO and the methods that share its encoding search
+$\theta\in[0,1]^D$ with $K=8$, $H=3$, $H_e=4$ and hence $D=109$
+(Eq.~\eqref{eq:dim}). The preprocessing library $\mathcal{O}_{\mathrm{pre}}$
+has seven operators and the estimator library $\mathcal{O}_{\mathrm{est}}$ has
+six, with the cost weights of Table~\ref{tab:costs}. The resource budget is
+$\kappa_{\max}=10$, so every estimator fits on its own while larger pipelines
+are infeasible. The time limit is $\tau_{\max}=8$\,s per pipeline and
+$\lambda=0.01$.
+
+\subsubsection{Compared methods.}
+Six methods are compared. \emph{Random Search}~\cite{Bergstra2012} samples
+$\theta\sim U(0,1)^D$. \emph{TPE} is a Tree-structured Parzen
+Estimator~\cite{Bergstra2011} with independent per-dimension Parzen windows (10
+random start-up evaluations, top-25\% split, 24 candidates per step), written
+from scratch. \emph{GA} is a $(\mu+\lambda)$ genetic algorithm with population
+20, tournament selection (size 3), uniform crossover (probability 0.9) and
+Gaussian mutation ($\sigma=0.1$, per-gene probability 0.05), also written from
+scratch. \emph{SMAC3}~\cite{Lindauer2022} (version 2.4.1, hyperparameter
+optimisation facade) is random-forest Bayesian optimisation~\cite{Hutter2011},
+the optimiser inside Auto-sklearn~\cite{Feurer2015}; we use SMAC3 directly
+because Auto-sklearn itself does not support current Python and scikit-learn
+versions. It starts from a 20-point initial design and evaluates each
+configuration once (\texttt{deterministic=True}). \emph{TPOT}~\cite{Ribeiro2024,Hernandez2025}
+(version 1.1.0, graph search space) is the evolutionary AutoML system whose family dominates the
+reviewed literature; we run it with population 20, no
+generation limit and \texttt{max\_time\_mins} set to the remaining budget, on
+the same search data and folds, with ROC-AUC as the objective and the same
+8\,s limit per pipeline. \emph{Repair-PSO} uses Algorithms~\ref{alg:repair-pso}
+and~\ref{alg:projection} with the defaults of Table~\ref{tab:params}.
+
+Random Search, TPE, GA and SMAC3 search the same encoding as Repair-PSO and,
+to keep the comparison fair, pass every candidate through the same projection
+$P_\Omega$ and use the same fitness function; the comparison with them
+therefore isolates the search strategy. TPOT searches its own, larger space of
+operators and hyperparameters and handles infeasible or failing pipelines in
+its own way, so we compare it as a complete system. Its fitness is the best
+$1-$ROC-AUC on the search folds, without the size penalty of
+Eq.~\eqref{eq:penalty}; since that penalty is at most $\lambda=0.01$, this
+favours TPOT by at most $0.01$ in $f$. SMAC3 and TPOT are used only as
+baselines; Repair-PSO itself uses no AutoML or optimisation library.
+
+\subsubsection{Equal wall-clock budget.}
+Every run of every method receives the same budget of $W=60$\,s of wall-clock
+time, measured from the start of the method, so it includes all of its own
+overhead: SMAC3's model fitting and acquisition optimisation, TPOT's start-up
+of its Dask worker, and the swarm arithmetic and projection of Repair-PSO. An
+evaluation that is still running when the budget ends is discarded, and the
+result of a run is its best-so-far fitness at $t=W$, read from a time-stamped
+trajectory of completed evaluations; SMAC3 needs about 3--4\,s and TPOT
+5--12\,s after $W$ to shut down or refit, and that time is not credited to
+them. The final refit on
+all search data for the test metrics happens after the budget, in the same way
+for every method. Identical pipelines are trained only once per run (a
+per-run cache shared by no other run). Each run is single-threaded, and six
+runs are executed in parallel on six physical cores; the 1950 jobs are
+shuffled, so every method sees the same mix of machine load.
+
+\subsubsection{Statistical protocol.}
+Each (method, dataset) pair is run with 30 seeds ($0,\dots,29$), for
+$6\times5\times30=900$ runs in the main comparison and
+$7\times5\times30=1050$ runs of ablation variants, \nRuns{} runs in total. Every
+run draws its random numbers from its own stream, derived from the seed, the
+dataset and the method (a NumPy \texttt{SeedSequence}), so different methods
+never share random samples and every run can be reproduced. On each dataset we
+compare Repair-PSO with each other method by a two-sided Wilcoxon signed-rank
+test~\cite{Wilcoxon1945} on the 30 final values, pairing runs by seed index,
+and apply the Holm correction~\cite{Holm1979} within each family of
+comparisons (five baselines, or seven ablation variants). A comparison counts
+as a \emph{win} (\textsuperscript{+}) for Repair-PSO if the Holm-adjusted
+$p<0.05$ and Repair-PSO has the better mean, as a \emph{loss}
+(\textsuperscript{$-$}) if $p<0.05$ and the other method has the better mean,
+and as a \emph{tie} (\textsuperscript{=}) otherwise; W/T/L counts these over
+the five datasets. Across all datasets we apply the Friedman
+test~\cite{Friedman1937} to the ranks of the six methods and, if it rejects
+equal performance, the Nemenyi post-hoc test~\cite{Nemenyi1963}: two methods
+differ significantly if their average ranks differ by more than the critical
+difference
+$\mathrm{CD}=q_{\alpha}\sqrt{k(k+1)/(6N)}$~\cite{Demsar2006}, with $k=6$
+methods and $q_{0.05}=2.850$. Because five datasets are too few blocks for a
+useful Nemenyi test, the blocks are the $N=150$ (dataset, seed) pairs, as is
+common for stochastic optimisers; ranks are computed within each block. We
+also report the gap to the best-known value, $\mathrm{Gap}=100\,(\bar f-f^{*})$
+in percentage points of loss, where $f^{*}$ is the best fitness any method or
+variant reached on that dataset in all its runs. The true optimum of the
+pipeline space is unknown and no exact solver exists for it, so this is a gap
+to the best-known value, not to a proven optimum.
+
+\subsubsection{Environment.}
+Experiments ran on a laptop with a 6-core, 12-thread AMD Ryzen~5 8645HS CPU and
+14\,GB of memory (Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1,
+scikit-learn 1.9.1~\cite{Pedregosa2011}, SMAC3 2.4.1, ConfigSpace 1.2.2,
+TPOT 1.1.0, Dask 2026.11.0, Matplotlib 3.11.2). The \nRuns{} runs took about
+5.6 hours of computation.
+
+\subsubsection{Run integrity.}
+Two kinds of runs were repeated, and both rules were fixed before the results
+were analysed. (i) The laptop was suspended four times while the experiment
+was running (for 13\,s, 78\,min, 23\,min and 8\,h). A suspension stops the
+process but not the wall clock, so a run in progress loses part of its budget.
+The 18 runs in progress during the three long suspensions were identified by
+their wall-clock duration (1371--29\,270\,s instead of about 60\,s); for the
+13-s suspension, the duration does not identify the affected runs reliably, so
+all nine runs completed around it were treated as affected. These 27 runs were
+removed and run again with the same seeds; the removed records are kept in the
+repository (\texttt{suspended\_runs\_removed.jsonl}). (ii) TPOT occasionally
+stops with the error that no individual of its initial population could be
+evaluated within the time limit. Such a run is repeated once with a fresh
+budget, which favours TPOT; had the repeat also failed, the run would have been
+scored as having found no pipeline ($f=1$). This happened in one of the 150 TPOT
+runs, and its repeat succeeded.
+
+% ---------------------------------------------------------------- 4.2
+\subsection{Results: Comparison with the Baselines at Equal Wall-Clock Budget}
+\label{sec:results}
+
+\subsubsection{Search fitness (RQ5).}
+Table~\ref{tab:fitness-summary} summarises the comparison over all five datasets:
+mean, standard deviation and best search fitness, the gap to the best-known
+value and the pooled Wilcoxon test against Repair-PSO. Table~\ref{tab:main}
+gives the per-dataset values at $t=W$, and
+Fig.~\ref{fig:cd} (top) the Friedman ranks over all 150 (dataset, seed)
+blocks. The Friedman test rejects equal performance
+($\chi^2=367.9$, $p=2.5\times10^{-77}$), and the Nemenyi critical difference is
+$\mathrm{CD}=0.62$. GA (average rank 2.44),
+TPE (2.53) and Repair-PSO (2.62) lead and cannot be told apart. Random Search
+(3.13) follows; by the Nemenyi test it is significantly worse than GA, but not
+than TPE or Repair-PSO, whose rank differences to it (0.60 and 0.51) stay below
+the critical difference. The two established AutoML optimisers come last: SMAC3
+(4.80) and TPOT (5.48). The rank differences
+between Repair-PSO and SMAC3 (2.18) and between Repair-PSO and TPOT (2.86) are
+more than three times the critical difference.
+
+The per-dataset Wilcoxon tests confirm the advantage over the AutoML
+optimisers. Repair-PSO is significantly
+better than TPOT on all five datasets (W/T/L 5/0/0, Holm-adjusted $p\le0.020$)
+and significantly better than SMAC3 on four (4/1/0, $p\le0.008$); the
+exception is blood-transfusion, where it is better in 21 of 30 runs but
+$p_{\text{Holm}}=0.11$. Pooled over all 150 pairs of runs, Repair-PSO reaches a
+4.8\% lower mean loss than SMAC3 (0.1477 against 0.1552; better in 132 of 150
+pairs; Wilcoxon $p=2.4\times10^{-18}$) and a 10.9\% lower mean loss than TPOT
+(0.1658; better in 138 of 150 pairs; $p=9.9\times10^{-24}$). Against the
+from-scratch baselines the picture is mixed. Repair-PSO reaches the best mean on
+credit-g and qsar-biodeg and beats Random Search on three datasets, but it
+ties with GA and TPE overall, and it loses to Random Search and TPE on
+blood-transfusion and to GA on diabetes. Its mean gap to the best-known value is 1.71 percentage points
+of loss, the same as GA (1.70) and TPE (1.72) and smaller than Random Search
+(1.91), SMAC3 (2.47) and TPOT (3.53).
+
+The main reason for the gap to SMAC3 and TPOT is how many pipelines each
+method can afford to train in 60\,s. Repair-PSO trains 1105--2239 pipelines
+per run (171--333 at full fidelity), the other from-scratch methods 689--2927,
+SMAC3 only 74--82 and TPOT only 31--40. SMAC3 spends most of its budget on
+refitting its random-forest model and optimising the acquisition function over
+109 dimensions, and TPOT spends it on starting its Dask worker and training its
+larger pipelines (its first result arrives after 2.6--3.7\,s on average).
+These overheads belong to the methods and are paid by them in any deployment,
+but they weigh much less at budgets of hours, so our result shows superiority
+over SMAC3 and TPOT \emph{under a short, equal wall-clock budget} and should
+not be extrapolated to long budgets.
+
+\begin{table}[!htb]
+\centering
+\caption{Summary of the search fitness $f$ at $W=60$\,s over the five
+datasets (30 independent runs per method and dataset; lower is better). Mean
+$f$, Std and Best $f$: averages over the datasets of the per-dataset mean,
+standard deviation and best run. Gap: mean gap to the best-known value, in
+percentage points of loss. Wilcoxon $p_{\text{Holm}}$: pooled two-sided
+Wilcoxon signed-rank test against Repair-PSO over all 150 (dataset, seed)
+pairs, Holm-corrected over the five baselines; markers as in
+Table~\ref{tab:main}. W/T/L: per-dataset wins, ties and losses of Repair-PSO.}
+\label{tab:fitness-summary}
+\setlength{\tabcolsep}{6pt}
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_summary}}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\caption{Search fitness $f$ at the wall-clock budget $W=60$\,s (mean$\pm$std
+over 30 runs; lower is better). Superscripts compare each method with
+Repair-PSO by a Holm-corrected Wilcoxon signed-rank test: \textsuperscript{+}
+Repair-PSO significantly better, \textsuperscript{$-$} significantly worse,
+\textsuperscript{=} no significant difference ($\alpha=0.05$). W/T/L counts
+these over the five datasets. Average rank: Friedman rank over 150
+(dataset, seed) blocks. Bold: best mean per dataset.}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_main}}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_anytime}
+\caption{Anytime convergence: mean best-so-far fitness over wall-clock time
+with 95\% confidence bands (30 runs). A curve starts once every run of the
+method has completed its first evaluation.}
+\label{fig:anytime}
+\end{figure}
+
+\subsubsection{Anytime convergence.}
+Fig.~\ref{fig:anytime} shows how the best-so-far fitness develops over the
+budget. Repair-PSO reaches the final mean fitness of SMAC3 after 7.0--16.0\,s
+and that of TPOT after 0.5--16.5\,s, that is, with 72--99\% of the budget to
+spare; the anytime advantage over the AutoML optimisers therefore holds at
+every point of the budget, not only at $t=W$. Against the from-scratch
+baselines the curves are close: Repair-PSO reaches the final mean of Random
+Search after 14--27\,s on credit-g, vehicle and qsar-biodeg, and that of GA
+after 34.5--37.5\,s on the same datasets, but on blood-transfusion and diabetes
+its curve stays above those of Random Search, TPE and GA for the whole budget.
+The distribution of the final values is shown in Fig.~\ref{fig:box}: TPOT has
+by far the largest spread, including two runs on qsar-biodeg that end far above all
+others (the worse one at $f=0.48$), whereas the spread of Repair-PSO is comparable to that of the other
+from-scratch methods.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\textwidth]{fig_cd}
+\caption{Critical-difference diagrams (Friedman and Nemenyi test, $\alpha=0.05$,
+$N=150$ blocks, $k=6$). Methods joined by a bar do not differ significantly.
+Top: search fitness at $W$. Bottom: held-out test ROC-AUC, where the Friedman
+test does not reject equal performance.}
+\label{fig:cd}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_box}
+\caption{Distribution of the search fitness at $W=60$\,s over 30 runs. On
+qsar-biodeg the axis is clipped; three TPOT runs lie above its limit (maximum
+0.48), as annotated in the plot.}
+\label{fig:box}
+\end{figure}
+
+\subsubsection{Held-out performance (RQ6).}
+The advantage in search fitness does \emph{not} carry over to the held-out
+test data (Table~\ref{tab:test}). For test ROC-AUC, the Friedman test does not
+reject equal performance of the six methods ($\chi^2=7.0$, $p=0.22$;
+Fig.~\ref{fig:cd}, bottom), and all average ranks lie between 3.28 and 3.82.
+Repair-PSO has the lowest pooled mean test ROC-AUC (0.842, against 0.845 for
+SMAC3 and TPOT), and no per-dataset comparison with SMAC3 is significant
+(W/T/L 0/5/0). Against TPOT it is significantly worse on credit-g (0/4/1). For
+test accuracy, the methods do differ ($\chi^2=59.0$, $p=1.9\times10^{-11}$):
+Repair-PSO is significantly more accurate than TPOT on qsar-biodeg and in the
+pooled comparison (0.785 against 0.769, Holm-adjusted $p=0.008$), but
+significantly less accurate than Random Search and TPE on blood-transfusion
+and vehicle. For balanced accuracy, the pooled means are 0.698 for Repair-PSO,
+0.710 for SMAC3 and 0.706 for TPOT; both differences are significant
+(Holm-adjusted $p=0.004$ and $0.025$).
+
+We see three reasons why a lower search loss does not give a better test score.
+First, all methods optimise the same three fixed folds. The more pipelines a
+method compares on the same folds, the more its best value is biased
+downwards by selection, so part of the advantage of the cheap optimisers over
+SMAC3 and TPOT is optimisation of noise on folds of 170--250 rows. Second, the
+differences in search fitness are small (0.0075 in loss against SMAC3) next to
+the standard deviation of the test ROC-AUC between runs (0.004--0.020). Third,
+the fitness is $1-$ROC-AUC, which does not depend on the decision threshold,
+whereas accuracy and balanced accuracy do; Repair-PSO's pipelines are
+optimised for ranking, not for the threshold of $0.5$ that the accuracy
+metrics use. We therefore do not claim that Repair-PSO yields more accurate
+pipelines than SMAC3 or TPOT, only that it optimises the stated objective
+significantly better within the same time.
+
+\begin{table}[!htb]
+\centering
+\caption{Held-out test performance of the returned pipeline, refit on all
+search data (mean$\pm$std over 30 runs; higher is better). Markers, W/T/L and
+ranks as in Table~\ref{tab:main}.}
+\label{tab:test}
+\setlength{\tabcolsep}{3pt}
+\textbf{(a) Test ROC-AUC}\par\smallskip
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_auc}}\par\medskip
+\textbf{(b) Test accuracy}\par\smallskip
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_acc}}
+\end{table}
+
+% ---------------------------------------------------------------- 4.3
+\subsection{Ablation: Structural Repair and Components}
+\label{sec:ablation}
+
+\subsubsection{Projection against death and soft penalties (RQ7).}
+Table~\ref{tab:repair} compares four ways of handling an infeasible particle
+inside the same swarm: the exact projection (Repair-PSO), the heuristic
+three-step repair of the earlier Phase-1 version (A1), discarding the candidate and keeping the
+particle's previous fitness (Death-Penalty PSO), and training the pipeline
+after greedily skipping cycle-closing edges and adding a penalty for the
+violation (Soft-Penalty PSO). About 80\% of uniformly sampled encodings are infeasible, and
+before projection 30--48\% of Repair-PSO's moved particle positions are,
+depending on the dataset, so the handling scheme matters. Both repair schemes evaluate only valid pipelines
+(100\%). The death penalty discards 29--41\% of all candidates, so only
+59.5--70.7\% of them are evaluated. The soft penalty trains them all, but only
+66.6--78.8\% of the trained pipelines are valid, and 24--38\% of its training
+time is spent on pipelines that violate a constraint and can never be
+deployed.
+
+The effect on the search is smaller than these shares suggest. Pooled over all
+150 pairs of runs, Repair-PSO reaches a 1.2\% lower loss than the soft penalty
+(Holm-adjusted $p=0.017$, better in 87 of 150 pairs), and per dataset it is
+significantly better on vehicle (soft penalty +9.3\%, $p_{\text{Holm}}=0.003$) and
+never significantly worse. Repair-PSO's mean curve reaches the soft penalty's final mean after
+22.5--34.5\,s on four datasets (Fig.~\ref{fig:anytime-rep}), which saves 43--62\% of the budget. Against the
+death penalty there is no overall difference (0.2\%, $p=0.67$). Repair-PSO is
+better on three datasets without significance and significantly worse on
+diabetes (2.6\%, $p_{\text{Holm}}=0.003$). Discarding is cheap here because a
+discarded candidate costs no training time. The exact projection is also not
+better than the Phase-1 heuristic repair (A1): pooled, the heuristic reaches a
+1.0\% lower loss (Holm-adjusted $p=0.032$), significantly so on
+blood-transfusion. So minimum distortion in the encoding did not, at this
+budget, translate into a better search. In summary, repairing infeasible
+pipelines is significantly better than training and penalising them, both in
+time and in fitness, but it is not significantly better than discarding them,
+and the exactness of the repair gives no measurable advantage.
+
+\begin{table}[!htb]
+\centering
+\caption{Constraint-handling ablation. $\Delta f$: change in mean fitness
+relative to Repair-PSO (positive = worse than Repair-PSO). Valid: share of
+evaluated (death penalty: of all; soft penalty: of trained) pipelines that
+satisfy all constraints. Trained: pipelines trained per run. Infeas.\ time:
+share of training time spent on infeasible pipelines. Time saved: share of $W$
+that Repair-PSO's mean curve needs less than the full budget to reach the
+variant's final mean (n/r: not reached within $W$). $p_{\text{Holm}}$:
+Holm-corrected Wilcoxon test against Repair-PSO, markers as in
+Table~\ref{tab:main}.}
+\label{tab:repair}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_repair}}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_abl_constraint}
+\caption{Anytime convergence of the four constraint-handling schemes (mean
+best-so-far fitness, 95\% confidence bands, 30 runs).}
+\label{fig:anytime-rep}
+\end{figure}
+
+\subsubsection{New operators and DE hybrid (RQ8).}
+Table~\ref{tab:comp} and Fig.~\ref{fig:anytime-abl} isolate the
+three new operators and the DE hybrid. The Friedman test over the eight variants rejects equal
+performance ($\chi^2=115.9$, $p=5.5\times10^{-22}$, $\mathrm{CD}=0.86$), and
+the ranks contain the main negative result of this study: \emph{successive
+halving hurts at this budget}. The variant without fidelity rungs (A3, average
+rank 3.23) and the complete Phase-1 configuration (3.31) are significantly
+better than Repair-PSO (4.92); pooled, A3 reaches a 2.8\% lower loss
+(Holm-adjusted $p=8\times10^{-8}$, better in 105 of 150 pairs). The reason is
+visible in the measured training cost. Eq.~\eqref{eq:rungs} assumes that
+training cost is proportional to the number of rows, so that an iteration costs
+$0.7N$ full evaluations. On these datasets, with only 350--500 training rows
+per fold, the fixed cost of fitting a pipeline dominates, and a low-fidelity
+evaluation costs 59--85\% of a full one instead of 20--50\% (on average a
+full evaluation takes 31--72\,ms and a low-fidelity one 26--52\,ms). An iteration with
+rungs therefore costs about $1.1N$--$1.5N$ full evaluations instead of $N$,
+and Repair-PSO performs only 171--333 full-fidelity evaluations per run,
+against 827--1956 for A3. Velocity synchronisation (A2) makes no measurable
+difference (W/T/L 0/5/0, pooled $p=0.66$). Neither does the DE/current-to-pbest/1
+hybrid (A4): its search fitness equals that of Repair-PSO (0/5/0, pooled
+$p=0.80$), its convergence curves overlap with Repair-PSO's on every dataset,
+and its pooled balanced accuracy is 0.5 points higher (0.703 against 0.698),
+which is not significant after Holm correction ($p_{\text{Holm}}=0.10$). The optional hybridisation therefore does not improve balanced accuracy or convergence speed at $p<0.05$.
+
+\begin{table}[!htb]
+\centering
+\caption{Component ablation: change in mean fitness relative to Repair-PSO
+(negative = the variant is better), Holm-corrected Wilcoxon markers against
+Repair-PSO as in Table~\ref{tab:main}. $^\ast$Friedman rank among all eight
+variants of Tables~\ref{tab:repair} and~\ref{tab:comp}. Phase-1 Repair-PSO
+combines A1--A3 (heuristic repair, no velocity synchronisation, no rungs).}
+\label{tab:comp}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_comp}}
+\end{table}
+
+\subsubsection{Inertia decay, boundary repair and mutation (RQ8).}
+The remaining components of the swarm were ablated in our first experiment,
+which used the Phase-1 configuration with a fixed budget of 100 fitness
+evaluations per run ($N=10$, nine iterations after initialisation) on the first
+three datasets. Table~\ref{tab:basic} removes one component at a time, again
+with 30 runs per variant and dataset. These 450 runs are separate from the
+\nRuns{} runs above, and because their budget differs, their values must not be
+compared with those of Tables~\ref{tab:main}--\ref{tab:comp}. Replacing the
+decaying inertia weight by its midpoint (V1), switching off the boundary repair
+(V2) or the mutation (V4) has no significant effect after the Holm correction.
+The largest nominal effects are a 4.9\% higher loss on vehicle without boundary
+repair and a 1.4\% lower loss on credit-g with constant inertia. The only
+significant effect is that of the structural repair. If cyclic and over-budget
+candidates are rejected with the worst loss instead of being repaired (V3), the
+loss on vehicle rises by 12.5\% ($p_{\text{Holm}}=0.008$). Here a rejected
+candidate uses up one of the 100 evaluations, whereas under the wall-clock
+budget of Table~\ref{tab:repair} it costs almost nothing. The benefit of
+structural repair thus appears mainly when the number of evaluations is limited,
+and much less when only time is.
+
+\begin{table}[!htb]
+\centering
+\caption{Ablation of the basic swarm components at a fixed budget of 100
+evaluations per run (Phase-1 configuration, 30 runs per variant and dataset).
+Entries: mean fitness and change relative to the full method (positive = worse
+without the component). $p_{\text{Holm}}$: Wilcoxon signed-rank test against
+the full method, Holm-corrected over the four variants.}
+\label{tab:basic}
+\setlength{\tabcolsep}{4pt}
+\adjustbox{max width=\textwidth}{\footnotesize\input{tables/table_basic}}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\textwidth]{fig_abl_components}
+\caption{Anytime convergence of the new operators and the DE hybrid (mean
+best-so-far fitness, 95\% confidence bands, 30 runs). Phase~1 denotes the
+earlier version of the method.}
+\label{fig:anytime-abl}
+\end{figure}
+
+% ---------------------------------------------------------------- 4.4
+\subsection{Discussion}
+\label{sec:discussion}
+
+The results answer the four research questions as follows. \textbf{RQ5:} under
+an equal wall-clock budget of 60\,s, Repair-PSO reaches significantly better
+search fitness than the established AutoML optimisers SMAC3 and TPOT (W/T/L
+9/1/0 over both, pooled $p<10^{-17}$), and it gets there early in the budget.
+It is statistically tied with the from-scratch GA and TPE. \textbf{RQ6:} this
+advantage does not reach the held-out data: test ROC-AUC does not differ
+significantly between the six methods, and Repair-PSO's balanced accuracy is
+slightly but significantly lower than that of SMAC3 and TPOT. \textbf{RQ7:}
+projection guarantees that every evaluated pipeline is valid and saves the
+24--38\% of training time that the soft penalty spends on invalid pipelines,
+and it is significantly better than the soft penalty. It is not significantly
+better than the death penalty or the Phase-1 heuristic repair under a time
+budget, but at a fixed number of evaluations, rejecting infeasible candidates is
+significantly worse on one of three datasets. \textbf{RQ8:}
+velocity synchronisation, the DE hybrid, inertia decay, boundary repair and
+mutation have no measurable effect, and successive halving is harmful on datasets
+this small. The best configuration
+in our data, Repair-PSO without fidelity rungs, was identified after the
+experiment and therefore needs confirmation on new datasets and seeds before
+it can be recommended.
+
+% ---------------------------------------------------------------- 4.5
+\subsection{Limitations}
+\label{sec:limitations}
+
+\subsubsection{Internal validity.}
+(i) The search loss is measured on three fixed folds. This favours methods
+that evaluate many candidates, because their best value is biased downwards by
+selection (Section~\ref{sec:results}); nested or repeated cross-validation
+would reduce this bias. (ii) The budget is wall-clock time, and six runs
+shared one laptop, so machine load adds noise to the number of evaluations per
+run. Shuffling the job order spreads this noise evenly over the methods but
+does not remove it, and the runs that lost budget to a system suspension were
+repeated (Section~\ref{sec:setup}). (iii) The Friedman and Nemenyi tests use
+(dataset, seed) pairs as blocks, so they measure consistency over runs as much
+as over problems. (iv) TPOT is compared as a complete system with its own
+operator space and without the size penalty, so the comparison with it mixes
+the effect of the search strategy with that of the search space. (v) Inertia
+decay, boundary repair and mutation were ablated only in the Phase-1
+configuration, with 100 evaluations per run on three datasets; their effect may
+differ in the current version.
+
+\subsubsection{External validity.}
+(i) The five datasets are small (748--1055 rows, at most 61 features), and the
+budget is one minute. The cost model of successive halving and the relative
+overhead of SMAC3 and TPOT both depend on these choices, so the ranking may
+change for larger data or for budgets of hours. (ii) SMAC3 stands in for
+Auto-sklearn, whose optimiser it is, because Auto-sklearn does not run on
+current Python versions; Auto-sklearn's meta-learning and ensembling are not
+part of the comparison. (iii) The pipeline space is bounded ($K\le8$
+preprocessing nodes, seven preprocessing and six estimator operators); a
+larger operator library may change the share of infeasible candidates and
+therefore the value of the projection. (iv) With five datasets from one
+benchmark suite, the evidence about other domains, such as image or text
+features, is limited.
