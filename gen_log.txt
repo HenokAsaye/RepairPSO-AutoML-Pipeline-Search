@@ -1,52 +1,113 @@
-environment: {'python': '3.12.16', 'numpy': '2.5.5', 'scipy': '1.18.1', 'sklearn': '1.9.1', 'matplotlib': '3.11.2'}
+Gap to best-known (pp, mean over datasets): {'RS': 1.91, 'TPE': 1.72, 'GA': 1.7, 'SMAC': 2.47, 'TPOT': 3.53, 'RPSO': 1.71, 'NOPROJ': 1.57, 'NOVS': 1.72, 'NOSH': 1.31, 'P1': 1.33, 'DP': 1.75, 'SP': 1.9, 'DE': 1.71}
+environment: {'python': '3.12.16', 'numpy': '2.5.5', 'scipy': '1.18.1', 'sklearn': '1.9.1', 'matplotlib': '3.11.2'} | runs: 1950
 
-== blood_transfusion: best-known f* = 0.2280
-  RS   mean 0.2460 sd 0.0051 best 0.2373 gap 1.80pp testBA 0.579 testAUC 0.7646 time 3.7s repairs 88.6
-  TPE  mean 0.2424 sd 0.0040 best 0.2359 gap 1.44pp testBA 0.599 testAUC 0.7638 time 3.1s repairs 79.2
-  GA   mean 0.2461 sd 0.0056 best 0.2361 gap 1.81pp testBA 0.585 testAUC 0.7670 time 3.0s repairs 33.8
-  TPOT mean 0.2441 sd 0.0067 best 0.2280 gap 1.61pp testBA 0.642 testAUC 0.7624 time 329.6s repairs 0.0
-  PSO  mean 0.2470 sd 0.0043 best 0.2381 gap 1.90pp testBA 0.574 testAUC 0.7644 time 3.5s repairs 71.3
-  PSO vs RS  Wilcoxon p 0.4771 Holm 0.9542 | MWU p 0.4825 Holm 0.9650 | PSO better 12/30 worse 18 ties 0
-  PSO vs TPE Wilcoxon p 0.0002 Holm 0.0007 | MWU p 0.0001 Holm 0.0004 | PSO better 7/30 worse 23 ties 0
-  PSO vs GA  Wilcoxon p 0.5291 Holm 0.9542 | MWU p 0.6100 Holm 0.9650 | PSO better 15/30 worse 15 ties 0
-  PSO vs TPOT Wilcoxon p 0.0449 Holm 0.1347 | MWU p 0.0615 Holm 0.1844 | PSO better 11/30 worse 19 ties 0
-  PSO vs V1  Wilcoxon p 0.0427 Holm 0.1706 | MWU p 0.0327 Holm 0.1306 | PSO better 11/30 worse 19 ties 0 mean 0.2446 loss -0.98% time 4.1s
-  PSO vs V2  Wilcoxon p 0.7457 Holm 1.0000 | MWU p 0.7731 Holm 1.0000 | PSO better 19/30 worse 11 ties 0 mean 0.2472 loss +0.09% time 3.8s
-  PSO vs V3  Wilcoxon p 0.3285 Holm 0.9854 | MWU p 0.3632 Holm 1.0000 | PSO better 12/30 worse 18 ties 0 mean 0.2464 loss -0.27% time 2.5s
-  PSO vs V4  Wilcoxon p 1.0000 Holm 1.0000 | MWU p 0.8187 Holm 1.0000 | PSO better 14/30 worse 16 ties 0 mean 0.2473 loss +0.12% time 3.7s
+Friedman [final] chi2=367.85 p=2.50e-77 N=150 k=6 CD=0.616 ranks: {'RS': np.float64(3.13), 'TPE': np.float64(2.53), 'GA': np.float64(2.44), 'SMAC': np.float64(4.8), 'TPOT': np.float64(5.48), 'RPSO': np.float64(2.62)}
 
-== credit_g: best-known f* = 0.1947
-  RS   mean 0.2175 sd 0.0062 best 0.2009 gap 2.27pp testBA 0.617 testAUC 0.7593 time 10.1s repairs 88.3
-  TPE  mean 0.2171 sd 0.0036 best 0.2124 gap 2.23pp testBA 0.601 testAUC 0.7717 time 10.5s repairs 83.5
-  GA   mean 0.2158 sd 0.0081 best 0.2021 gap 2.11pp testBA 0.598 testAUC 0.7651 time 9.9s repairs 34.8
-  TPOT mean 0.2088 sd 0.0060 best 0.1947 gap 1.41pp testBA 0.647 testAUC 0.7705 time 495.5s repairs 0.0
-  PSO  mean 0.2133 sd 0.0061 best 0.2027 gap 1.85pp testBA 0.622 testAUC 0.7566 time 10.9s repairs 76.9
-  PSO vs RS  Wilcoxon p 0.0017 Holm 0.0069 | MWU p 0.0033 Holm 0.0134 | PSO better 24/30 worse 6 ties 0
-  PSO vs TPE Wilcoxon p 0.0093 Holm 0.0279 | MWU p 0.0038 Holm 0.0134 | PSO better 21/30 worse 9 ties 0
-  PSO vs GA  Wilcoxon p 0.1909 Holm 0.1909 | MWU p 0.2170 Holm 0.2170 | PSO better 18/30 worse 12 ties 0
-  PSO vs TPOT Wilcoxon p 0.0145 Holm 0.0291 | MWU p 0.0184 Holm 0.0367 | PSO better 10/30 worse 20 ties 0
-  PSO vs V1  Wilcoxon p 0.1840 Holm 0.6567 | MWU p 0.0877 Holm 0.3508 | PSO better 13/30 worse 17 ties 0 mean 0.2104 loss -1.35% time 11.8s
-  PSO vs V2  Wilcoxon p 0.1642 Holm 0.6567 | MWU p 0.2116 Holm 0.6347 | PSO better 10/30 worse 20 ties 0 mean 0.2111 loss -1.00% time 12.0s
-  PSO vs V3  Wilcoxon p 0.3184 Holm 0.6567 | MWU p 0.7172 Holm 1.0000 | PSO better 18/30 worse 12 ties 0 mean 0.2162 loss +1.39% time 6.2s
-  PSO vs V4  Wilcoxon p 0.5158 Holm 0.6567 | MWU p 0.6627 Holm 1.0000 | PSO better 18/30 worse 12 ties 0 mean 0.2140 loss +0.36% time 12.5s
+Friedman [test_auc] chi2=6.99 p=2.21e-01 N=150 k=6 CD=0.616 ranks: {'RS': np.float64(3.42), 'TPE': np.float64(3.28), 'GA': np.float64(3.42), 'SMAC': np.float64(3.53), 'TPOT': np.float64(3.52), 'RPSO': np.float64(3.82)}
 
-== vehicle: best-known f* = 0.0438
-  RS   mean 0.0715 sd 0.0065 best 0.0479 gap 2.78pp testBA 0.829 testAUC 0.9584 time 8.9s repairs 88.8
-  TPE  mean 0.0688 sd 0.0055 best 0.0501 gap 2.50pp testBA 0.832 testAUC 0.9583 time 11.4s repairs 82.6
-  GA   mean 0.0724 sd 0.0090 best 0.0470 gap 2.86pp testBA 0.816 testAUC 0.9541 time 9.1s repairs 32.5
-  TPOT mean 0.0533 sd 0.0073 best 0.0438 gap 0.95pp testBA 0.837 testAUC 0.9605 time 511.9s repairs 0.0
-  PSO  mean 0.0670 sd 0.0080 best 0.0474 gap 2.33pp testBA 0.816 testAUC 0.9529 time 10.8s repairs 72.4
-  PSO vs RS  Wilcoxon p 0.0197 Holm 0.0524 | MWU p 0.0056 Holm 0.0167 | PSO better 21/30 worse 9 ties 0
-  PSO vs TPE Wilcoxon p 1.0000 Holm 1.0000 | MWU p 0.5201 Holm 0.5201 | PSO better 13/30 worse 17 ties 0
-  PSO vs GA  Wilcoxon p 0.0175 Holm 0.0524 | MWU p 0.0080 Holm 0.0167 | PSO better 21/30 worse 9 ties 0
-  PSO vs TPOT Wilcoxon p 0.0000 Holm 0.0000 | MWU p 0.0000 Holm 0.0000 | PSO better 3/30 worse 27 ties 0
-  PSO vs V1  Wilcoxon p 1.0000 Holm 1.0000 | MWU p 0.8073 Holm 1.0000 | PSO better 16/30 worse 14 ties 0 mean 0.0674 loss +0.50% time 10.8s
-  PSO vs V2  Wilcoxon p 0.1191 Holm 0.3572 | MWU p 0.1023 Holm 0.3070 | PSO better 18/30 worse 12 ties 0 mean 0.0703 loss +4.91% time 11.8s
-  PSO vs V3  Wilcoxon p 0.0020 Holm 0.0081 | MWU p 0.0033 Holm 0.0134 | PSO better 21/30 worse 9 ties 0 mean 0.0754 loss +12.50% time 6.1s
-  PSO vs V4  Wilcoxon p 0.9515 Holm 1.0000 | MWU p 0.8303 Holm 1.0000 | PSO better 15/30 worse 15 ties 0 mean 0.0675 loss +0.70% time 11.0s
-blood_transfusion TPOT invalid/timed-out evaluations per run (mean): 18.1
-credit_g TPOT invalid/timed-out evaluations per run (mean): 21.533333333333335
-vehicle TPOT invalid/timed-out evaluations per run (mean): 19.866666666666667
+Friedman [test_acc] chi2=59.01 p=1.94e-11 N=150 k=6 CD=0.616 ranks: {'RS': np.float64(2.98), 'TPE': np.float64(3.13), 'GA': np.float64(3.38), 'SMAC': np.float64(3.33), 'TPOT': np.float64(4.37), 'RPSO': np.float64(3.82)}
 
-Wilcoxon and Mann-Whitney (both Holm-corrected) reach different conclusions for: [('vehicle', 'RS'), ('vehicle', 'GA')]
-Wrote out/table2.tex, out/table3.tex, out/fig_*.pdf, out/fig_*.svg, out/stats.json
+Friedman [ablation] chi2=115.90 p=5.46e-22 CD=0.857 ranks: {'RPSO': np.float64(4.92), 'NOPROJ': np.float64(4.35), 'NOVS': np.float64(4.87), 'NOSH': np.float64(3.23), 'P1': np.float64(3.31), 'DP': np.float64(5.06), 'SP': np.float64(5.42), 'DE': np.float64(4.84)}
+
+W/T/L of Repair-PSO [fitness]: {'RS': [3, 1, 1], 'TPE': [1, 3, 1], 'GA': [0, 4, 1], 'SMAC': [4, 1, 0], 'TPOT': [5, 0, 0]}
+
+W/T/L of Repair-PSO [test AUC]: {'RS': [0, 5, 0], 'TPE': [0, 3, 2], 'GA': [0, 5, 0], 'SMAC': [0, 5, 0], 'TPOT': [0, 4, 1]}
+
+W/T/L of Repair-PSO [test acc]: {'RS': [0, 3, 2], 'TPE': [0, 3, 2], 'GA': [0, 5, 0], 'SMAC': [0, 5, 0], 'TPOT': [1, 4, 0]}
+
+== blood_transfusion
+  RS     f 0.2383+-0.0012 AUC 0.7684 acc 0.788 bacc 0.613 full 1892 low 0 cands 1893 infeas 79.6% wall 60.0s p 0.0017 pHolm 0.0052 - RPSO better 6/30
+  TPE    f 0.2376+-0.0019 AUC 0.7658 acc 0.789 bacc 0.613 full 1883 low 0 cands 1884 infeas 17.8% wall 60.0s p 0.0000 pHolm 0.0000 - RPSO better 3/30
+  GA     f 0.2388+-0.0066 AUC 0.7654 acc 0.781 bacc 0.590 full 2927 low 0 cands 7197 infeas 5.6% wall 60.0s p 0.0549 pHolm 0.1098 = RPSO better 10/30
+  SMAC   f 0.2442+-0.0073 AUC 0.7637 acc 0.782 bacc 0.588 full 82 low 0 cands 85 infeas 80.6% wall 63.8s p 0.0667 pHolm 0.1098 = RPSO better 21/30
+  TPOT   f 0.2620+-0.0098 AUC 0.7669 acc 0.761 bacc 0.612 full 40 low 0 cands 40 infeas 34.6% wall 65.3s p 0.0000 pHolm 0.0000 + RPSO better 30/30
+  RPSO   f 0.2411+-0.0040 AUC 0.7646 acc 0.774 bacc 0.561 full 333 low 1906 cands 1307 infeas 34.6% wall 60.0s
+  NOPROJ f 0.2381+-0.0040 AUC 0.7676 acc 0.783 bacc 0.597 full 354 low 2039 cands 1402 infeas 42.0% wall 60.0s p 0.0025 pHolm 0.0131 - RPSO better 5/30
+  NOVS   f 0.2402+-0.0041 AUC 0.7688 acc 0.776 bacc 0.569 full 334 low 1905 cands 1311 infeas 42.1% wall 60.0s p 0.4161 pHolm 1.0000 = RPSO better 13/30
+  NOSH   f 0.2355+-0.0059 AUC 0.7612 acc 0.777 bacc 0.575 full 1956 low 0 cands 1989 infeas 22.5% wall 60.0s p 0.0000 pHolm 0.0003 - RPSO better 5/30
+  P1     f 0.2363+-0.0066 AUC 0.7649 acc 0.778 bacc 0.579 full 2070 low 0 cands 2113 infeas 38.2% wall 60.0s p 0.0022 pHolm 0.0131 - RPSO better 7/30
+  DP     f 0.2407+-0.0049 AUC 0.7635 acc 0.775 bacc 0.562 full 411 low 1942 cands 1711 infeas 33.1% wall 60.0s p 0.7303 pHolm 1.0000 = RPSO better 13/30
+  SP     f 0.2421+-0.0060 AUC 0.7646 acc 0.774 bacc 0.557 full 331 low 1897 cands 1302 infeas 35.4% wall 60.0s p 0.5425 pHolm 1.0000 = RPSO better 16/30
+  DE     f 0.2394+-0.0038 AUC 0.7644 acc 0.777 bacc 0.571 full 348 low 1994 cands 1359 infeas 33.5% wall 60.0s p 0.1004 pHolm 0.4016 = RPSO better 12/30
+  [repair] RPSO   valid 100.0% trained 2239 infeasT 0.0% t_hit 59.5 saved 0.8333333333333304
+  [repair] NOPROJ valid 100.0% trained 2393 infeasT 0.0% t_hit nan saved nan
+  [repair] DP     valid 66.9% trained 2353 infeasT 0.0% t_hit nan saved nan
+  [repair] SP     valid 74.4% trained 2228 infeasT 29.9% t_hit 32.0 saved 46.666666666666664
+
+== credit_g
+  RS     f 0.2104+-0.0044 AUC 0.7581 acc 0.727 bacc 0.578 full 696 low 0 cands 697 infeas 80.1% wall 60.0s p 0.0000 pHolm 0.0000 + RPSO better 26/30
+  TPE    f 0.2102+-0.0026 AUC 0.7723 acc 0.730 bacc 0.576 full 1273 low 0 cands 1274 infeas 46.9% wall 60.0s p 0.0000 pHolm 0.0000 + RPSO better 28/30
+  GA     f 0.2054+-0.0061 AUC 0.7591 acc 0.735 bacc 0.591 full 1179 low 0 cands 2532 infeas 9.0% wall 60.1s p 0.0549 pHolm 0.0549 = RPSO better 19/30
+  SMAC   f 0.2172+-0.0050 AUC 0.7619 acc 0.734 bacc 0.611 full 75 low 0 cands 79 infeas 74.5% wall 63.4s p 0.0000 pHolm 0.0000 + RPSO better 30/30
+  TPOT   f 0.2246+-0.0101 AUC 0.7748 acc 0.722 bacc 0.623 full 33 low 0 cands 33 infeas 43.9% wall 70.3s p 0.0000 pHolm 0.0000 + RPSO better 30/30
+  RPSO   f 0.2024+-0.0041 AUC 0.7532 acc 0.736 bacc 0.596 full 194 low 1068 cands 743 infeas 42.8% wall 60.0s
+  NOPROJ f 0.2049+-0.0050 AUC 0.7516 acc 0.737 bacc 0.606 full 167 low 900 cands 629 infeas 52.4% wall 60.0s p 0.0732 pHolm 0.2930 = RPSO better 18/30
+  NOVS   f 0.2048+-0.0052 AUC 0.7536 acc 0.733 bacc 0.595 full 179 low 975 cands 681 infeas 52.2% wall 60.0s p 0.0128 pHolm 0.0898 = RPSO better 18/30
+  NOSH   f 0.2011+-0.0048 AUC 0.7504 acc 0.738 bacc 0.602 full 827 low 0 cands 843 infeas 31.0% wall 60.0s p 0.3184 pHolm 0.6368 = RPSO better 12/30
+  P1     f 0.2027+-0.0046 AUC 0.7537 acc 0.733 bacc 0.594 full 778 low 0 cands 795 infeas 50.2% wall 60.1s p 0.5978 pHolm 0.6368 = RPSO better 18/30
+  DP     f 0.2058+-0.0060 AUC 0.7584 acc 0.733 bacc 0.592 full 279 low 1256 cands 1177 infeas 38.1% wall 60.0s p 0.0234 pHolm 0.1171 = RPSO better 21/30
+  SP     f 0.2055+-0.0059 AUC 0.7577 acc 0.737 bacc 0.596 full 182 low 991 cands 692 infeas 37.4% wall 60.0s p 0.0128 pHolm 0.0898 = RPSO better 21/30
+  DE     f 0.2037+-0.0060 AUC 0.7565 acc 0.736 bacc 0.597 full 194 low 1063 cands 738 infeas 44.2% wall 60.0s p 0.2054 pHolm 0.6162 = RPSO better 18/30
+  [repair] RPSO   valid 100.0% trained 1262 infeasT 0.0% t_hit 60.0 saved 0.0
+  [repair] NOPROJ valid 100.0% trained 1067 infeasT 0.0% t_hit 39.5 saved 34.166666666666664
+  [repair] DP     valid 61.9% trained 1535 infeasT 0.0% t_hit 34.5 saved 42.50000000000001
+  [repair] SP     valid 72.7% trained 1173 infeasT 33.3% t_hit 34.5 saved 42.50000000000001
+
+== vehicle
+  RS     f 0.0653+-0.0038 AUC 0.9592 acc 0.840 bacc 0.842 full 752 low 0 cands 752 infeas 79.6% wall 60.0s p 0.0145 pHolm 0.0436 + RPSO better 18/30
+  TPE    f 0.0590+-0.0087 AUC 0.9616 acc 0.840 bacc 0.841 full 689 low 0 cands 690 infeas 46.6% wall 60.1s p 0.6408 pHolm 0.6408 = RPSO better 17/30
+  GA     f 0.0632+-0.0073 AUC 0.9582 acc 0.827 bacc 0.828 full 797 low 0 cands 1448 infeas 9.4% wall 60.1s p 0.2286 pHolm 0.4571 = RPSO better 19/30
+  SMAC   f 0.0722+-0.0038 AUC 0.9573 acc 0.824 bacc 0.826 full 74 low 0 cands 78 infeas 77.0% wall 63.8s p 0.0000 pHolm 0.0000 + RPSO better 28/30
+  TPOT   f 0.0696+-0.0147 AUC 0.9475 acc 0.782 bacc 0.783 full 31 low 0 cands 31 infeas 39.2% wall 68.4s p 0.0050 pHolm 0.0201 + RPSO better 20/30
+  RPSO   f 0.0608+-0.0080 AUC 0.9543 acc 0.815 bacc 0.816 full 171 low 934 cands 652 infeas 48.1% wall 60.0s
+  NOPROJ f 0.0575+-0.0100 AUC 0.9554 acc 0.826 bacc 0.827 full 159 low 859 cands 603 infeas 56.8% wall 60.0s p 0.1579 pHolm 0.7017 = RPSO better 10/30
+  NOVS   f 0.0609+-0.0078 AUC 0.9552 acc 0.822 bacc 0.823 full 158 low 852 cands 598 infeas 54.1% wall 60.0s p 0.6850 pHolm 1.0000 = RPSO better 13/30
+  NOSH   f 0.0591+-0.0089 AUC 0.9577 acc 0.828 bacc 0.829 full 872 low 0 cands 885 infeas 27.9% wall 60.0s p 0.3707 pHolm 1.0000 = RPSO better 15/30
+  P1     f 0.0560+-0.0106 AUC 0.9565 acc 0.828 bacc 0.830 full 692 low 0 cands 705 infeas 56.7% wall 60.1s p 0.1191 pHolm 0.7017 = RPSO better 12/30
+  DP     f 0.0636+-0.0057 AUC 0.9546 acc 0.812 bacc 0.814 full 184 low 794 cands 770 infeas 40.5% wall 60.0s p 0.1170 pHolm 0.7017 = RPSO better 18/30
+  SP     f 0.0664+-0.0055 AUC 0.9519 acc 0.805 bacc 0.807 full 156 low 849 cands 597 infeas 44.5% wall 60.0s p 0.0005 pHolm 0.0032 + RPSO better 23/30
+  DE     f 0.0626+-0.0044 AUC 0.9577 acc 0.825 bacc 0.827 full 159 low 861 cands 601 infeas 45.6% wall 60.0s p 0.3818 pHolm 1.0000 = RPSO better 16/30
+  [repair] RPSO   valid 100.0% trained 1105 infeasT 0.0% t_hit 58.5 saved 2.500000000000002
+  [repair] NOPROJ valid 100.0% trained 1018 infeasT 0.0% t_hit nan saved nan
+  [repair] DP     valid 59.5% trained 978 infeasT 0.0% t_hit 34.0 saved 43.333333333333336
+  [repair] SP     valid 66.6% trained 1005 infeasT 37.8% t_hit 22.5 saved 62.5
+
+== diabetes
+  RS     f 0.1655+-0.0022 AUC 0.8315 acc 0.742 bacc 0.687 full 1570 low 0 cands 1571 infeas 80.0% wall 60.0s p 0.0405 pHolm 0.0810 = RPSO better 12/30
+  TPE    f 0.1649+-0.0046 AUC 0.8334 acc 0.744 bacc 0.697 full 1451 low 0 cands 1452 infeas 36.1% wall 60.0s p 0.1048 pHolm 0.1048 = RPSO better 11/30
+  GA     f 0.1633+-0.0072 AUC 0.8359 acc 0.743 bacc 0.688 full 1658 low 0 cands 3971 infeas 5.4% wall 60.0s p 0.0062 pHolm 0.0186 - RPSO better 8/30
+  SMAC   f 0.1710+-0.0046 AUC 0.8321 acc 0.744 bacc 0.689 full 78 low 0 cands 82 infeas 77.9% wall 63.2s p 0.0019 pHolm 0.0075 + RPSO better 23/30
+  TPOT   f 0.1798+-0.0089 AUC 0.8257 acc 0.740 bacc 0.697 full 37 low 0 cands 37 infeas 37.6% wall 67.7s p 0.0000 pHolm 0.0000 + RPSO better 28/30
+  RPSO   f 0.1673+-0.0041 AUC 0.8306 acc 0.738 bacc 0.680 full 326 low 1867 cands 1289 infeas 35.7% wall 60.0s
+  NOPROJ f 0.1642+-0.0046 AUC 0.8321 acc 0.743 bacc 0.687 full 314 low 1785 cands 1227 infeas 43.2% wall 60.0s p 0.0221 pHolm 0.0884 = RPSO better 8/30
+  NOVS   f 0.1661+-0.0046 AUC 0.8362 acc 0.743 bacc 0.686 full 295 low 1665 cands 1148 infeas 49.3% wall 60.0s p 0.1772 pHolm 0.4557 = RPSO better 11/30
+  NOSH   f 0.1564+-0.0061 AUC 0.8336 acc 0.743 bacc 0.690 full 1629 low 0 cands 1653 infeas 24.0% wall 60.0s p 0.0000 pHolm 0.0000 - RPSO better 2/30
+  P1     f 0.1578+-0.0053 AUC 0.8286 acc 0.744 bacc 0.693 full 1441 low 0 cands 1463 infeas 34.3% wall 60.0s p 0.0000 pHolm 0.0000 - RPSO better 2/30
+  DP     f 0.1630+-0.0054 AUC 0.8330 acc 0.747 bacc 0.691 full 360 low 1682 cands 1496 infeas 31.4% wall 60.0s p 0.0007 pHolm 0.0033 - RPSO better 7/30
+  SP     f 0.1663+-0.0049 AUC 0.8308 acc 0.741 bacc 0.684 full 287 low 1637 cands 1129 infeas 29.9% wall 60.0s p 0.4045 pHolm 0.4557 = RPSO better 12/30
+  DE     f 0.1656+-0.0043 AUC 0.8338 acc 0.745 bacc 0.687 full 308 low 1750 cands 1195 infeas 38.6% wall 60.0s p 0.1519 pHolm 0.4557 = RPSO better 13/30
+  [repair] RPSO   valid 100.0% trained 2192 infeasT 0.0% t_hit 59.5 saved 0.8333333333333304
+  [repair] NOPROJ valid 100.0% trained 2100 infeasT 0.0% t_hit nan saved nan
+  [repair] DP     valid 68.6% trained 2042 infeasT 0.0% t_hit nan saved nan
+  [repair] SP     valid 78.8% trained 1924 infeasT 24.1% t_hit nan saved nan
+
+== qsar_biodeg
+  RS     f 0.0689+-0.0012 AUC 0.9091 acc 0.862 bacc 0.833 full 747 low 0 cands 748 infeas 80.4% wall 60.0s p 0.0000 pHolm 0.0000 + RPSO better 25/30
+  TPE    f 0.0673+-0.0010 AUC 0.9047 acc 0.858 bacc 0.829 full 1140 low 0 cands 1141 infeas 19.9% wall 60.0s p 0.1772 pHolm 0.3544 = RPSO better 18/30
+  GA     f 0.0672+-0.0014 AUC 0.9078 acc 0.864 bacc 0.837 full 1858 low 0 cands 5525 infeas 2.8% wall 60.0s p 0.4522 pHolm 0.4522 = RPSO better 17/30
+  SMAC   f 0.0715+-0.0020 AUC 0.9078 acc 0.863 bacc 0.835 full 75 low 0 cands 79 infeas 79.8% wall 63.5s p 0.0000 pHolm 0.0000 + RPSO better 30/30
+  TPOT   f 0.0932+-0.0730 AUC 0.9113 acc 0.841 bacc 0.817 full 33 low 0 cands 33 infeas 44.1% wall 71.8s p 0.0000 pHolm 0.0000 + RPSO better 30/30
+  RPSO   f 0.0669+-0.0012 AUC 0.9077 acc 0.863 bacc 0.836 full 323 low 1844 cands 1269 infeas 31.1% wall 60.0s
+  NOPROJ f 0.0667+-0.0016 AUC 0.9096 acc 0.864 bacc 0.834 full 302 low 1716 cands 1183 infeas 36.0% wall 60.0s p 0.8712 pHolm 1.0000 = RPSO better 14/30
+  NOVS   f 0.0669+-0.0015 AUC 0.9081 acc 0.863 bacc 0.835 full 297 low 1679 cands 1159 infeas 33.8% wall 60.0s p 0.9590 pHolm 1.0000 = RPSO better 16/30
+  NOSH   f 0.0662+-0.0012 AUC 0.9049 acc 0.861 bacc 0.834 full 1581 low 0 cands 1615 infeas 15.1% wall 60.0s p 0.0558 pHolm 0.3903 = RPSO better 11/30
+  P1     f 0.0662+-0.0015 AUC 0.9076 acc 0.861 bacc 0.832 full 1367 low 0 cands 1394 infeas 29.1% wall 60.0s p 0.0780 pHolm 0.4681 = RPSO better 10/30
+  DP     f 0.0673+-0.0015 AUC 0.9085 acc 0.860 bacc 0.830 full 409 low 1958 cands 1687 infeas 29.3% wall 60.0s p 0.1579 pHolm 0.7897 = RPSO better 20/30
+  SP     f 0.0673+-0.0020 AUC 0.9094 acc 0.863 bacc 0.837 full 276 low 1570 cands 1085 infeas 32.0% wall 60.0s p 0.5508 pHolm 1.0000 = RPSO better 15/30
+  DE     f 0.0671+-0.0020 AUC 0.9069 acc 0.861 bacc 0.833 full 321 low 1828 cands 1248 infeas 32.2% wall 60.0s p 0.9193 pHolm 1.0000 = RPSO better 14/30
+  [repair] RPSO   valid 100.0% trained 2167 infeasT 0.0% t_hit 57.5 saved 4.1666666666666625
+  [repair] NOPROJ valid 100.0% trained 2017 infeasT 0.0% t_hit nan saved nan
+  [repair] DP     valid 70.7% trained 2368 infeasT 0.0% t_hit 31.0 saved 48.33333333333333
+  [repair] SP     valid 77.7% trained 1846 infeasT 33.7% t_hit 32.0 saved 46.666666666666664
+
+Wrote out/table_*.tex, out/fig_*.pdf|svg, out/stats.json
