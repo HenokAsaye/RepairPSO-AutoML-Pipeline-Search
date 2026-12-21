@@ -1,0 +1,288 @@
+% ---------------------------------------------------------------- 3.4
+\subsection{Step-by-Step Numerical Walkthrough}
+\label{sec:walkthrough}
+
+The update rules and the projection are easier to grasp on a small example, so
+we follow one iteration of Repair-PSO by hand on a toy problem with $D=2$ genes
+and $N=2$ particles. Gene~1 is the activation gene $a_1$ of a preprocessing
+node, and gene~2 is one of its hyperparameter genes $z$. We use the defaults of
+Table~\ref{tab:params} ($w_{\max}=0.9$, $w_{\min}=0.4$, $c_1=c_2=1.5$,
+$v_{\max}=0.2$, $W=60$\,s) at elapsed time $\tau=1.2$\,s. As noted for
+Eq.~\eqref{eq:velocity}, we use single scalar draws $r_1=0.40$ and $r_2=0.60$
+so that every step is easy to follow. Table~\ref{tab:walk-state} gives the
+starting state; the fitness values are made up for illustration.
+
+\begin{table}[ht]
+\centering
+\caption{Initial state of the two particles in the walkthrough. Fitness values
+are assumed for illustration.}
+\label{tab:walk-state}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcc}
+\toprule
+ & Particle 1 & Particle 2 \\
+\midrule
+Position $\mathbf{x}_i^{t}$      & $[0.60,\ 0.92]$ & $[0.20,\ 0.95]$ \\
+Velocity $\mathbf{v}_i^{t}$      & $[0.10,\ 0.10]$ & $[0.00,\ 0.00]$ \\
+Personal best $\mathbf{p}_i$     & $[0.60,\ 0.92]$ & $[0.20,\ 0.95]$ \\
+Fitness $f(\mathbf{p}_i)$        & $0.21$ & $0.15$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since particle~2 has the lower fitness, the global best is
+$\mathbf{g}=[0.20,\ 0.95]$ with $f(\mathbf{g})=0.15$.
+
+\subsubsection{Particle 1.}
+\begin{enumerate}
+  \item Inertia weight, Eq.~\eqref{eq:inertia}:
+        $w = 0.9 - (0.9-0.4)\cdot\frac{1.2}{60} = 0.89$.
+  \item Inertia term: $w\,\mathbf{v}_1^{t} = 0.89\cdot[0.10,\ 0.10] = [0.089,\ 0.089]$.
+  \item Cognitive term: $c_1 r_1(\mathbf{p}_1-\mathbf{x}_1^{t}) = 1.5\cdot0.40\cdot[0.00,\ 0.00] = [0.000,\ 0.000]$,
+        because the particle is at its own personal best.
+  \item Social term: $c_2 r_2(\mathbf{g}-\mathbf{x}_1^{t}) = 1.5\cdot0.60\cdot([0.20,\ 0.95]-[0.60,\ 0.92])
+        = 0.9\cdot[-0.40,\ 0.03] = [-0.360,\ 0.027]$.
+  \item Raw velocity: the sum of steps 2--4 is $[-0.271,\ 0.116]$.
+  \item Velocity clamp, Eq.~\eqref{eq:velocity}: the first component exceeds
+        $v_{\max}=0.2$ in magnitude and is cut to $-0.200$, giving
+        $\mathbf{v}_1^{t+1}=[-0.200,\ 0.116]$.
+  \item Candidate move, Eq.~\eqref{eq:position}:
+        $\tilde{\mathbf{x}}_1^{t+1} = \mathbf{x}_1^{t}+\mathbf{v}_1^{t+1} = [0.400,\ 1.036]$.
+  \item Projection, box stage of Eq.~\eqref{eq:projection}: the second gene
+        lies outside $[0,1]$ and is clipped to $1.000$, so
+        $\mathbf{x}_1^{t+1}=[0.400,\ 1.000]$. With only one node there is no
+        cycle or budget violation, so the structural stage does nothing.
+  \item Velocity synchronisation, Eq.~\eqref{eq:vsync}:
+        $\mathbf{v}_1^{t+1} = \mathbf{x}_1^{t+1}-\mathbf{x}_1^{t} = [0.400-0.60,\ 1.000-0.92] = [-0.200,\ 0.080]$.
+        The second component now equals the step that was actually taken
+        ($+0.080$ instead of the $+0.116$ that would push the gene out of the
+        box again). The Phase-1 rule would have set it to $0$ and kept
+        $-0.200$ for the first gene, so both rules agree on gene~1 and differ
+        on gene~2.
+  \item Decoding: the activation gene has fallen from $0.60$ to $0.40$, below
+        the threshold of $0.5$, so the node is switched off and its edges
+        disappear with it. A small continuous move has therefore produced a
+        structural change in the pipeline.
+  \item Successive halving and best update, Eqs.~\eqref{eq:rungs}--\eqref{eq:best}:
+        with $N=2$, both particles are scored at $r_1=20\%$, the better
+        $\lceil N/2\rceil=1$ goes on to $50\%$ and the best $\lceil N/4\rceil=1$
+        to $100\%$. Assume particle~1 survives and reaches
+        $f(\mathbf{x}_1^{t+1})=0.18$ at full fidelity. Because $0.18<f(\mathbf{p}_1)=0.21$,
+        the personal best becomes $\mathbf{p}_1=[0.400,\ 1.000]$; because
+        $0.18>f(\mathbf{g})=0.15$, the global best is unchanged.
+\end{enumerate}
+
+\subsubsection{Particle 2.}
+Particle~2 is the global best, has zero velocity and sits at its own personal
+best, so the inertia, cognitive and social terms are all zero and it does not
+move. Left alone, the best particle would get stuck like this. The mutation
+step of Eq.~\eqref{eq:mutation} is what lets it keep exploring around the best
+pipeline found so far, and, if its personal best stops improving for $s$
+iterations, the optional DE donor of Eq.~\eqref{eq:de} would move it.
+
+\subsubsection{Structural projection versus the Phase-1 repair.}
+With $D=2$ the toy problem has no edge genes, so we show the structural stage
+of the projection on a separate two-node example that uses the cost weights
+and budget of the implementation (Table~\ref{tab:costs}). Node $v_1$ holds a
+RobustScaler with activation $a_1=0.60$ and order key $\pi_1=0.70$; node $v_2$
+holds a PCA with $a_2=0.90$ and $\pi_2=0.30$; both edges are active,
+$e_{12}=0.80$ and $e_{21}=0.60$, so the two nodes form a cycle; and the
+estimator is gradient boosting. The pipeline costs $6+2+3=11>\kappa_{\max}=10$,
+so it violates both constraints.
+\begin{itemize}
+  \item \emph{Projection (Eq.~\eqref{eq:proj-comb}).} Switching off nothing
+        violates the budget. Switching off $v_1$ costs
+        $(0.60-0.49)^2=0.0121$, leaves a pipeline of cost $6+3=9\le10$ and
+        also removes the cycle, because a single node has no cycle. Switching
+        off $v_2$ instead costs $(0.90-0.49)^2=0.1681$, and switching off both
+        costs $0.1802$. The projection therefore switches off $v_1$ alone: one
+        gene moves, by $0.11$, and the distortion is $0.0121$. Every other gene,
+        including both edge genes, is left as it is.
+  \item \emph{Phase-1 repair.} The order keys give $v_2\prec v_1$, so the edge
+        $v_1\rightarrow v_2$ points backwards. Both directions are active, so
+        the weaker one, $e_{21}=0.60$, is set to $0.49$; the backward edge
+        $e_{12}$ is then reversed ($e_{21}\leftarrow0.80$, $e_{12}\leftarrow0.49$);
+        finally the most expensive node, the PCA $v_2$, is switched off
+        ($a_2\leftarrow0.49$). Three genes move and the distortion is
+        $(0.80-0.49)^2+(0.80-0.60)^2+(0.90-0.49)^2=0.3042$, 25 times more, and
+        the repair discards the node the particle was most committed to
+        ($a_2=0.90$) while keeping the weak one.
+\end{itemize}
+Applying the implementation to this example gives exactly these values; the
+example is one of the unit tests released with the code.
+
+\begin{table}[ht]
+\centering
+\caption{Relative cost weights $\kappa(\cdot)$ of the operators and the limits
+used by the implementation.}
+\label{tab:costs}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lc@{\qquad}lc}
+\toprule
+Preprocessing operator & $\kappa$ & Estimator & $\kappa$ \\
+\midrule
+StandardScaler      & 1 & Logistic regression & 2 \\
+MinMaxScaler        & 1 & Random forest       & 5 \\
+Normalizer          & 1 & Extra trees         & 4 \\
+PCA                 & 3 & Gradient boosting   & 6 \\
+SelectKBest         & 1 & SVM                 & 3 \\
+RobustScaler        & 2 & $k$-NN              & 2 \\
+QuantileTransformer & 3 &                     &   \\
+\midrule
+\multicolumn{4}{l}{Budget $\kappa_{\max} = 10$; time limit
+  $\tau_{\max} = 8$\,s per evaluation.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------- 3.5
+\subsection{From-Scratch Algorithmic Engine (Pseudocode)}
+\label{sec:pseudocode}
+
+Algorithm~\ref{alg:repair-pso} gives the complete Repair-PSO procedure, and
+Algorithm~\ref{alg:projection} gives the projection $P_\Omega$ that it applies
+to every candidate. We implemented both from scratch in Python using only NumPy
+array operations; no metaheuristic or optimisation library (such as DEAP,
+NiaPy or PySwarms) is used. Scikit-learn is used only inside
+\textsc{Evaluate}, to train and validate the operators of a decoded pipeline,
+and never drives the search (property P5). Each line points to the equation it
+implements.
+
+Two design choices stand out in the pseudocode. The projection runs before
+every evaluation, mutation and DE donor included, so the swarm only ever
+evaluates and remembers feasible pipelines and never spends an evaluation on
+one that would be rejected. In addition, the projected genes are written back
+into the particle and the velocity is re-derived from them
+(line~\ref{line:sync}), so the bests that guide Eq.~\eqref{eq:velocity} are
+feasible and the next move starts from the feasible region with a velocity that
+does not point out of it. The pseudocode also handles four edge cases.
+
+\subsubsection{At least one mutated gene.} Each gene is selected for mutation
+independently with probability $1/D$, so one gene is mutated on average.
+However, the mask can still come out empty: with $D=109$ this happens with
+probability $(1-1/D)^D\approx0.37$, and the particle would then reach
+evaluation unchanged. When the mask is empty, one gene is chosen uniformly at
+random and mutated instead (line~\ref{line:atleastone}).
+
+\subsubsection{Estimator cost and the budget.} The projection only switches off
+preprocessing nodes. The estimator is a mandatory part of every pipeline and is
+never removed, so its cost $\kappa(o_e)$ stays in the sum. A feasible solution
+of Eq.~\eqref{eq:proj-comb} always exists because the budget is set so that
+every estimator fits within it on its own: the most expensive estimator costs
+$\max_{o\in\mathcal{O}_{\mathrm{est}}}\kappa(o)=6\le\kappa_{\max}=10$
+(Table~\ref{tab:costs}), and switching off every node leaves the estimator
+alone. This condition must be checked again whenever the cost weights or the
+budget are changed.
+
+\subsubsection{Time-out and penalty.} The time limit is checked after each
+cross-validation fold; a fold that is already running is not interrupted.
+Once the elapsed time exceeds $\tau_{\max}=8$\,s, the remaining folds are
+skipped, the loss is set to the worst value $L=1$, and the indicator in
+Eq.~\eqref{eq:penalty} adds a unit penalty, so the fitness becomes
+$1+\lambda(|V(\mathbf{x})|/K+1)$ with $\lambda=0.01$. If training fails with an
+error, $L=1$ is used as well, but without the time-out term.
+
+\subsubsection{End of the wall-clock budget.} The budget $W$ is checked before
+every training and after every fold. When it is spent, the evaluation in
+progress is discarded, so no method can use results obtained after $W$; the
+returned pipeline is the best one completed in time. Identical pipelines are
+trained only once per run (a per-run cache), for every method alike.
+
+\begin{algorithm}[!t]
+\caption{Repair-PSO for AutoML pipeline topology search}
+\label{alg:repair-pso}
+\begin{algorithmic}[1]
+\Require swarm size $N$, wall-clock budget $W$, encoding sizes $K, H, H_e$;
+  $w_{\max}, w_{\min}, c_1, c_2, v_{\max}$; mutation $p_m, \sigma_m$;
+  rungs $r_1<r_2<r_3=1$; budget $\kappa_{\max}$; penalty weight $\lambda$;
+  time limit $\tau_{\max}$; training data
+\Ensure best pipeline $\Phi(\mathbf{g})$ and its fitness $f^{g}$
+\State $D \gets K(3+H) + K(K-1) + 1 + H_e$ \Comment{Eq.~\eqref{eq:dim}}
+\For{$i = 1$ \textbf{to} $N$}
+  \State $\mathbf{x}_i \gets P_\Omega(\mathbf{u})$ with $\mathbf{u}\sim U(0,1)^D$;\ $\mathbf{v}_i \gets \mathbf{0}$
+    \Comment{Algorithm~\ref{alg:projection}}
+  \State $f^{p}_i \gets \textsc{Evaluate}(\mathbf{x}_i, 1)$;\ $\mathbf{p}_i \gets \mathbf{x}_i$
+\EndFor
+\State $\mathbf{g} \gets \mathbf{p}_{i^*}$ with $i^* = \arg\min_i f^{p}_i$;\ $f^{g} \gets f^{p}_{i^*}$
+\While{elapsed time $\tau < W$}
+  \State $w \gets w_{\max} - (w_{\max} - w_{\min})\, \tau/W$ \Comment{Eq.~\eqref{eq:inertia}}
+  \For{$i = 1$ \textbf{to} $N$}
+    \State $\mathbf{x}^{\mathrm{old}} \gets \mathbf{x}_i$;\ draw $\mathbf{r}_1, \mathbf{r}_2 \sim U(0,1)^D$
+    \State $\mathbf{v}_i \gets \mathrm{clip}_{[-v_{\max}, v_{\max}]}\big(
+      w \mathbf{v}_i + c_1 \mathbf{r}_1 \odot (\mathbf{p}_i - \mathbf{x}_i)
+      + c_2 \mathbf{r}_2 \odot (\mathbf{g} - \mathbf{x}_i)\big)$
+      \Comment{Eq.~\eqref{eq:velocity}}
+    \State $\tilde{\mathbf{x}} \gets \mathbf{x}_i + \mathbf{v}_i$ \Comment{Eq.~\eqref{eq:position}}
+    \If{$U(0,1) < p_m$} \Comment{mutation, Eq.~\eqref{eq:mutation}}
+      \State draw a mask $\mathbf{m}$ with $m_d \sim \mathrm{Bernoulli}(1/D)$
+      \If{$\mathbf{m} = \mathbf{0}$} \label{line:atleastone}
+        \State $m_d \gets 1$ for one index $d$ drawn uniformly \Comment{at least one gene}
+      \EndIf
+      \State $\tilde{\mathbf{x}} \gets \tilde{\mathbf{x}} + \mathbf{m} \odot
+        \boldsymbol{\varepsilon}$ with $\boldsymbol{\varepsilon} \sim \mathcal{N}(0, \sigma_m^2)^D$
+    \EndIf
+    \State $\mathbf{x}_i \gets P_\Omega(\tilde{\mathbf{x}})$ \Comment{projection, Eq.~\eqref{eq:projection}}
+    \State $\mathbf{v}_i \gets \mathrm{clip}_{[-v_{\max}, v_{\max}]}(\mathbf{x}_i - \mathbf{x}^{\mathrm{old}})$
+      \label{line:sync} \Comment{velocity sync, Eq.~\eqref{eq:vsync}}
+  \EndFor
+  \State $\mathcal{A} \gets \{1,\dots,N\}$ \Comment{successive halving, Eq.~\eqref{eq:rungs}}
+  \For{$\ell = 1$ \textbf{to} $3$}
+    \State $s_i \gets \textsc{Evaluate}(\mathbf{x}_i, r_\ell)$ for all $i\in\mathcal{A}$
+    \If{$\ell<3$}
+      \State $\mathcal{A} \gets$ the $\lceil N/2^{\ell}\rceil$ members of $\mathcal{A}$ with the lowest $s_i$
+    \EndIf
+  \EndFor
+  \For{$i \in \mathcal{A}$} \Comment{full fidelity only, Eq.~\eqref{eq:best}}
+    \If{$s_i < f^{p}_i$}
+      \State $\mathbf{p}_i \gets \mathbf{x}_i$;\ $f^{p}_i \gets s_i$
+      \If{$s_i < f^{g}$}
+        \State $\mathbf{g} \gets \mathbf{x}_i$;\ $f^{g} \gets s_i$
+      \EndIf
+    \EndIf
+  \EndFor
+\EndWhile
+\State \Return $\Phi(\mathbf{g}),\ f^{g}$
+\Statex
+\Function{Evaluate}{$\mathbf{x}$, $r$} \Comment{Eqs.~\eqref{eq:objective}--\eqref{eq:penalty} at fidelity $r$}
+  \State $G \gets \Phi(\mathbf{x})$;\ $\mathit{timeout} \gets \textbf{false}$;\ start the clock
+  \For{$j = 1$ \textbf{to} $q$}
+    \State train $G$ on a stratified fraction $r$ of the training part of fold $j$
+    \State $L_j \gets 1 - \text{ROC-AUC}$ (macro one-vs-rest) on the full validation part of fold $j$
+    \If{elapsed time $> \tau_{\max}$}
+      \State $\mathit{timeout} \gets \textbf{true}$;\ \textbf{break}
+    \EndIf
+  \EndFor
+  \State $L \gets 1$ \textbf{if} $\mathit{timeout}$ \textbf{else} $\frac{1}{q}\sum_{j=1}^{q} L_j$
+  \State \Return $L + \lambda\big(|V(\mathbf{x})|/K + \mathrm{I}[\mathit{timeout}]\big)$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!t]
+\caption{Minimum-distortion projection $P_\Omega(\tilde{\mathbf{x}})$}
+\label{alg:projection}
+\begin{algorithmic}[1]
+\Require candidate $\tilde{\mathbf{x}}\in\mathbb{R}^D$, cost weights $\kappa(\cdot)$, budget $\kappa_{\max}$, $\bar{a}=0.5-\delta$
+\Ensure the nearest feasible point (Eqs.~\eqref{eq:projection}--\eqref{eq:fas})
+\State $\mathbf{y} \gets \mathrm{clip}_{[0,1]}(\tilde{\mathbf{x}})$ \Comment{box stage}
+\State $A \gets \{k : a_k \ge 0.5\}$;\ $E \gets \{(i,j) : i,j\in A,\ e_{ij} \ge 0.5\}$
+\If{$\kappa(o_e)+\sum_{k\in A}\kappa(o_k)\le\kappa_{\max}$ \textbf{and} $(A,E)$ is acyclic}
+  \State \Return $\mathbf{y}$ \Comment{feasible points are not moved}
+\EndIf
+\State $\mathcal{S} \gets \{S\subseteq A : \kappa(o_e)+\sum_{k\in A\setminus S}\kappa(o_k)\le\kappa_{\max}\}$,
+  sorted by $c_S=\sum_{k\in S}(a_k-\bar{a})^2$
+\State $c^{*} \gets \infty$
+\For{$S \in \mathcal{S}$ in increasing order of $c_S$}
+  \If{$c_S \ge c^{*}$}
+    \State \textbf{break} \Comment{branch and bound}
+  \EndIf
+  \State $(c_F, F) \gets$ minimum-weight feedback arc set of $(A\setminus S, E[A\setminus S])$
+    with weights $(e_{ij}-\bar{a})^2$ \Comment{Eq.~\eqref{eq:fas}}
+  \If{$c_S + c_F < c^{*}$}
+    \State $c^{*} \gets c_S + c_F$;\ $(S^{*},F^{*}) \gets (S,F)$
+  \EndIf
+\EndFor
+\State $a_k \gets \bar{a}$ for $k\in S^{*}$;\ $e_{ij} \gets \bar{a}$ for $(i,j)\in F^{*}$ \Comment{in $\mathbf{y}$}
+\State \Return $\mathbf{y}$
+\end{algorithmic}
+\end{algorithm}
