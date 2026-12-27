@@ -67,4 +67,5 @@ shared laptop is noisier than on a dedicated cluster.
 
 \paragraph{Exploratory choices.} The default configuration (no rungs) was chosen after the exploratory study.
 The confirmatory study uses new seeds and 16 new datasets, but its 21 datasets include the five exploratory
-ones; the conclusions do not change when these five are removed (Section~\ref{sec:res-main}).
+ones. When these five are removed, the held-out conclusions do not change, but the validation-loss advantage over
+random search and SMAC3 on the encoding is no longer significant (Section~\ref{sec:res-main}).

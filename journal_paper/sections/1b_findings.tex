@@ -1,8 +1,8 @@
-In brief, the confirmatory study finds the following. Under an equal one-minute budget, Repair-PSO reaches a
-validation loss in the group of the best from-scratch optimisers and FLAML, significantly lower than random
-search, SMAC3 on our encoding and TPOT, but not lower than SMAC3 on a native space or than the GA, TPE, DE and
-CMA-ES. On held-out data no optimiser on our encoding is better than another, and AutoGluon and FLAML rank first,
-because of their advantage on the large datasets. At five minutes the six methods compared at longer budgets no longer differ, and Repair-PSO is the best of them on the small datasets; at fifteen minutes FLAML and AutoGluon pull ahead again. Repair beats rejection and penalties when the
+In brief, the confirmatory study finds the following. Under an equal one-minute budget, no optimiser on our
+encoding is better than another on held-out data, and AutoGluon and FLAML rank first, though not significantly,
+because of their advantage on the large datasets. In validation loss, Repair-PSO is in the group of the best
+from-scratch optimisers and FLAML, significantly lower than random search, SMAC3 on our encoding and TPOT, but not
+lower than SMAC3 on a native space or than the GA, TPE, DE and CMA-ES, and this gain does not reach held-out data. At five minutes the six methods compared at longer budgets no longer differ, and Repair-PSO is the best of them on the small datasets; at fifteen minutes FLAML and AutoGluon pull ahead again. Repair beats rejection and penalties when the
 budget is counted in proposals and the feasible region is small, but a cheaper heuristic repair does as well,
 and the gain does not reach held-out data. Successive halving does not help, and the validation estimate of every
 method is optimistic by about as much as the differences between the good optimisers.

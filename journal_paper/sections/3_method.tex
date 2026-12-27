@@ -506,8 +506,8 @@ QuantileTransformer & 3 &                     &   \\
 
 \subsection{Pseudocode}\label{sec:pseudocode}
 
-Algorithm~\ref{alg:repair-pso} gives the complete procedure and Algorithm~\ref{alg:projection} the exact
-projection. Both are implemented in Python with NumPy only; no metaheuristic or optimisation library is used.
+Algorithm~\ref{alg:repair-pso} gives the complete procedure, Algorithm~\ref{alg:evaluate} the evaluation of a
+candidate and Algorithm~\ref{alg:projection} the exact projection. All are implemented in Python with NumPy only; no metaheuristic or optimisation library is used.
 The time limit $\tau_{\max}$ is checked after each cross-validation fold; a pipeline that exceeds it receives
 the worst loss $L=1$ and the time-out penalty of Eq.~\eqref{eq:penalty}. The run budget is checked before every
 training and after every fold, and an evaluation still running when the budget is spent is discarded, so no
@@ -518,6 +518,7 @@ limit on its own ($\max\kappa(o_e)=6\le\kappa_{\max}$), because switching off al
 \begin{algorithm}[!htbp]
 \caption{Repair-PSO for AutoML pipeline topology search}
 \label{alg:repair-pso}
+\small
 \begin{algorithmic}[1]
 \Require swarm size $N$, wall-clock budget $W$, encoding sizes $K, H, H_e$;
   $w_{\max}, w_{\min}, c_1, c_2, v_{\max}$; mutation $p_m, \sigma_m$;
@@ -570,8 +571,14 @@ limit on its own ($\max\kappa(o_e)=6\le\kappa_{\max}$), because switching off al
   \EndFor
 \EndWhile
 \State \Return $\Phi(\mathbf{g}),\ f^{g}$
-\Statex
-\Function{Evaluate}{$\mathbf{x}$, $r$} \Comment{Eqs.~\eqref{eq:objective}--\eqref{eq:penalty} at fidelity $r$}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Evaluation of a candidate pipeline at fidelity $r$}
+\label{alg:evaluate}
+\begin{algorithmic}[1]
+\Function{Evaluate}{$\mathbf{x}$, $r$} \Comment{Eqs.~\eqref{eq:objective}--\eqref{eq:penalty}}
   \State $G \gets \Phi(\mathbf{x})$;\ $\mathit{timeout} \gets \textbf{false}$;\ start the clock
   \For{$j = 1$ \textbf{to} $q$}
     \State train $G$ on a stratified fraction $r$ of the training part of fold $j$

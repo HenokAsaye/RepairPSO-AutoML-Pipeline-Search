@@ -4,9 +4,11 @@ We proposed an exact minimum-distortion projection onto valid, within-budget pip
 from-scratch particle swarm optimiser that combines it with velocity re-synchronisation, and evaluated both in two
 stages under equal wall-clock budgets. An exploratory study on five datasets suggested a lower validation loss
 than SMAC3 and TPOT; a confirmatory study with new seeds on 21 datasets, analysed with the dataset as the unit of
-analysis, refined this result. Repair-PSO is as good as the best from-scratch optimisers on the same encoding and
-better than random search, SMAC3 on the encoding and TPOT in validation loss, but on held-out data it is not better
-than the other optimisers, and FLAML and AutoGluon, although not significantly better, rank higher.
+analysis, refined this result. On held-out data Repair-PSO is significantly better only than TPOT; it is not better than
+the other optimisers, and FLAML and AutoGluon, although not significantly better, rank higher. In validation loss
+it is as good as the best from-scratch optimisers on the same encoding and better than random search, SMAC3 on the
+encoding and TPOT, but this gain does not reach held-out data, and on the 16 datasets that are new in the
+confirmatory study only the gain over TPOT remains significant.
 With five minutes, Repair-PSO matched FLAML and AutoGluon and was the best of six methods on the small datasets, but at fifteen minutes the established systems were ahead again. Repair guarantees that every evaluated pipeline is feasible; it improves the search when
 proposals are expensive and most of the space is infeasible, but it did not improve held-out performance, and a
 heuristic repair served as well as the exact projection. The projection itself is cheap up to 16 node slots under

@@ -15,7 +15,7 @@ work from 2023--2026 that follows the PRISMA 2020 statement
 taxonomy (Section~\ref{sec:taxonomy}) and then measures them against five
 desirable properties (Section~\ref{sec:gap}). Out of \nIdent{} identified
 records, \nScreened{} reached screening and \nIncluded{} studies satisfied every
-eligibility criterion (Table~\ref{tab:prisma-source}, Fig.~\ref{fig:prisma}).
+eligibility criterion (Table~\ref{tab:prisma-source}).
 
 % =====================================================================
 \subsection{Search and selection (PRISMA 2020)}
@@ -42,7 +42,7 @@ N_{\mathrm{inc}} &= N_{\mathrm{el}} - N_{\mathrm{ex,2}} = \nAssessed - \nExclFul
 \end{equation}
 Table~\ref{tab:prisma-source} breaks every PRISMA stage down by source and
 exclusion reason (the criteria codes are defined under \emph{Eligibility
-criteria} below), and Fig.~\ref{fig:prisma} shows the matching flow diagram.
+criteria} below).
 Overall, $\nIncluded/\nScreened \approx 8.8\%$ of the screened records were
 included.
 
@@ -141,68 +141,6 @@ neural-architecture search without pipeline composition; or (E4)~published in
 venues that fail the indexing rule. Reviews, surveys, benchmark comparisons of
 existing tools and position papers were excluded under I4.
 
-% ----------------------------- PRISMA FLOW ---------------------------
-\begin{figure}[!htb]
-\centering
-% scale the whole diagram (boxes, arrows and text together) to 80% of the text width
-% (original unscaled size is about 0.67\textwidth)
-\resizebox{0.8\textwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  box/.style={draw, rounded corners=2pt, align=center, text width=4.9cm,
-              inner sep=3pt, fill=#1},
-  box/.default=white,
-  side/.style={draw, rounded corners=2pt, align=left, text width=4.6cm,
-               inner sep=3pt, fill=red!5},
-  stage/.style={font=\scriptsize\bfseries, rotate=90, anchor=center},
-  arr/.style={-{Stealth[length=4pt]}, thick},
-  node distance=0.5cm and 0.3cm]
-
-  % main column (heights chosen so each side box fits beside its main box)
-  \node[box=blue!6, minimum height=1.5cm] (id) {Records identified ($n{=}\nIdent$)\\
-      Crossref ($n{=}\nCrossref$), DOI look-ups ($n{=}\nSeeds$)\\
-      Scopus ($n{=}\nScopus$), IEEE Xplore ($n{=}\nIEEE$)};
-  \node[box, minimum height=1.5cm, below=of id] (scr) {Records screened\\ (title and abstract)\\ ($n{=}\nScreened$)};
-  \node[box, minimum height=0.9cm, below=of scr] (sought) {Reports sought for retrieval ($n{=}\nSought$)};
-  \node[box, minimum height=2.2cm, below=of sought] (elig) {Reports assessed for eligibility\\ ($n{=}\nAssessed$)};
-  \node[box=green!8, minimum height=1.0cm, below=of elig] (inc) {\textbf{Studies included in synthesis}\\
-      \textbf{and gap matrix} ($n{=}\nIncluded$)};
-
-  % side boxes
-  \node[side, right=of id] (rm) {Removed before screening ($n{=}\nRemoved$):\\
-      automated filters and within-source\\ duplicates ($n{=}\nAutoRemoved$);\\
-      cross-database duplicates ($n{=}\nDupDB$)};
-  \node[side, right=of scr] (ex1) {Records excluded ($n{=}\nExclScreen$):\\
-      not pipeline topology ($n{=}\nExclScrA$)\\ out of scope ($n{=}\nExclScrB$)\\
-      application-only ($n{=}\nExclScrC$)};
-  \node[side, right=of sought] (nr) {Reports not retrieved ($n{=}\nNotRetrieved$)};
-  \node[side, right=of elig] (ex2) {Reports excluded ($n{=}\nExclFull$):\\
-      application / out of scope ($n{=}\nExclA$)\\
-      venue / indexing rule ($n{=}\nExclB$)\\
-      no pipeline composition ($n{=}\nExclC$)\\
-      published before 2023 ($n{=}\nExclD$)\\
-      no new method ($n{=}\nExclE$)};
-
-  % arrows
-  \draw[arr] (id) -- (scr);
-  \draw[arr] (scr) -- (sought);
-  \draw[arr] (sought) -- (elig);
-  \draw[arr] (elig) -- (inc);
-  \draw[arr] (id) -- (rm);
-  \draw[arr] (scr) -- (ex1);
-  \draw[arr] (sought) -- (nr);
-  \draw[arr] (elig) -- (ex2);
-
-  % stage labels (same four stages as the PRISMA 2020 template)
-  \node[stage] at ($(id.west)+(-0.3,0)$) {Identification};
-  \node[stage] at ($(scr.west)!0.5!(sought.west)+(-0.3,0)$) {Screening};
-  \node[stage] at ($(elig.west)+(-0.3,0)$) {Eligibility};
-  \node[stage] at ($(inc.west)+(-0.3,0)$) {Included};
-\end{tikzpicture}%
-}
-\caption{PRISMA 2020 flow diagram of the study selection process.}
-\label{fig:prisma}
-\end{figure}
 
 \subsubsection{Selection process.}
 Before screening, the \nIdent{} identified records were reduced to
@@ -224,8 +162,7 @@ contribution: \nExclE), which left \nIncluded{} studies for the synthesis.
 Notable exclusions at this stage were Celik et al.\ (first published online in
 December 2022), DREAM (Zhang et al., which repairs AutoKeras architecture
 search rather than composing pipelines) and a handbook chapter by Moore et al.\
-that reviews TPOT without contributing a new method. Figure~\ref{fig:prisma}
-shows the complete flow.
+that reviews TPOT without contributing a new method.
 
 Screening was split between two people. The literature lead handled the
 Crossref corpus, and a second team member took the IEEE Xplore records plus the

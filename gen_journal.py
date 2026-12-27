@@ -13,8 +13,8 @@ from scipy.stats import wilcoxon, friedmanchisquare, rankdata, studentized_range
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = os.path.join(HERE, "journal_results"); TAB = os.path.join(HERE, "journal_paper", "tables"); FIG = os.path.join(HERE, "journal_paper", "figures")
 os.makedirs(TAB, exist_ok=True); os.makedirs(FIG, exist_ok=True)
-plt.rcParams.update({"font.size": 10, "axes.titlesize": 10, "axes.labelsize": 10, "legend.fontsize": 9,
-                     "xtick.labelsize": 9, "ytick.labelsize": 9, "figure.dpi": 150})
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "legend.fontsize": 8,     # figures are drawn at their
+                     "xtick.labelsize": 8, "ytick.labelsize": 8, "figure.dpi": 150})                  # printed size (text 8-9 pt)
 LAMBDA, KNODES = 0.01, 8
 NAME = {"RPSO": "Repair-PSO", "RPSO_SH": "Repair-PSO + SH", "RPSO_RCV": "Repair-PSO + RCV", "DP": "Death-penalty PSO",
         "HR": "Heuristic-repair PSO", "SP": "Soft-penalty PSO", "RS": "Random search", "TPE": "TPE", "GA": "GA", "DE": "DE",
@@ -82,20 +82,20 @@ def cd_diagram(ax, fr, title):
         if j > i and not any(c[0] <= i and j <= c[1] for c in cl): cl.append((i, j))
     y0 = 0.0; step = 0.42; gap = 0.18; top = 0.25 + gap*len(cl)
     nrow = max(half, k - half)
-    ax.set_xlim(-1.2, k + 2.2); ax.set_ylim(-(top + step*nrow + 0.3), 1.3); ax.axis("off")
+    ax.set_xlim(0.2, k + 0.8); ax.set_ylim(-(top + step*nrow + 0.3), 1.3); ax.axis("off")
     ax.plot([1, k], [y0, y0], color="k", lw=1)
-    for r in range(1, k + 1): ax.plot([r, r], [y0, y0 + 0.12], color="k", lw=1); ax.text(r, y0 + 0.2, str(r), ha="center", fontsize=9)
+    for r in range(1, k + 1): ax.plot([r, r], [y0, y0 + 0.12], color="k", lw=1); ax.text(r, y0 + 0.2, str(r), ha="center", fontsize=8)
     ax.plot([1, 1 + cd], [0.85, 0.85], color="k", lw=2)
     for x in (1, 1 + cd): ax.plot([x, x], [0.78, 0.92], color="k", lw=1)
-    ax.text(1 + cd/2, 0.95, f"CD = {cd:.2f}", ha="center", va="bottom", fontsize=9)
+    ax.text(1 + cd/2, 0.95, f"CD = {cd:.2f}", ha="center", va="bottom", fontsize=8)
     for n, (i, j) in enumerate(cl):
         yb = y0 - 0.2 - gap*n; ax.plot([avg[ms[i]] - 0.06, avg[ms[j]] + 0.06], [yb, yb], color="0.15", lw=3.5, solid_capstyle="round", zorder=4)
     for i, m in enumerate(ms):
         left = i < half; yy = -top - step*(i if left else k - 1 - i); xr = avg[m]; xt = 0.4 if left else k + 0.6
         ax.plot([xr, xr, xt], [y0, yy, yy], color="#c00000" if m == "RPSO" else "0.45", lw=1.6 if m == "RPSO" else 1.0)
-        ax.text(xt + (-0.08 if left else 0.08), yy, f"{NAME[m]} ({xr:.2f})", ha="right" if left else "left", va="center",
-                fontsize=9, fontweight="bold" if m == "RPSO" else None, color="#c00000" if m == "RPSO" else "k")
-    ax.set_title(f"{title}\nFriedman $\\chi^2$ = {fr['chi2']:.1f}, p = {fr['p']:.1e}, N = {fr['N']} datasets", fontsize=10)
+        ax.text(xt + (-0.08 if left else 0.08), yy, NAME[m], ha="right" if left else "left", va="center",       # ranks: Table 7
+                fontsize=8, fontweight="bold" if m == "RPSO" else None, color="#c00000" if m == "RPSO" else "k")
+    ax.set_title(f"{title}\nFriedman $\\chi^2$ = {fr['chi2']:.1f}, p = {fr['p']:.1e}, N = {fr['N']} datasets", fontsize=9)
 
 def tex(fn, s): open(os.path.join(TAB, fn), "w").write(s)
 def val_auc(r):
@@ -162,7 +162,7 @@ for k, f in fr.items():
               {m: round(v, 2) for m, v in sorted(f['avg_rank'].items(), key=lambda t: t[1])})
 
 if fr["loss"] and fr["auc"]:
-    fig, axs = plt.subplots(2, 1, figsize=(7.2, 8.4))
+    fig, axs = plt.subplots(2, 1, figsize=(5.0, 5.0))
     cd_diagram(axs[0], fr["loss"], "Validation (search) loss at W = 60 s, lower rank is better")
     cd_diagram(axs[1], fr["auc"], "Held-out test ROC-AUC at W = 60 s, lower rank is better")
     fig.tight_layout(); save(fig, "fig_cd_main")
@@ -216,9 +216,9 @@ stats["selection_bias"] = dict(optimism=opt, spearman_evals_optimism=(float(rho.
 say("optimism (val AUC - test AUC):", {m: round(v, 4) for m, v in opt.items()}, "spearman with evals:", stats["selection_bias"]["spearman_evals_optimism"],
     "RPSO vs RCV:", stats["selection_bias"]["rpso_vs_rcv"])
 if len(mL) > 3:
-    order = sorted(mL, key=lambda m: opt[m]); fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    order = sorted(mL, key=lambda m: opt[m]); fig, ax = plt.subplots(figsize=(4.4, 3.0))
     ax.barh(range(len(order)), [100*opt[m] for m in order], color=["#c00000" if m == "RPSO" else "0.6" for m in order])
-    ax.set_yticks(range(len(order))); ax.set_yticklabels([f"{NAME[m]} ({nfull[m]:.0f})" for m in order], fontsize=9)
+    ax.set_yticks(range(len(order))); ax.set_yticklabels([f"{NAME[m]} ({nfull[m]:.0f})" for m in order], fontsize=8)
     ax.axvline(0, color="k", lw=0.8); ax.set_xlabel("Optimism: validation AUC $-$ test AUC (percentage points)")
     ax.grid(alpha=0.3, axis="x"); fig.tight_layout(); save(fig, "fig_optimism")
 
@@ -237,7 +237,7 @@ if mT:
         for t in range(len(grid)):
             col = np.where(np.isnan(C[:, t]), np.inf, C[:, t]); RK[i, :, t] = rankdata(col)
     avgRK = np.nanmean(RK, 0)
-    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    fig, ax = plt.subplots(figsize=(4.2, 2.9))
     STY = {"RPSO": ("#c00000", "-", 2.6), "GA": ("#1f77b4", "--", 1.5), "TPE": ("#2ca02c", "-.", 1.5), "CMAES": ("#9467bd", ":", 2.0),
            "DE": ("#8c564b", "--", 1.5), "RS": ("0.55", "-", 1.3), "SMAC": ("#17becf", "-.", 1.5), "SMAC_N": ("#ff7f0e", "-", 1.5),
            "TPOT": ("#7f7f7f", ":", 2.0), "FLAML": ("#e377c2", "-", 1.8)}
@@ -302,7 +302,7 @@ for s, label in SETS:
 if lines[-1] == "\\midrule": lines[-1] = "\\bottomrule"
 lines.append("\\end{tabular}"); tex("table_cons.tex", "\n".join(lines))
 if stats["cons"]:
-    fig, axs = plt.subplots(1, len(stats["cons"]), figsize=(9.6, 3.4), sharey=False)
+    fig, axs = plt.subplots(1, len(stats["cons"]), figsize=(5.3, 2.9), sharey=False)
     axs = np.atleast_1d(axs)
     for ax, (s, label) in zip(axs, [x for x in SETS if x[0] in stats["cons"]]):
         rs = [r for r in cons if r["setting"] == s]; dsc = stats["cons"][s]["datasets"]; Mc = table_means(rs, VAR, dsc, "best")
@@ -310,8 +310,8 @@ if stats["cons"]:
         for j, m in enumerate(VAR[1:], 1):
             ax.scatter(np.full(len(dsc), j) + np.linspace(-0.15, 0.15, len(dsc)), rel[:, j], color=COL[m], s=18, alpha=0.8)
             ax.plot([j - 0.25, j + 0.25], [np.nanmedian(rel[:, j])]*2, color="k", lw=2)
-        ax.axhline(0, color=COL["RPSO"], lw=1.5, ls="--"); ax.set_xticks(range(1, 4)); ax.set_xticklabels(["Heuristic\nrepair", "Death\npenalty", "Soft\npenalty"])
-        ax.set_title({"B200": r"200 proposals, $\kappa_{\max}=10$", "B200T": r"200 proposals, $\kappa_{\max}=6$", "W60T": r"60 s, $\kappa_{\max}=6$"}[s], fontsize=10)
+        ax.axhline(0, color=COL["RPSO"], lw=1.5, ls="--"); ax.set_xticks(range(1, 4)); ax.set_xticklabels(["Heuristic repair", "Death penalty", "Soft penalty"], fontsize=8, rotation=30, ha="right", rotation_mode="anchor")
+        ax.set_title({"B200": r"200 proposals, $\kappa_{\max}=10$", "B200T": r"200 proposals, $\kappa_{\max}=6$", "W60T": r"60 s, $\kappa_{\max}=6$"}[s], fontsize=8.5)
         ax.grid(alpha=0.3, axis="y")
     axs[0].set_ylabel("Fitness minus Repair-PSO ($\\times 100$)\n(positive = worse than Repair-PSO)")
     fig.tight_layout(); save(fig, "fig_cons")
@@ -321,7 +321,7 @@ sp = os.path.join(R, "scaling.json")
 if os.path.exists(sp):
     sc = json.load(open(sp)); stats["scaling"] = sc
     Ks = [8, 10, 12, 14, 16]
-    fig, axs = plt.subplots(1, 2, figsize=(9.0, 3.4))
+    fig, axs = plt.subplots(1, 2, figsize=(5.3, 3.1))
     for ax, pre, title in zip(axs, ("budget", "acyclic_only"), ("With resource limit $\\kappa_{\\max}=10$", "Acyclicity only (no resource limit)")):
         g = [sc[f"{pre}_K{k}"] for k in Ks]
         ax.plot(Ks, [x["exact_ms_median"] for x in g], "o-", color="#c00000", label="exact, median")
@@ -329,8 +329,9 @@ if os.path.exists(sp):
         ax.plot(Ks, [x["exact_ms_max"] for x in g], "o:", color="#c00000", alpha=0.6, label="exact, maximum")
         ax.plot(Ks, [x["greedy_ms_median"] for x in g], "s-", color="#1f77b4", label="greedy fallback, median")
         ax.set_yscale("log"); ax.set_xlabel("Node slots $K$"); ax.set_title(title); ax.grid(alpha=0.3, which="both"); ax.set_xticks(Ks)
-    axs[0].set_ylabel("Projection time (ms)"); axs[1].legend(loc="upper left", fontsize=8, frameon=False)
-    fig.tight_layout(); save(fig, "fig_scaling")
+    axs[0].set_ylabel("Projection time (ms)")
+    h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=2, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.13, 1, 1)); save(fig, "fig_scaling")
     lines = ["\\begin{tabular}{@{}lrrrrrr@{}}", "\\toprule", " & \\multicolumn{3}{c}{Exact projection (ms)} & Greedy & \\multicolumn{2}{c}{Greedy distortion} \\\\",
              "\\cmidrule(lr){2-4}\\cmidrule(lr){6-7}", "Setting, $K$ & median & p95 & max & median (ms) & / exact & optimal \\\\", "\\midrule"]
     for pre, lab in (("budget", "$\\kappa_{\\max}=10$"), ("acyclic_only", "acyclic only")):

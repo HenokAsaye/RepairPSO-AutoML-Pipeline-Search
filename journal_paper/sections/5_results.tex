@@ -7,7 +7,7 @@ weaker picture than its first analysis, which had treated each (dataset, seed) p
 validation loss the six methods differ (Friedman $p=0.002$, five datasets), but with five blocks the critical
 difference is 3.37 ranks, and only TPOT (average rank 6.0) is separated from TPE (2.0), the GA (2.4) and
 Repair-PSO with rungs (2.4); Repair-PSO is not separated from SMAC3 (5.0) or random search (3.2). On held-out
-ROC-AUC the methods do not differ (Friedman $p=0.31$), and Repair-PSO with rungs has the worst average rank
+ROC-AUC the methods do not differ (Friedman $p=0.315$), and Repair-PSO with rungs has the worst average rank
 (5.2). Among the variants, the one without rungs had the lowest validation loss (0.1412 against 0.1451 with
 rungs), and neither the death penalty (0.1457) nor the heuristic repair (0.1432) was worse than the exact
 projection. These observations motivated the default configuration and the constraint study tested below.
@@ -49,9 +49,9 @@ pipeline within the budget, even after one repetition for TPOT, and are scored a
 repeated cross-validation that completed no evaluation on adult or bank-marketing.
 
 \paragraph{Without the exploratory datasets.} On the 16 datasets that were not part of the exploratory study, the
-conclusions are the same: Repair-PSO has a significantly lower validation loss than TPOT (16/0/0, $p<0.001$)
-and no other significant difference on validation loss; on test ROC-AUC it is significantly better than TPOT
-($p=0.006$), and AutoGluon and FLAML again rank first without a significant difference to Repair-PSO.
+validation-loss result is weaker: Repair-PSO is still significantly better than TPOT (16/0/0, $p<0.001$), but its
+advantage over random search ($p=0.16$) and SMAC3 on the encoding ($p=0.11$) is no longer significant. The held-out
+result is the same: on test ROC-AUC Repair-PSO is significantly better than TPOT only ($p=0.006$), and AutoGluon and FLAML again rank first without a significant difference to Repair-PSO.
 
 \paragraph{Anytime behaviour.} Fig.~\ref{fig:anytime-main} shows the average rank of each method's best-so-far
 validation loss over time. FLAML leads from the first seconds, because its first configurations are strong
@@ -73,10 +73,10 @@ NiaAML returns class labels, so only its balanced accuracy is reported.}\label{t
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{fig_cd_main}
+\includegraphics[width=0.95\textwidth]{fig_cd_main}
 \caption{Critical-difference diagrams of the confirmatory study at $W=60$\,s (Friedman test with Nemenyi
 post-hoc test, $\alpha=0.05$, 21 datasets). Methods joined by a thick bar are not significantly different.
-Top: validation loss; bottom: held-out ROC-AUC.}\label{fig:cd-main}
+Top: validation loss; bottom: held-out ROC-AUC. The average ranks are listed in Table~\ref{tab:main}.}\label{fig:cd-main}
 \end{figure}
 
 \begin{figure}[t]
@@ -188,7 +188,7 @@ not by itself lead to a better pipeline at this budget.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.75\textwidth]{fig_optimism}
+\includegraphics[width=0.93\textwidth]{fig_optimism}
 \caption{Optimism of the validation estimate: validation AUC of the returned pipeline minus its test AUC, mean
 over all runs whose pipeline was validated without a time-out, $W=60$\,s. In parentheses: mean number of
 pipelines trained per run.}\label{fig:optimism}
