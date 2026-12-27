@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{60 s} & \multicolumn{2}{c}{300 s} & \multicolumn{2}{c}{900 s} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & Rank & AUC & Rank & AUC & Rank & AUC \\
+\midrule
+Repair-PSO & 3.71 & 0.9062 & 3.50 & 0.9141 & 3.42 & 0.9183 \\
+GA & 3.62 & 0.9065 & 3.36 & 0.9100 & -- & -- \\
+SMAC3 (native) & 3.24 & 0.9051 & 3.79 & 0.9108 & 3.25 & 0.9135 \\
+TPOT & 5.29 & 0.8511 & 4.24 & 0.9028 & -- & -- \\
+FLAML & 2.67 & 0.9123 & 2.67 & 0.9147 & 1.50 & 0.9287 \\
+AutoGluon & 2.48 & 0.9134 & 3.45 & 0.9139 & 1.83 & 0.9290 \\
+\bottomrule
+\end{tabular}

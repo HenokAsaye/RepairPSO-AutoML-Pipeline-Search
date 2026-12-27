@@ -1,0 +1,45 @@
+\documentclass[11pt]{letter}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\signature{Beakal Gizachew Assefa (corresponding author)\\
+School of Information Technology and Engineering\\
+Addis Ababa University, Addis Ababa, Ethiopia\\
+\href{mailto:beakal.gizachew@aau.edu.et}{beakal.gizachew@aau.edu.et}}
+\address{School of Information Technology and Engineering\\Addis Ababa University\\Addis Ababa, Ethiopia}
+\date{\today}
+\begin{document}
+\begin{letter}{The Editor-in-Chief\\\emph{Discover Artificial Intelligence}\\Springer Nature}
+\opening{Dear Editor,}
+
+We submit the manuscript \emph{``Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology
+Search under Equal Wall-Clock Budgets''} by Abenezer Elias, Abel Guta, Bezawit Girma, Henok Asaye, Selamawit
+Kinetibeb and Beakal Gizachew Assefa for consideration as a research article in \emph{Discover Artificial
+Intelligence}.
+
+Swarm and Bayesian optimisers search machine-learning pipelines through fixed-length encodings in which most
+points decode to invalid pipelines. The manuscript proposes an exact minimum-distortion projection onto valid,
+within-budget pipeline graphs and a from-scratch particle swarm optimiser built on it, and evaluates it against
+from-scratch optimisers and established AutoML systems (SMAC3, TPOT, FLAML, AutoGluon-Tabular and NiaAML) under
+identical wall-clock budgets on 21 OpenML-CC18 datasets, with the dataset as the unit of analysis. It also
+studies when repairing invalid pipelines helps and how the projection scales with the size of the graph.
+
+We believe the work suits the journal's scope in machine learning and optimisation for three reasons. It gives
+a reusable constraint-handling operator for any optimiser over a continuous pipeline encoding. It reports an
+equal-budget comparison in which an initial, exploratory analysis is tested again in a confirmatory study with
+new seeds and new datasets. And it reports its negative results in full: where repair does not help, where
+validation gains do not transfer to held-out data and where an added component hurts. The code, all run logs
+and the scripts that produce every table and figure are public on GitHub and archived on Zenodo
+(\url{https://doi.org/10.5281/zenodo.25490132}).
+
+The manuscript is original, has not been published elsewhere and is not under consideration by another
+journal. All authors have approved the manuscript and agree with its submission. The authors declare no
+competing interests and received no specific funding for this work.
+
+Thank you for considering our manuscript.
+
+\closing{Yours sincerely,}
+\end{letter}
+\end{document}

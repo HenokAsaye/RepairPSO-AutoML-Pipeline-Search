@@ -106,6 +106,34 @@ python3 -m venv .venv
   fresh budget; if the repeat also fails, it is scored as having found no pipeline (f = 1). Any other error in a
   single run is logged and the run is skipped, so rerunning `run.py` retries it.
 
+## Journal version (branch `journal-version`)
+
+The journal manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search under
+Equal Wall-Clock Budgets* extends the study above (now called the exploratory study) with a confirmatory study.
+Its LaTeX source is in `journal_paper/` (Springer Nature template; `main.tex` is the paper, `supplementary.tex` the
+Supplementary Information). Every table and figure in it is written by `gen_journal.py` from the logs in
+`journal_results/`.
+
+| File | Purpose |
+|---|---|
+| `run_journal.py` | the four studies of the journal version → `journal_results/<study>.jsonl` (resumable, shuffled): `main` (21 datasets × 15 methods × 4 seeds, 60 s), `w300` and `w900` (longer budgets), `cons` (constraint study: proposal budget and tight resource limit) |
+| `ext_baselines.py` | FLAML, AutoGluon-Tabular and NiaAML, run in a separate environment (`requirements_ext.txt`) through a subprocess with the same splits |
+| `sota_baselines.py` | adds SMAC3 on a native conditional space (`smac3_native`) and starts TPOT's Dask worker before the clock |
+| `optimizers.py` | adds DE/rand/1/bin, CMA-ES and a budget in candidate proposals (`max_cands`) |
+| `data.py` | 21 OpenML-CC18 datasets, encoded arrays cached in `openml_cache/encoded/`, optional repeated folds |
+| `scaling.py` | run time of the exact projection and of the greedy fallback for K = 8 … 16 → `journal_results/scaling.json` |
+| `gen_journal.py` | tables, figures and statistics (datasets as blocks) of the journal version → `journal_paper/tables`, `journal_paper/figures`, `journal_results/stats_journal.json` |
+| `tests/test_journal.py` | unit tests for DE, CMA-ES, the proposal budget, repeated folds and the scaling benchmark |
+
+```bash
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3.12 -m venv .venv_ext && .venv_ext/bin/pip install -r requirements_ext.txt   # FLAML, AutoGluon, NiaAML
+.venv/bin/python tests/test_core.py && .venv/bin/python tests/test_journal.py
+.venv/bin/python run_journal.py --study main --jobs 6   # then --study cons, w300 and w900 (about 9 hours in total on 6 cores)
+.venv/bin/python scaling.py
+.venv/bin/python gen_journal.py                    # works from the logs in journal_results/ without rerunning
+```
+
 ## Licence
 
 The code, run logs and generated results are released under the MIT licence (see `LICENSE`). The datasets in

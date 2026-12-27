@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Mean loss & Loss rank & Mean test AUC & AUC rank \\
+\midrule
+Random search & 0.1464 & 3.2 & 0.8453 & 2.8 \\
+TPE & 0.1451 & 2.0 & 0.8476 & 2.8 \\
+GA & 0.1452 & 2.4 & 0.8453 & 3.2 \\
+SMAC3 & 0.1519 & 5.0 & 0.8446 & 3.8 \\
+TPOT & 0.1627 & 6.0 & 0.8452 & 3.2 \\
+Repair-PSO (with rungs) & 0.1451 & 2.4 & 0.8421 & 5.2 \\
+\midrule
+Repair-PSO, no rungs & 0.1412 & -- & 0.8416 & -- \\
+Heuristic-repair PSO & 0.1432 & -- & 0.8433 & -- \\
+Death-penalty PSO & 0.1457 & -- & 0.8436 & -- \\
+Soft-penalty PSO & 0.1473 & -- & 0.8429 & -- \\
+\bottomrule
+\end{tabular}

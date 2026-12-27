@@ -2,3 +2,15 @@
 __pycache__/
 *.pyc
 .smac_tmp/
+.venv_ext/
+.ext_tmp/
+.smac_tmp/
+journal_paper/*.log
+journal_paper/*.aux
+journal_paper/*.bbl
+journal_paper/*.blg
+journal_paper/*.out
+journal_paper/*.pdf
+__pycache__/
+openml_cache/encoded/
+catboost_*/

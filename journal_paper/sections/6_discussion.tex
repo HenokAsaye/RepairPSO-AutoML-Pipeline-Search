@@ -1,0 +1,70 @@
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What the projection contributes.} The confirmatory study does not show that exact repair makes
+the swarm a better pipeline optimiser in general. Under a wall-clock budget with the usual resource limit,
+Repair-PSO, the death-penalty swarm and the from-scratch GA, TPE, DE and CMA-ES on the same encoding reach
+statistically indistinguishable validation losses and held-out scores. Where repair does matter is a budget
+counted in proposals with a feasible region that is small: there, rejecting infeasible candidates leaves the
+death-penalty swarm with a quarter of the trained pipelines, and penalising them wastes most of the training time
+(Section~\ref{sec:res-cons}). This is the situation of constraints that are expensive to check or that come from
+a target device, which motivated repair in the first place. Even there, the cheaper heuristic repair was slightly
+better than the exact projection, so the value of minimum distortion itself is not supported by our data: what
+helps is that every proposal is turned into a feasible pipeline, not that it is the nearest one. The exact
+projection remains useful as a well-defined operator that any optimiser on a continuous encoding can use (we
+used it for random search, the GA, DE, CMA-ES and SMAC3 as well), with a measured cost that is negligible up to
+16 node slots under a resource limit.
+
+\paragraph{Validation gains and held-out performance.} The search loss and the held-out score rank the methods
+differently. Repair-PSO is significantly better than random search and SMAC3 on the encoding in validation loss,
+but not on test data, and the optimism of every method's validation estimate (0.6--0.9 percentage points of AUC)
+is of the same size as the differences between the good optimisers. When many pipelines are compared on the same
+three folds, the best of them is partly selected for noise \cite{Cawley2010}. Repeated cross-validation halved this
+optimism but did not improve the test score at a one-minute budget, where it halves the number of pipelines that
+can be trained. A practical consequence is that comparisons of AutoML optimisers should report held-out results
+and use the dataset as the unit of analysis; on our own exploratory study, pooled tests over (dataset, seed) pairs
+had produced differences that the dataset-level analysis does not support.
+
+\paragraph{Comparison with established systems.} FLAML and AutoGluon rank first on held-out data, although not
+significantly ahead of Repair-PSO. Their advantage comes from the large datasets, where they use gradient
+boosting libraries that are both fast and strong and where our scikit-learn operators allow only a handful of
+evaluations in a minute. On the small datasets, a short search over pipeline topologies with simple operators
+is as good as these systems, and at five minutes it is as good overall; at fifteen minutes, however, the
+established systems turn the extra time into better models, whereas more search over our operator library no
+longer helps (Section~\ref{sec:res-budgets}). Repair-PSO is not a replacement for a mature AutoML system; its contribution is a
+constraint-handling operator for pipeline search on continuous encodings and an evaluation of when that
+operator helps.
+
+\subsection{Limitations and threats to validity}\label{sec:threats}
+
+\paragraph{Scale of the benchmark.} The 21 datasets are binary or multi-class classification tasks with at most
+48{,}842 rows and 105 encoded features, and the budgets are one, five and fifteen minutes on one CPU core. The
+AutoML Benchmark uses budgets of one and four hours, eight cores and larger datasets \cite{Gijsbers2024}, and
+the ranking of methods there may differ; in particular, systems that build ensembles, such as AutoGluon, gain
+most from long budgets. Our conclusions therefore apply to short budgets and small to medium tabular data.
+
+\paragraph{Number of seeds.} The main comparison uses four seeds per method and dataset, and the longer budgets
+one seed. Because the dataset is the unit of analysis, the power of the tests is set by the 21 datasets; more
+seeds would reduce the noise of each dataset mean but would not add blocks. The per-dataset means at 300 and
+900\,s are single runs and are noisier than those at 60\,s.
+
+\paragraph{Search spaces.} The from-scratch optimisers, SMAC3 on the encoding and the constraint study share
+one search space, so their comparison isolates the search strategy. The established systems search their own
+spaces: TPOT and SMAC3 (native) over similar scikit-learn operators, FLAML and AutoGluon over gradient boosting
+libraries and, for AutoGluon, stacked ensembles. Differences between Repair-PSO and these systems on held-out
+data mix the effect of the search strategy with that of the search space, and we interpret them only as a
+comparison with what strong systems reach on the same data and budget.
+
+\paragraph{Baselines.} Auto-sklearn~2 \cite{Feurer2022} could not be installed on the current Python and
+scikit-learn versions. It is represented by SMAC3 on a native conditional space with the same structure, which
+uses the same optimiser but no meta-learned warm start and no ensemble. NiaAML returns class labels, so only its
+accuracy and balanced accuracy are comparable. Every external system was run with its default or recommended
+settings for a short budget and was not tuned.
+
+\paragraph{Timing.} All methods were timed on the same machine with the same load and the order of the runs
+shuffled. A fold fit cannot be interrupted, so on the largest datasets a run can exceed its budget by the time
+of one fit; the evaluation that was still running is discarded, so no method gains from this. Timing on a
+shared laptop is noisier than on a dedicated cluster.
+
+\paragraph{Exploratory choices.} The default configuration (no rungs) was chosen after the exploratory study.
+The confirmatory study uses new seeds and 16 new datasets, but its 21 datasets include the five exploratory
+ones; the conclusions do not change when these five are removed (Section~\ref{sec:res-main}).

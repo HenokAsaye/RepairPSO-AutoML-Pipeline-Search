@@ -1,0 +1,144 @@
+\section{Experimental design}\label{sec:design}
+
+\subsection{Two-stage design}\label{sec:stages}
+
+The evaluation has two stages. The \emph{exploratory study} compared Repair-PSO with successive-halving rungs
+against random search, TPE, a genetic algorithm, SMAC3 and TPOT, and against seven variants of itself, on five
+OpenML-CC18 datasets (blood-transfusion, credit-g, vehicle, diabetes, qsar-biodeg) with 30 runs per method and
+dataset and a wall-clock budget of 60\,s per run, 1950 runs in total. It identified the configuration
+without rungs as the best one and suggested that exact repair is no better than discarding infeasible
+pipelines. Both conclusions were drawn after looking at the data, and five datasets give rank tests over
+datasets little power. The exploratory study is therefore summarised in Section~\ref{sec:res-exploratory} and
+described in full in the Supplementary Information.
+
+The \emph{confirmatory study} was specified before any of its runs: Repair-PSO without rungs as the default,
+fresh random seeds (a new seed sequence that shares no stream with the exploratory study), 16 further datasets,
+a wider set of baselines, longer budgets, the dataset as the unit of analysis, and a separate study of
+constraint handling. The variant with rungs is kept as a comparison.
+
+\subsection{Datasets and evaluation protocol}\label{sec:data}
+
+Table~\ref{tab:datasets} lists the 21 datasets: the five of the exploratory study and 16 further binary and
+multi-class datasets of the OpenML-CC18 suite \cite{Bischl2021}, chosen to cover 540 to 48{,}842 rows, numeric
+and categorical features, and four datasets with more than 10{,}000 rows. Numeric features are imputed with
+the median and categorical features one-hot encoded once before the search, so every operator receives a
+numeric matrix. Each dataset is split once into 70\% search data and 30\% held-out test data (stratified,
+fixed seed), and the search data into three fixed stratified folds that define the validation loss
+$\mathcal{L}_{\mathrm{ML}}=1-$ROC-AUC (macro one-vs-rest for more than two classes) for every method that
+uses folds. After the search, the returned pipeline is refitted on all search data and scored once on the
+test data by ROC-AUC, accuracy and balanced accuracy. All methods see the same splits.
+
+\begin{table}[t]
+\caption{Benchmark datasets (OpenML-CC18). Features: original attributes, with the number of columns after
+one-hot encoding in parentheses. The first five form the exploratory study.}\label{tab:datasets}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{\hspace{14pt}}lrrrr@{}}
+\toprule
+Dataset & ID & Rows & Features & Cl. & Dataset & ID & Rows & Features & Cl. \\
+\midrule
+blood-transfusion & 1464 & 748 & 4 (4) & 2 & kc1 & 1067 & 2109 & 21 (21) & 2 \\
+credit-g & 31 & 1000 & 20 (61) & 2 & segment & 40984 & 2310 & 18 (18) & 7 \\
+vehicle & 54 & 846 & 18 (18) & 4 & ozone-level-8hr & 1487 & 2534 & 72 (72) & 2 \\
+diabetes & 37 & 768 & 8 (8) & 2 & spambase & 44 & 4601 & 57 (57) & 2 \\
+qsar-biodeg & 1494 & 1055 & 41 (41) & 2 & churn & 40701 & 5000 & 20 (33) & 2 \\
+\cmidrule(r){1-5}
+climate-model & 40994 & 540 & 18 (18) & 2 & phoneme & 1489 & 5404 & 5 (5) & 2 \\
+wdbc & 1510 & 569 & 30 (30) & 2 & PhishingWebsites & 4534 & 11055 & 30 (68) & 2 \\
+ilpd & 1480 & 583 & 10 (11) & 2 & bank-marketing & 1461 & 45211 & 16 (51) & 2 \\
+credit-approval & 29 & 690 & 15 (46) & 2 & electricity & 151 & 45312 & 8 (14) & 2 \\
+banknote & 1462 & 1372 & 4 (4) & 2 & adult & 1590 & 48842 & 14 (105) & 2 \\
+pc4 & 1049 & 1458 & 37 (37) & 2 & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Compared methods}\label{sec:methods}
+
+Table~\ref{tab:methods} lists the compared methods. The from-scratch optimisers search the same encoding with
+the same projection, fitness and folds as Repair-PSO, so differences between them isolate the search strategy.
+SMAC3 is run twice: on our encoding, and on a native conditional configuration space with the fixed structure
+of Auto-sklearn (optional scaler, optional feature preprocessor, estimator, each with its own conditional
+hyperparameters, over the same operators, with combinations above the resource limit forbidden), so that its
+result does not depend on our encoding. Auto-sklearn itself does not install on current Python versions; its
+optimiser is SMAC. TPOT 1.1 is the graph-based implementation that replaced the original TPOT (TPOT2
+\cite{Ribeiro2024}); it uses the same folds and metric. FLAML uses the same folds and metric and its default
+estimators (gradient boosting libraries, random forests, extra trees, linear models), so its validation loss
+is comparable. AutoGluon-Tabular uses its own validation and model stacking, and NiaAML its own internal
+cross-validation and returns class labels only; for these two only the held-out scores are compared, and for
+NiaAML only accuracy and balanced accuracy. The search spaces differ: FLAML and AutoGluon use gradient
+boosting libraries that are not in our operator library, so their held-out scores show what a strong
+established system reaches on the same data and budget rather than a comparison of search strategies alone.
+
+\begin{table}[t]
+\caption{Compared methods. Enc.: searches our 109-dimensional encoding with the projection, fitness and folds of
+Repair-PSO.}\label{tab:methods}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Method & Configuration \\
+\midrule
+Repair-PSO & default of Table~\ref{tab:params}: projection, velocity synchronisation, no rungs \\
+Repair-PSO + SH & with successive-halving rungs (configuration of the exploratory study) \\
+Repair-PSO + RCV & fitness on repeated 3-fold cross-validation (2 repeats, 6 folds) \\
+Death-penalty PSO & infeasible candidates are rejected without training (no projection) \\
+Random search, TPE, GA & from scratch, enc.; TPE with per-dimension Parzen windows; GA with tournament selection, uniform crossover, Gaussian mutation, $(\mu+\lambda)$ replacement \\
+DE & DE/rand/1/bin \cite{Storn1997}, enc., $F=0.5$, $CR=0.9$, population 20 \\
+CMA-ES & $(\mu/\mu_w,\lambda)$-CMA-ES \cite{Hansen2001}, from scratch, enc., $\lambda=18$, $\sigma_0=0.3$ \\
+SMAC3 (encoding) & SMAC3 2.4.1 hyperparameter-optimisation facade on the encoding \\
+SMAC3 (native) & SMAC3 2.4.1 on a native conditional space with the structure of Auto-sklearn \\
+TPOT & TPOT 1.1.0, graph search space, same folds and metric; its Dask worker is started before the clock \\
+FLAML & FLAML 2.8.0, default estimators, same folds and metric \\
+AutoGluon & AutoGluon-Tabular 1.6.4, medium-quality preset, own validation \\
+NiaAML & NiaAML 2.2.1 with particle swarm optimisation, classifiers, feature selection and scaling as in its documentation; run in rounds of doubling evaluation budget until the time is used \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Budgets and hardware}\label{sec:budgets}
+
+Every run receives the same wall-clock budget, including the method's own overhead (model fitting in SMAC3,
+population management in TPOT, the projection in Repair-PSO). The clock starts after the libraries are imported
+and the data are loaded. An evaluation that is still running when the budget is spent is discarded. A run that returns no pipeline
+(TPOT or NiaAML evaluating no individual in time, or one of our methods completing no evaluation) is scored as a
+failure: validation loss 1 and the test scores of a class-prior predictor (ROC-AUC 0.5). A failed TPOT run is
+first repeated once with a new seed. The external systems enforce the budget themselves and some exceed it by a
+few seconds (median search time 69\,s for TPOT and 64\,s for SMAC3 on the encoding); we did not penalise this. The main
+comparison uses $W=60$\,s with four seeds per method and dataset (1260 runs). Six methods (Repair-PSO, GA,
+SMAC3 native, TPOT, FLAML, AutoGluon) are also run with $W=300$\,s on all 21 datasets, and four (Repair-PSO,
+SMAC3 native, FLAML, AutoGluon) with $W=900$\,s on six datasets of different sizes, with one seed each. Every run
+uses one CPU core; six runs share a laptop with a six-core AMD Ryzen~5 8645HS processor and 14\,GB of memory,
+and the order of the runs is shuffled so that every method sees the same mix of load. Sleep was blocked during
+the experiments; runs that were in progress when the experiments were interrupted (twice, by the end of a
+session and by a power failure) were not recorded and were run again from the start. The software versions
+are Python~3.12, NumPy~2.5, SciPy~1.18 and scikit-learn~1.9.
+
+\subsection{Constraint study}\label{sec:cons-design}
+
+To find where repair matters (RQ2), four constraint-handling variants of the same swarm are compared on the ten
+smallest datasets with six seeds each: the exact projection (Repair-PSO), the heuristic repair described in
+Section~\ref{sec:update}, rejection (death penalty) and a soft penalty (an infeasible pipeline is trained with
+the edges that close a cycle skipped, as it is if it only exceeds the resource limit, and its loss is
+increased by $0.1\,V$, where $V$ is the share of skipped edges plus the relative excess over $\kappa_{\max}$). All four run without rungs. Three
+settings vary the budget and the resource limit. In \emph{B200}, the budget is 200 candidate proposals and the
+limit is $\kappa_{\max}=10$: every proposed candidate counts, whether it is repaired, rejected or trained, as
+when the feasibility check itself is costly (e.g.\ profiling on a target device). \emph{B200T} uses the same
+budget with the tight limit $\kappa_{\max}=6$, under which 92\% of uniformly drawn points are infeasible
+instead of 79\%. \emph{W60T} uses the tight limit with a wall-clock budget of 60\,s, under which rejection
+costs almost nothing.
+
+\subsection{Statistical analysis}\label{sec:stats}
+
+The dataset is the unit of analysis. For each method and dataset the score is the mean over seeds. Methods are
+ranked on each dataset and compared by the Friedman test, with the Nemenyi critical difference for pairs of
+average ranks \cite{Demsar2006}. Because mean-rank post-hoc tests depend on the set of compared methods
+\cite{Benavoli2016}, Repair-PSO is also compared with each method by a two-sided Wilcoxon signed-rank test on the
+per-dataset means, with Holm's correction over the comparisons \cite{Holm1979}, and the per-dataset wins, ties
+and losses are counted. All tests use $\alpha=0.05$. The exploratory study is re-analysed in the same way; its
+earlier analysis treated (dataset, seed) pairs as blocks, which overstates the number of independent problems.
+
+\subsection{Scaling of the projection}\label{sec:scaling-design}
+
+For RQ4, random infeasible structures with $K\in\{8,10,12,14,16\}$ node slots (each node and edge active with
+probability $1/2$) are projected exactly and by the greedy fallback, with and without the resource limit, and
+the run time and the distortion are recorded. No pipeline is trained, so this benchmark is independent of the
+data. At $K=8$, the exact routine is checked against the implementation used in the experiments.

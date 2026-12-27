@@ -1,0 +1,112 @@
+main: 29 runs already in /home/henok/selected_new_assignment/journal/journal_results/main.jsonl; 1237 to go, 6 in parallel
+  25/1237 done, 4.4 min
+  50/1237 done, 8.5 min
+  W60 adult NIAAML seed 1 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  W60 bank_marketing NIAAML seed 3 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  75/1237 done, 13.6 min
+  100/1237 done, 18.2 min
+  125/1237 done, 22.4 min
+  150/1237 done, 26.9 min
+  175/1237 done, 31.2 min
+  200/1237 done, 35.9 min
+  225/1237 done, 40.1 min
+  250/1237 done, 44.3 min
+  275/1237 done, 48.6 min
+  300/1237 done, 53.0 min
+  325/1237 done, 57.1 min
+  350/1237 done, 61.9 min
+  375/1237 done, 66.2 min
+  400/1237 done, 70.3 min
+  425/1237 done, 74.8 min
+  W60 adult NIAAML seed 3 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  450/1237 done, 79.7 min
+  475/1237 done, 84.2 min
+  500/1237 done, 88.9 min
+  525/1237 done, 96.1 min
+  550/1237 done, 101.3 min
+=== restart Sat Dec 26 06:53:49 PM EAT 2026 ===
+main: 583 runs already in /home/henok/selected_new_assignment/journal/journal_results/main.jsonl; 683 to go, 6 in parallel
+  25/683 done, 4.5 min
+  50/683 done, 8.4 min
+  75/683 done, 12.8 min
+  100/683 done, 17.0 min
+  125/683 done, 22.1 min
+  150/683 done, 26.7 min
+  175/683 done, 32.8 min
+  W60 adult NIAAML seed 3 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  200/683 done, 37.8 min
+  225/683 done, 42.7 min
+  250/683 done, 47.1 min
+  275/683 done, 51.9 min
+  W60 adult NIAAML seed 1 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  300/683 done, 57.2 min
+  325/683 done, 61.2 min
+  350/683 done, 66.6 min
+  W60 bank_marketing NIAAML seed 3 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  W60 bank_marketing NIAAML seed 1 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  375/683 done, 73.1 min
+  400/683 done, 78.4 min
+  425/683 done, 84.2 min
+  450/683 done, 89.2 min
+  475/683 done, 93.7 min
+  500/683 done, 98.6 min
+  W60 electricity NIAAML seed 2 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  525/683 done, 103.7 min
+  550/683 done, 108.7 min
+  575/683 done, 114.2 min
+  600/683 done, 120.2 min
+  W60 bank_marketing NIAAML seed 2 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  W60 ozone NIAAML seed 2 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  W60 adult NIAAML seed 0 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  625/683 done, 126.4 min
+  W60 churn NIAAML seed 1 failed (RuntimeError('NIAAML produced no result: ected_new_assignment/journal/ext_baselines.py", line 96, in niaaml_run\n    if best is None: raise RuntimeError("NiaAML finished no round within the budget")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError:)
+  650/683 done, 132.6 min
+ALL DONE main 674
+cons: 0 runs already in /home/henok/selected_new_assignment/journal/journal_results/cons.jsonl; 720 to go, 6 in parallel
+  25/720 done, 2.8 min
+  50/720 done, 5.9 min
+  75/720 done, 8.4 min
+  100/720 done, 10.9 min
+  125/720 done, 13.3 min
+  150/720 done, 16.3 min
+  175/720 done, 19.5 min
+=== restart Sun Dec 27 04:50:39 AM EAT 2026 (after power loss) ===
+main: 1257 runs already in /home/henok/selected_new_assignment/journal/journal_results/main.jsonl; 9 to go, 6 in parallel
+  9/9 done, 6.9 min
+ALL DONE main 9
+cons: 179 runs already in /home/henok/selected_new_assignment/journal/journal_results/cons.jsonl; 541 to go, 6 in parallel
+  25/541 done, 2.1 min
+  50/541 done, 3.4 min
+  75/541 done, 5.4 min
+  100/541 done, 6.9 min
+  125/541 done, 8.5 min
+  150/541 done, 10.5 min
+  175/541 done, 12.0 min
+  200/541 done, 14.1 min
+  225/541 done, 16.2 min
+  250/541 done, 17.9 min
+  275/541 done, 19.4 min
+  300/541 done, 21.1 min
+  325/541 done, 22.3 min
+  350/541 done, 24.3 min
+  375/541 done, 25.7 min
+  400/541 done, 27.6 min
+  425/541 done, 29.4 min
+  450/541 done, 31.2 min
+  475/541 done, 33.0 min
+  500/541 done, 34.3 min
+  525/541 done, 35.9 min
+  541/541 done, 37.5 min
+ALL DONE cons 541
+w300: 0 runs already in /home/henok/selected_new_assignment/journal/journal_results/w300.jsonl; 126 to go, 6 in parallel
+  25/126 done, 20.5 min
+  50/126 done, 41.1 min
+  75/126 done, 58.9 min
+  100/126 done, 74.4 min
+  125/126 done, 92.3 min
+  126/126 done, 92.4 min
+ALL DONE w300 126
+w900: 0 runs already in /home/henok/selected_new_assignment/journal/journal_results/w900.jsonl; 24 to go, 6 in parallel
+  24/24 done, 46.1 min
+ALL DONE w900 24
+ALL STUDIES FINISHED Sun Dec 27 07:53:42 AM EAT 2026

@@ -1,0 +1,13 @@
+# second environment for the external AutoML systems of the journal version (ext_baselines.py), Python 3.12
+# create it with:  python3.12 -m venv .venv_ext && .venv_ext/bin/pip install -r requirements_ext.txt
+numpy==2.5.5
+pandas==2.3.3
+scikit-learn==1.9.1
+scipy==1.18.1
+flaml[automl]==2.8.0
+autogluon.tabular[lightgbm,xgboost,catboost]==1.6.4
+niaaml==2.2.1
+niapy==2.8.0
+lightgbm==4.7.0
+xgboost==3.3.0
+catboost==1.2.10

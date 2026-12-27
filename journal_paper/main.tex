@@ -1,0 +1,74 @@
+%% Journal version of Repair-PSO, prepared for Discover Artificial Intelligence (Springer Nature).
+%% Springer Nature LaTeX template (sn-jnl.cls, sn-mathphys-num reference style). Compile with pdfLaTeX + BibTeX.
+%% Tables in tables/ and figures in figures/ are written by gen_journal.py from the run logs; do not edit numbers by hand.
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{xurl}                 % long URLs and DOIs break across lines
+\graphicspath{{figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\raggedbottom
+
+\begin{document}
+
+\title[Constraint-Repairing PSO for AutoML Pipeline Topology Search]{Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search under Equal Wall-Clock Budgets}
+
+\author[1]{\fnm{Abenezer} \sur{Elias}}
+\author[1]{\fnm{Abel} \sur{Guta}}
+\author[1]{\fnm{Bezawit} \sur{Girma}}
+\author[1]{\fnm{Henok} \sur{Asaye}}
+\author[1]{\fnm{Selamawit} \sur{Kinetibeb}}
+\author*[1]{\fnm{Beakal Gizachew} \sur{Assefa}}\email{beakal.gizachew@aau.edu.et}
+
+\affil[1]{\orgdiv{School of Information Technology and Engineering}, \orgname{Addis Ababa University}, \orgaddress{\city{Addis Ababa}, \country{Ethiopia}}}
+
+\input{sections/0_abstract}
+
+\maketitle
+
+\input{sections/1_introduction}
+\input{sections/2_related}
+\input{sections/3_method}
+\input{sections/4_design}
+\input{sections/5_results}
+\input{sections/6_discussion}
+\input{sections/7_conclusion}
+
+\backmatter
+
+\bmhead{Supplementary information}
+The online supplement contains the systematic literature review that underlies Section~\ref{sec:related} (search strings, PRISMA 2020 flow diagram, the 33 included studies, their budgets and constraints, and the full gap-analysis matrix), the re-analysis of the exploratory study, the per-dataset results of the confirmatory study and instructions for reproducing every table and figure.
+
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding:} The authors received no specific funding for this work.
+\item \textbf{Competing interests:} The authors declare no competing interests.
+\item \textbf{Ethics approval and consent to participate:} Not applicable. The study uses only public benchmark datasets that contain no personal data collected by the authors.
+\item \textbf{Consent for publication:} Not applicable.
+\item \textbf{Data availability:} All 21 datasets are public and are available from OpenML under the data identifiers listed in Table~\ref{tab:datasets}. The run logs of all experiments (every run with its seed, trajectory and test scores) are released with the code.
+\item \textbf{Materials availability:} Not applicable.
+\item \textbf{Code availability:} The complete code (optimisers, baselines, experiment runners, analysis scripts and unit tests) is available at \url{https://github.com/HenokAsaye/RepairPSO-AutoML-Pipeline-Search} and archived on Zenodo (\url{https://doi.org/10.5281/zenodo.25490132}; the journal version is published there as a new version of the same record).
+\item \textbf{Author contributions:} A.E.: data loading, experiment runner, run-time management and literature search. A.G.: optimiser and baseline implementation, screening for the literature review, convergence analysis. B.G.: encoding, projection and fitness implementation, run logs, summary of key studies. H.A.: unit tests, analysis scripts, results and ablation tables, repository and reproducibility package, literature screening records. S.K.: statistical analysis, table and figure generation, taxonomy and gap analysis. B.G.A.: supervision, critical review of the study design and of the manuscript. All authors read and approved the final manuscript.
+\end{itemize}
+
+\bibliography{references}
+
+\end{document}

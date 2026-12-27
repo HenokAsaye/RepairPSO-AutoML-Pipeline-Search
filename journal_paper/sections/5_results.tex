@@ -1,0 +1,234 @@
+\section{Results}\label{sec:results}
+
+\subsection{Exploratory study}\label{sec:res-exploratory}
+
+Re-analysed with the dataset as the unit of analysis (Supplementary Section~S2), the exploratory study gives a
+weaker picture than its first analysis, which had treated each (dataset, seed) pair as a block. On the
+validation loss the six methods differ (Friedman $p=0.002$, five datasets), but with five blocks the critical
+difference is 3.37 ranks, and only TPOT (average rank 6.0) is separated from TPE (2.0), the GA (2.4) and
+Repair-PSO with rungs (2.4); Repair-PSO is not separated from SMAC3 (5.0) or random search (3.2). On held-out
+ROC-AUC the methods do not differ (Friedman $p=0.31$), and Repair-PSO with rungs has the worst average rank
+(5.2). Among the variants, the one without rungs had the lowest validation loss (0.1412 against 0.1451 with
+rungs), and neither the death penalty (0.1457) nor the heuristic repair (0.1432) was worse than the exact
+projection. These observations motivated the default configuration and the constraint study tested below.
+
+\subsection{Equal-budget comparison at one minute (RQ1)}\label{sec:res-main}
+
+Table~\ref{tab:main} summarises the confirmatory comparison over the 21 datasets at $W=60$\,s, and
+Fig.~\ref{fig:cd-main} shows the critical-difference diagrams. The per-dataset values are in Supplementary
+Tables~S8 and S9.
+
+\paragraph{Validation loss.} The methods differ strongly (Friedman $\chi^2=82.9$, $p<10^{-12}$, critical
+difference 3.64 ranks). FLAML (average rank 4.57), CMA-ES (4.71) and Repair-PSO (5.02) have the best ranks,
+followed closely by TPE, DE, the death-penalty swarm, the GA, Repair-PSO with rungs and SMAC3 on its native space
+(5.24--6.05). Repair-PSO has a significantly lower validation loss than random search (17 wins, 1 tie, 3 losses
+over datasets; Holm-corrected $p=0.012$), SMAC3 on the encoding (18/0/3, $p=0.009$) and TPOT (21/0/0,
+$p<0.001$). It is not significantly different from any other method. The result of the exploratory study, a
+lower validation loss than SMAC3 and TPOT, therefore holds for TPOT and for SMAC3 on our encoding, but not for
+SMAC3 on a native search space, and Repair-PSO is one of a group of equally good from-scratch optimisers rather
+than the best of them.
+
+\paragraph{Held-out performance.} On the test data the methods also differ (Friedman $\chi^2=51.0$, $p=2\times10^{-6}$,
+critical difference 4.33). AutoGluon (average rank 4.57, mean ROC-AUC 0.9134) and FLAML (5.19, 0.9123) rank
+first; Repair-PSO (7.07, 0.9062) is in the middle of the from-scratch group. AutoGluon is better than Repair-PSO on
+15 of the 21 datasets and FLAML on 14, but neither difference is significant after Holm's correction
+($p=0.51$ and $p=0.80$) or by the Nemenyi test (rank differences 2.5 and 1.9). Repair-PSO is significantly
+better than TPOT only (17/0/4, $p=0.009$). On balanced accuracy no pairwise difference with Repair-PSO is
+significant ($p\ge0.64$). The gains in validation loss over random search and SMAC3 on the encoding do not
+carry over to held-out ROC-AUC ($p=0.70$ and $p=0.32$).
+
+\paragraph{Where the established systems win.} The held-out results depend on the size of the data. On the ten
+smallest datasets (at most 1{,}372 rows) Repair-PSO reaches a mean test ROC-AUC of 0.878, the same as FLAML and
+AutoGluon (0.876 each), and all methods except TPOT are within 0.005 of each other. On the four datasets with
+more than 10{,}000 rows FLAML and AutoGluon reach 0.960 and Repair-PSO 0.931. There a single pipeline of our
+operator library takes several seconds to validate, so Repair-PSO trains a median of only nine pipelines in
+60\,s, against 183 over all datasets, and the gradient boosting libraries that FLAML and AutoGluon use but our
+operator library does not contain are the stronger models. Four TPOT runs (three on electricity and adult, one on ilpd) and two NiaAML runs on adult evaluated no
+pipeline within the budget, even after one repetition for TPOT, and are scored as failures
+(Section~\ref{sec:budgets}); so are two runs of DE, two of the death-penalty swarm and one of Repair-PSO with
+repeated cross-validation that completed no evaluation on adult or bank-marketing.
+
+\paragraph{Without the exploratory datasets.} On the 16 datasets that were not part of the exploratory study, the
+conclusions are the same: Repair-PSO has a significantly lower validation loss than TPOT (16/0/0, $p<0.001$)
+and no other significant difference on validation loss; on test ROC-AUC it is significantly better than TPOT
+($p=0.006$), and AutoGluon and FLAML again rank first without a significant difference to Repair-PSO.
+
+\paragraph{Anytime behaviour.} Fig.~\ref{fig:anytime-main} shows the average rank of each method's best-so-far
+validation loss over time. FLAML leads from the first seconds, because its first configurations are strong
+default models. Repair-PSO starts poorly, while it trains its initial swarm, and reaches the group of the best
+from-scratch optimisers after about 20\,s. Random search and SMAC3 on the encoding fall behind as time passes,
+and TPOT ranks last throughout.
+
+\begin{table}[t]
+\caption{Confirmatory study, $W=60$\,s, 21 datasets, four seeds. Rank: average Friedman rank over datasets
+(lower is better; critical difference 3.64 for the validation loss and 4.33 for ROC-AUC). W/T/L: wins, ties and
+losses of Repair-PSO against the method over datasets (dataset means, tolerance $10^{-4}$). $p_{\mathrm{Holm}}$:
+two-sided Wilcoxon signed-rank test of Repair-PSO against the method on the 21 dataset means, Holm-corrected. Evals: mean number of pipelines
+trained per run. Validation loss is $1-$ROC-AUC on the three search folds without the size penalty; it is not
+comparable for AutoGluon, NiaAML (own validation) and Repair-PSO with repeated cross-validation (other folds).
+NiaAML returns class labels, so only its balanced accuracy is reported.}\label{tab:main}
+\scriptsize\setlength{\tabcolsep}{1.7pt}
+\input{tables/table_main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_cd_main}
+\caption{Critical-difference diagrams of the confirmatory study at $W=60$\,s (Friedman test with Nemenyi
+post-hoc test, $\alpha=0.05$, 21 datasets). Methods joined by a thick bar are not significantly different.
+Top: validation loss; bottom: held-out ROC-AUC.}\label{fig:cd-main}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_anytime_main}
+\caption{Average rank over the 21 datasets of the best-so-far validation loss (mean over four seeds) during the
+60\,s budget. For the methods on our encoding the loss includes the size penalty (at most 0.01), for TPOT and
+FLAML it does not. The variants of Repair-PSO are omitted for readability.}\label{fig:anytime-main}
+\end{figure}
+
+\subsection{Longer budgets}\label{sec:res-budgets}
+
+Table~\ref{tab:budgets} compares six methods at 60, 300 and 900\,s. At 60\,s, restricted to these six, the
+methods differ (Friedman $p<10^{-4}$), with AutoGluon and FLAML ranked first and TPOT last. At 300\,s the
+differences shrink and are no longer significant (Friedman $p=0.15$, 21 datasets, one seed): the mean held-out
+ROC-AUC of Repair-PSO (0.914) equals that of FLAML (0.915) and AutoGluon (0.914), and no pairwise difference
+with Repair-PSO is significant. With the longer budget Repair-PSO becomes the best of the six on the ten smallest
+datasets (mean ROC-AUC 0.885, against 0.876--0.881 for the others), whereas on the four large datasets FLAML and
+AutoGluon still lead (0.962 and 0.963, against 0.948 for Repair-PSO), although the gap halves relative to 60\,s.
+TPOT, which evaluated only about 20 pipelines per run at 60\,s, gains most from the longer budget.
+At 900\,s, on six datasets of different sizes, the order changes again: FLAML (average rank 1.50, mean ROC-AUC
+0.929) and AutoGluon (1.83, 0.929) are ahead of SMAC3 on the native space (3.25, 0.914) and Repair-PSO (3.42,
+0.918; Friedman $p=0.015$). FLAML is better than Repair-PSO on all six datasets and AutoGluon on five, but with
+six datasets neither difference is significant after Holm's correction ($p=0.09$ and $p=0.13$); only the
+difference to FLAML exceeds the Nemenyi critical difference (1.92 against 1.91 ranks). Repair-PSO then trains
+about 4000 pipelines per run, and more search over the same operator library no longer improves the held-out
+score, while the established systems use the additional time to train and combine stronger models. In short,
+Repair-PSO is competitive with FLAML and AutoGluon at five minutes and on small data, but not at one minute on
+large data or at fifteen minutes.
+
+\begin{table}[t]
+\caption{Held-out ROC-AUC at longer budgets: average Friedman rank over datasets (lower is better) and mean
+test ROC-AUC. 60\,s: four seeds, 21 datasets (the main comparison restricted to these six methods); 300\,s: one
+seed, 21 datasets; 900\,s: one seed, six datasets and four methods.}\label{tab:budgets}
+\footnotesize
+\input{tables/table_budgets}
+\end{table}
+
+\subsection{When does repair help? (RQ2)}\label{sec:res-cons}
+
+Table~\ref{tab:cons} and Fig.~\ref{fig:cons} report the constraint study on the ten smallest datasets
+(six seeds each). The differences in fitness are small in absolute terms, because all four variants search the
+same space with the same swarm, but in two settings they are consistent across datasets.
+
+\paragraph{Proposal budget, usual limit (B200).} With 200 proposals and $\kappa_{\max}=10$, half of the moved
+particles are infeasible. Repair trains every proposal, the death penalty only 106 of the 200, and the soft
+penalty spends 55\% of its training time on infeasible pipelines. Still, no variant differs significantly from
+Repair-PSO (Friedman $p=0.13$; all Holm-corrected $p\ge0.25$): with this many feasible proposals, rejection loses
+little.
+
+\paragraph{Proposal budget, tight limit (B200T).} With $\kappa_{\max}=6$ the picture changes. The death-penalty
+swarm proposes 72\% infeasible candidates and trains only 55 pipelines, and its fitness is worse than that of
+Repair-PSO on all ten datasets (median difference $+0.008$, Holm-corrected $p=0.006$). The soft penalty wastes
+70\% of its training time on infeasible pipelines and is worse on nine of ten datasets ($+0.003$, $p=0.008$).
+This is the scenario in which repair matters: when every proposal costs budget and most of the space is
+infeasible, repairing a proposal instead of rejecting or penalising it keeps the search going. The exact
+projection, however, is not the best repair: the heuristic repair is slightly but significantly better
+(better on seven datasets, worse on one; median difference $-0.0008$, $p=0.027$).
+
+\paragraph{Wall-clock budget, tight limit (W60T).} Under a 60\,s budget with the tight limit, a rejection costs
+almost nothing, so the death-penalty swarm simply proposes more candidates and trains 2662 pipelines against
+1676 for Repair-PSO; its fitness is not different ($p=0.70$), and neither is that of the heuristic repair
+($p=0.39$). The soft penalty is again worse (eight of ten datasets, $p=0.018$), because it spends 27\% of its
+time on infeasible pipelines.
+
+\paragraph{Held-out performance.} None of these differences reaches the test data: in each setting, the four
+variants have the same held-out ROC-AUC (Friedman $p=0.67$, $0.40$ and $0.54$; mean test ROC-AUC between 0.873
+and 0.879). Repair therefore protects the search budget when proposals are expensive and the feasible region
+is small, but at the scale of this benchmark that advantage in the search objective does not translate into
+better pipelines on held-out data.
+
+\begin{table}[t]
+\caption{Constraint study: four constraint-handling schemes in the same swarm on the ten smallest datasets, six
+seeds each. B200: budget of 200 candidate proposals, $\kappa_{\max}=10$; B200T: 200 proposals, tight limit
+$\kappa_{\max}=6$; W60T: 60\,s, $\kappa_{\max}=6$. Infeasible proposals: share of moved particles that violate a constraint before handling. Trained:
+pipelines trained per run. Wasted time: share of training time spent on infeasible pipelines. $100\,\Delta f$:
+median over datasets of the difference in fitness to Repair-PSO, times 100 (positive: worse than Repair-PSO).
+W/T/L: wins, ties and losses of the variant against Repair-PSO over datasets. $p_{\mathrm{Holm}}$: Wilcoxon
+signed-rank test on dataset means, Holm-corrected.}\label{tab:cons}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/table_cons}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_cons}
+\caption{Constraint study: fitness of each variant minus that of Repair-PSO, per dataset (points; mean over six
+seeds) and median over datasets (bars). Positive values are worse than Repair-PSO.}\label{fig:cons}
+\end{figure}
+
+\subsection{Optional components and selection bias (RQ3)}\label{sec:res-bias}
+
+\paragraph{Successive halving.} With rungs, Repair-PSO trains a quarter as many pipelines at full fidelity (111
+against 484 per run). Its validation loss is worse on 12 of the 21 datasets and its average rank lower (5.90
+against 5.02), but neither this nor any held-out difference is significant ($p=1.0$). The exploratory
+finding that the rungs hurt is therefore not confirmed as a significant effect, but nothing indicates that they
+help at these budgets, and the default without rungs is the simpler choice.
+
+\paragraph{Selection bias.} Every method selects its pipeline on the same three folds, so its validation AUC
+is optimistically biased. Fig.~\ref{fig:optimism} shows this optimism, the mean difference between the
+validation AUC of the returned pipeline and its test AUC, for runs whose pipeline was validated without a
+time-out. For all methods except TPOT it lies between 0.6 and 0.9 percentage points; it is largest for the three
+swarm variants, but across methods it is not significantly correlated with the
+number of pipelines trained (Spearman $\rho=0.31$, $p=0.32$). Replacing the fitness by repeated cross-validation
+(two repeats of three folds) halves the optimism of Repair-PSO, from 0.84 to 0.42 percentage points (mean of the dataset means)
+($p=0.029$, Wilcoxon over the 21 datasets), at the cost of training half as many pipelines (252 per run). Its
+held-out ROC-AUC does not change significantly (Table~\ref{tab:main}): a less biased validation estimate does
+not by itself lead to a better pipeline at this budget.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{fig_optimism}
+\caption{Optimism of the validation estimate: validation AUC of the returned pipeline minus its test AUC, mean
+over all runs whose pipeline was validated without a time-out, $W=60$\,s. In parentheses: mean number of
+pipelines trained per run.}\label{fig:optimism}
+\end{figure}
+
+\subsection{Scaling of the projection (RQ4)}\label{sec:res-scaling}
+
+Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling} report the run time of the exact projection and of the
+greedy fallback on random infeasible structures. With the resource limit $\kappa_{\max}=10$ used in all
+experiments, the exact projection stays fast up to $K=16$ node slots: its median time grows from 0.09\,ms at
+$K=8$ to 1.2\,ms at $K=16$, and the slowest of the 50 cases at $K=16$ took 46\,ms. The resource limit keeps the
+search small, because at most a few nodes fit into the budget, so the branch and bound over node sets prunes
+most of the $2^K$ subsets. At $K=8$ the projection takes far less than one millisecond, against a median
+training time of tens of milliseconds to seconds per pipeline, so its share of the budget is negligible.
+
+Without a resource limit, when only acyclicity has to be restored, all active nodes are kept and the feedback
+arc set must be solved over all of them. The exponential term then shows: the median time grows from 0.15\,ms
+at $K=8$ to 6.2\,ms at $K=16$, the 95th percentile to 234\,ms and the worst case to 5.7\,s. For graphs of this
+size the exact projection is too slow to run after every move of a swarm, and the greedy fallback is needed.
+The fallback takes at most 0.13\,ms in every setting, but its distortion is larger: with the resource limit its
+median distortion is 1.2--1.3 times the minimum and it finds the exact projection in 16--40\% of the cases;
+without the limit its median distortion is 2.7--4.9 times the minimum. In practice, therefore, the exact
+projection is the right choice up to about 16 node slots under a resource limit, and up to about 12 slots
+without one; beyond that the fallback trades distortion for a bounded run time. At $K=8$ the generic exact
+routine used for this benchmark returned the same points as the projection of the experiments (largest
+difference $3\times10^{-17}$).
+
+\begin{table}[t]
+\caption{Run time of the exact projection and of the greedy fallback on random infeasible structures with $K$
+node slots ($n=300$ cases for $K=8$, 100 for $K=10$ and 50 otherwise), with the resource limit of the
+experiments ($\kappa_{\max}=10$) and with acyclicity only. Distortion: squared distance to the original point,
+relative to the exact projection (median); optimal: share of cases in which the fallback returned the exact
+projection. No exact run exceeded the 20\,s limit.}\label{tab:scaling}
+\footnotesize
+\input{tables/table_scaling}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_scaling}
+\caption{Run time of the exact projection and of the greedy fallback against the
+number of node slots $K$: median, 95th percentile and maximum of the exact projection and median of the fallback, with and without the resource limit (log scale).}\label{fig:scaling}
+\end{figure}

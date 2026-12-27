@@ -240,6 +240,7 @@ class Problem:
     def __init__(self, Xtr, ytr, Xte, yte, folds):
         self.Xtr, self.ytr, self.Xte, self.yte, self.folds = Xtr, ytr, Xte, yte, folds
         self.cache = {}; self.deadline = np.inf
+        self.tau = TAU_MAX*len(folds)/Q          # per-pipeline time limit, scaled if more than Q folds are used
         rng = np.random.default_rng(12345); self.sub = {1.0: [tr for tr, _ in folds]}
         for r in RUNGS[:-1]:
             subs = []
@@ -264,7 +265,7 @@ class Problem:
                 _, s, cl = fit_predict(cfg, order, self.Xtr[trs], self.ytr[trs], self.Xtr[va])
                 losses.append(1 - auc(self.ytr[va], s, cl))
                 if time.time() >= self.deadline: raise OutOfTime
-                if time.time()-t0 > TAU_MAX: timeout = True; break
+                if time.time()-t0 > self.tau: timeout = True; break
             L = 1.0 if timeout else float(np.mean(losses))
         except OutOfTime: raise
         except Exception:

@@ -1,0 +1,19 @@
+runs without a pipeline (scored as failures): {'DE': 2, 'DP': 2, 'NIAAML': 2, 'RPSO_RCV': 1, 'TPOT': 4}
+main: 1260 runs, 21 datasets, methods ['RPSO', 'RPSO_SH', 'RPSO_RCV', 'DP', 'RS', 'TPE', 'GA', 'DE', 'CMAES', 'SMAC', 'SMAC_N', 'TPOT', 'FLAML', 'AG', 'NIAAML']
+size group small10: mean test AUC {'TPE': 0.8805, 'DE': 0.8802, 'SMAC_N': 0.8798, 'GA': 0.879, 'CMAES': 0.8784, 'RPSO_RCV': 0.8784, 'RS': 0.8784, 'RPSO': 0.8777, 'RPSO_SH': 0.8769, 'SMAC': 0.8763, 'FLAML': 0.8762, 'AG': 0.8762, 'DP': 0.876, 'TPOT': 0.8622}
+size group large4: mean test AUC {'FLAML': 0.9602, 'AG': 0.96, 'GA': 0.9319, 'RPSO': 0.9314, 'TPE': 0.9306, 'RPSO_SH': 0.93, 'SMAC_N': 0.921, 'CMAES': 0.9194, 'SMAC': 0.9121, 'RS': 0.9018, 'RPSO_RCV': 0.8929, 'DP': 0.8728, 'DE': 0.8585, 'TPOT': 0.7739}
+new16 Friedman loss: p=3.20e-09 CD=4.17 {'FLAML': 3.75, 'CMAES': 4.75, 'RPSO': 5.41, 'TPE': 5.5, 'GA': 5.78, 'DP': 5.81, 'DE': 5.81, 'SMAC_N': 5.94, 'RPSO_SH': 6.25, 'RS': 8.56, 'SMAC': 8.81, 'TPOT': 11.62}
+new16 Friedman auc: p=1.73e-07 CD=4.96 {'AG': 3.81, 'FLAML': 4.62, 'SMAC_N': 6.25, 'DE': 6.56, 'RPSO_RCV': 6.75, 'RPSO': 6.97, 'CMAES': 7.0, 'GA': 7.03, 'RPSO_SH': 7.97, 'TPE': 8.19, 'RS': 8.44, 'DP': 9.28, 'SMAC': 9.31, 'TPOT': 12.81}
+main Friedman loss: chi2=82.9 p=4.05e-13 CD=3.64 N=21 ranks {'FLAML': 4.57, 'CMAES': 4.71, 'RPSO': 5.02, 'TPE': 5.24, 'DE': 5.67, 'DP': 5.71, 'GA': 5.79, 'RPSO_SH': 5.9, 'SMAC_N': 6.05, 'RS': 8.48, 'SMAC': 9.14, 'TPOT': 11.71}
+main Friedman auc: chi2=51.0 p=2.03e-06 CD=4.33 N=21 ranks {'AG': 4.57, 'FLAML': 5.19, 'DE': 6.52, 'SMAC_N': 6.57, 'TPE': 6.95, 'RPSO_RCV': 7.05, 'RPSO': 7.07, 'GA': 7.21, 'CMAES': 7.33, 'RPSO_SH': 8.02, 'RS': 8.05, 'DP': 9.12, 'SMAC': 9.57, 'TPOT': 11.76}
+main Friedman bacc: chi2=30.1 p=7.29e-03 CD=4.68 N=21 ranks {'AG': 5.29, 'FLAML': 5.9, 'CMAES': 6.69, 'TPE': 7.21, 'RPSO_SH': 7.62, 'DE': 7.69, 'SMAC': 7.88, 'GA': 7.95, 'RPSO': 8.05, 'SMAC_N': 8.26, 'RPSO_RCV': 8.43, 'RS': 8.79, 'DP': 9.76, 'TPOT': 9.86, 'NIAAML': 10.62}
+optimism (val AUC - test AUC): {'RPSO': np.float64(0.0087), 'RPSO_SH': np.float64(0.0091), 'DP': np.float64(0.0088), 'RS': np.float64(0.0069), 'TPE': np.float64(0.0073), 'GA': np.float64(0.0076), 'DE': np.float64(0.0058), 'CMAES': np.float64(0.0081), 'SMAC': np.float64(0.0064), 'SMAC_N': np.float64(0.006), 'TPOT': np.float64(-0.0035), 'FLAML': np.float64(0.0065)} spearman with evals: (0.31468531468531474, 0.3191387855033045) RPSO vs RCV: {'rpso': 0.008433189666364277, 'rcv': 0.004223971021492351, 'p': 0.02901458740234375, 'n': 21}
+budget W60: N=21 k=6 p=1.16e-05 CD=1.65 {'RPSO': 3.71, 'GA': 3.62, 'SMAC_N': 3.24, 'TPOT': 5.29, 'FLAML': 2.67, 'AG': 2.48}
+budget W300: N=21 k=6 p=0.146 CD=1.65 {'RPSO': 3.5, 'GA': 3.36, 'SMAC_N': 3.79, 'TPOT': 4.24, 'FLAML': 2.67, 'AG': 3.45}
+budget W900: N=6 k=4 p=0.0153 CD=1.91 {'RPSO': 3.42, 'SMAC_N': 3.25, 'FLAML': 1.5, 'AG': 1.83}
+cons B200: {'RPSO': (0.0, None), 'HR': (-0.03, 0.75), 'DP': (0.05, 0.75), 'SP': (0.11, 0.252)}
+cons B200T: {'RPSO': (0.0, None), 'HR': (-0.08, 0.027), 'DP': (0.8, 0.006), 'SP': (0.27, 0.008)}
+cons W60T: {'RPSO': (0.0, None), 'HR': (0.08, 0.387), 'DP': (0.01, 0.695), 'SP': (0.26, 0.018)}
+exploratory (5 datasets as blocks) loss: {'RS': 3.2, 'TPE': 2.0, 'GA': 2.4, 'SMAC': 5.0, 'TPOT': 6.0, 'RPSO': 2.4} p=0.00197 CD=3.37
+exploratory test AUC: {'RS': 2.8, 'TPE': 2.8, 'GA': 3.2, 'SMAC': 3.8, 'TPOT': 3.2, 'RPSO': 5.2} p=0.315 CD=3.37
+done

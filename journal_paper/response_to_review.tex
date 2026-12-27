@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{booktabs,tabularx,array,enumitem,xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\comment}[1]{\par\medskip\noindent\textbf{Comment.} \emph{#1}\par\smallskip\noindent\textbf{Response.} }
+\setlength{\parindent}{0pt}
+\title{Response to the pre-submission review of 22 December 2026\\[3pt]
+\large Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search\\ under Equal Wall-Clock Budgets}
+\author{Abenezer Elias, Abel Guta, Bezawit Girma, Henok Asaye and Selamawit Kinetibeb}
+\date{}
+\begin{document}
+\maketitle
+
+Dear Dr.~Beakal,
+
+Thank you for the review and for the comments on the annotated PDF. We have addressed every point. The study was
+extended into a two-stage design: the original 1950 runs are now an \emph{exploratory} study, and a new
+\emph{confirmatory} study with fresh seeds tests its conclusions on 21 OpenML-CC18 datasets (up to 48{,}842 rows),
+at budgets of 1, 5 and 15 minutes, against five from-scratch optimisers and five AutoML systems. A separate
+constraint study tests when repair helps, and a scaling benchmark measures the projection up to 16 node slots.
+All statistics now use the dataset as the unit of analysis. The paper uses the Springer Nature journal template,
+and the full literature review has moved to the Supplementary Information.
+
+Below, each comment is quoted in italics, followed by what we changed and where. Section, table and figure
+numbers refer to the revised manuscript; ``SI'' refers to the Supplementary Information.
+
+\input{response_body}
+
+\bigskip
+Yours sincerely,\\
+Abenezer Elias, Abel Guta, Bezawit Girma, Henok Asaye and Selamawit Kinetibeb
+
+\end{document}

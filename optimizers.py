@@ -13,15 +13,20 @@ DE_F, DE_CR, DE_P, DE_STAG = 0.5, 0.9, 0.2, 3   # DE/current-to-pbest/1 hybrid (
 
 class Tracker:
     """Wall-clock budget, best-so-far trajectory (time-stamped, full-fidelity evaluations only) and counters."""
-    def __init__(self, P, W):
-        self.P, self.W = P, W; self.t0 = time.time(); P.reset(self.t0 + W)
+    def __init__(self, P, W, max_cands=None):
+        self.P, self.W, self.max_cands = P, W, max_cands; self.t0 = time.time(); P.reset(self.t0 + W)
         self.best, self.bcfg, self.traj = np.inf, None, []
         self.n_full = self.n_low = 0           # pipelines trained at full / reduced fidelity (cache hits excluded)
         self.n_calls = 0                       # fitness calls including cache hits of identical pipelines
         self.cands = self.infeasible = 0       # candidate positions produced / infeasible before handling
         self.trained_infeasible = 0; self.t_infeasible = 0.0; self.t_train = 0.0
     def elapsed(self): return time.time() - self.t0
-    def left(self): return self.elapsed() < self.W
+    def left(self): return self.elapsed() < self.W and (self.max_cands is None or self.cands < self.max_cands)
+    def progress(self):
+        """Fraction of the budget used: wall-clock time, or candidate proposals under a proposal budget."""
+        p = self.elapsed()/self.W
+        if self.max_cands: p = max(p, self.cands/self.max_cands)
+        return min(1.0, p)
     def note(self, f, cfg, feasible=True):
         if feasible and f < self.best:
             self.best, self.bcfg = f, cfg; self.traj.append((round(self.elapsed(), 3), round(f, 6)))
@@ -35,6 +40,9 @@ class Tracker:
         if frac == 1.0: self.note(f, cfg, feasible)
         return f
     def count(self, x):
+        """Every candidate position counts once (repaired, rejected or trained). Under a proposal budget the run
+        ends when the budget is used up."""
+        if self.max_cands is not None and self.cands >= self.max_cands: raise OutOfTime
         self.cands += 1; ok = is_feasible(x); self.infeasible += int(not ok); return ok
 
 def run_until_budget(fn):
@@ -92,7 +100,7 @@ def ga(P, rng, W, N=N_SWARM, pc=0.9, pmut=0.05, sig=0.1, k=3):
     run_until_budget(loop); return ev
 
 # ------------------------------------------------------------------ Repair-PSO family
-def repair_pso(P, rng, W, N=N_SWARM, handling="project", vsync=True, sh=True, de=False):
+def repair_pso(P, rng, W, N=N_SWARM, handling="project", vsync=True, sh=True, de=False, max_cands=None):
     """Algorithm 1 (Phase 2).
     handling: 'project'  minimum-distortion projection (Eq. 7)             -> Repair-PSO
               'heuristic' Phase-1 repair (edge reversal, greedy node removal)  -> ablation A1 / Phase-1 PSO
@@ -101,8 +109,9 @@ def repair_pso(P, rng, W, N=N_SWARM, handling="project", vsync=True, sh=True, de
     vsync: Baldwinian velocity synchronisation v <- clip(x_new - x_old) (Eq. 9); otherwise the Phase-1 rule
            (velocity kept, only components of clipped genes reset to 0).
     sh:    successive-halving rungs 0.2 -> 0.5 -> 1.0 (Eq. 10); otherwise every particle at full fidelity.
-    de:    DE/current-to-pbest/1 donor for particles whose personal best stagnated (Eq. 12)."""
-    ev = Tracker(P, W)
+    de:    DE/current-to-pbest/1 donor for particles whose personal best stagnated (Eq. 12).
+    max_cands: optional budget in candidate proposals instead of wall-clock time."""
+    ev = Tracker(P, W, max_cands)
 
     def handle(xt, x_old, v):
         """Constraint handling of one moved candidate. Returns (position, velocity, cfg, feasible, penalty)."""
@@ -134,7 +143,7 @@ def repair_pso(P, rng, W, N=N_SWARM, handling="project", vsync=True, sh=True, de
             X[i], V[i], cfg, feas, pen = handle(X[i], X[i], V[i]); fp[i] = score(cfg, feas, pen, 1.0); Pb[i] = X[i].copy()
             if fp[i] < fg: fg, g = fp[i], X[i].copy()
         while ev.left():
-            w = W_MAX - (W_MAX - W_MIN)*min(1.0, ev.elapsed()/W)    # time-based inertia decay (Eq. 5)
+            w = W_MAX - (W_MAX - W_MIN)*ev.progress()              # inertia decay over the budget (Eq. 5)
             info = []
             top = np.argsort(fp)[:max(1, int(np.ceil(DE_P*N)))]
             for i in range(N):
@@ -168,4 +177,50 @@ def repair_pso(P, rng, W, N=N_SWARM, handling="project", vsync=True, sh=True, de
                     fp[i] = s[i]; Pb[i] = X[i].copy(); improved.add(i)
                     if s[i] < fg: fg, g = s[i], X[i].copy()
             for i in range(N): stag[i] = 0 if i in improved else stag[i] + 1
+    run_until_budget(loop); return ev
+
+
+# ------------------------------------------------------------------ further from-scratch baselines on the same encoding
+def de_rand(P, rng, W, N=N_SWARM, F=0.5, CR=0.9):
+    """DE/rand/1/bin (Storn and Price) with projection onto Omega and greedy one-to-one selection."""
+    ev = Tracker(P, W); pop, fit = [], []
+    def make(x):
+        ev.count(x); return project(x)[0]
+    def loop():
+        nonlocal pop, fit
+        for _ in range(N): x = make(rng.random(D)); pop.append(x); fit.append(ev.eval(decode(x)))
+        pop, fit = np.array(pop), np.array(fit)
+        while ev.left():
+            for i in range(N):
+                r1, r2, r3 = rng.choice([j for j in range(N) if j != i], 3, replace=False)
+                u = pop[r1] + F*(pop[r2] - pop[r3]); cr = rng.random(D) < CR; cr[rng.integers(D)] = True
+                t = make(np.where(cr, u, pop[i])); f = ev.eval(decode(t))
+                if f <= fit[i]: pop[i], fit[i] = t, f
+    run_until_budget(loop); return ev
+
+def cmaes(P, rng, W, sigma0=0.3):
+    """(mu/mu_w, lambda)-CMA-ES (Hansen's standard update) with projection onto Omega. The projected points
+    are used in the update, as for the other repairing baselines."""
+    ev = Tracker(P, W); n = D; lam = 4 + int(3*np.log(n)); mu = lam//2
+    wts = np.log(mu + 0.5) - np.log(np.arange(1, mu + 1)); wts /= wts.sum(); mueff = 1.0/np.sum(wts**2)
+    cc = (4 + mueff/n)/(n + 4 + 2*mueff/n); cs = (mueff + 2)/(n + mueff + 5); c1 = 2/((n + 1.3)**2 + mueff)
+    cmu = min(1 - c1, 2*(mueff - 2 + 1/mueff)/((n + 2)**2 + mueff)); damps = 1 + 2*max(0, np.sqrt((mueff - 1)/(n + 1)) - 1) + cs
+    chin = np.sqrt(n)*(1 - 1/(4*n) + 1/(21*n*n))
+    st = dict(m=np.full(n, 0.5), s=sigma0, pc=np.zeros(n), ps=np.zeros(n), B=np.eye(n), d=np.ones(n), C=np.eye(n), g=0)
+    def loop():
+        while ev.left():
+            m, s, B, d = st["m"], st["s"], st["B"], st["d"]
+            X = m + s*(rng.standard_normal((lam, n))*d) @ B.T
+            Xe, F = [], []
+            for x in X:
+                ev.count(x); xp = project(x)[0]; Xe.append(xp); F.append(ev.eval(decode(xp)))
+            Xe = np.array(Xe); idx = np.argsort(F)[:mu]; Yw = (Xe[idx] - m)/s
+            y = wts @ Yw; st["m"] = m + s*y
+            invsq = B @ np.diag(1/d) @ B.T; st["g"] += 1
+            st["ps"] = (1 - cs)*st["ps"] + np.sqrt(cs*(2 - cs)*mueff)*(invsq @ y)
+            hs = np.linalg.norm(st["ps"])/np.sqrt(1 - (1 - cs)**(2*st["g"]))/chin < 1.4 + 2/(n + 1)
+            st["pc"] = (1 - cc)*st["pc"] + hs*np.sqrt(cc*(2 - cc)*mueff)*y
+            C = (1 - c1 - cmu)*st["C"] + c1*(np.outer(st["pc"], st["pc"]) + (1 - hs)*cc*(2 - cc)*st["C"]) + cmu*(Yw.T*wts) @ Yw
+            st["s"] = float(np.clip(s*np.exp((cs/damps)*(np.linalg.norm(st["ps"])/chin - 1)), 1e-6, 1.0))
+            C = (C + C.T)/2; ev2, B = np.linalg.eigh(C); st["C"], st["B"], st["d"] = C, B, np.sqrt(np.maximum(ev2, 1e-20))
     run_until_budget(loop); return ev

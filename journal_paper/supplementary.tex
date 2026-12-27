@@ -1,0 +1,153 @@
+% Supplementary Information for
+% "Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search under Equal Wall-Clock Budgets"
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,amsmath,amssymb,xcolor,adjustbox,rotating,placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xurl}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\DeclareRobustCommand{\cmark}{\checkmark}
+\DeclareRobustCommand{\xmark}{--}
+\DeclareRobustCommand{\pmark}{\tikz[baseline=-0.55ex]{\draw (0,0) circle (0.8ex);\fill (0,-0.8ex) arc (-90:90:0.8ex) -- cycle;}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ----------------------------- PRISMA counts (searches of 19-20 Nov 2026) -----------------------------
+\newcommand{\nCrossref}{862}
+\newcommand{\nSeeds}{47}
+\newcommand{\nScopus}{152}
+\newcommand{\nIEEE}{47}
+\newcommand{\nIdent}{1108}
+\newcommand{\nACM}{564}
+\newcommand{\nAutoRemoved}{678}
+\newcommand{\nDupDB}{54}
+\newcommand{\nRemoved}{732}
+\newcommand{\nScreened}{376}
+\newcommand{\nExclScreen}{309}
+\newcommand{\nExclScrA}{147}
+\newcommand{\nExclScrB}{47}
+\newcommand{\nExclScrC}{115}
+\newcommand{\nSought}{67}
+\newcommand{\nNotRetrieved}{0}
+\newcommand{\nAssessed}{67}
+\newcommand{\nExclFull}{34}
+\newcommand{\nExclA}{8}
+\newcommand{\nExclB}{5}
+\newcommand{\nExclC}{13}
+\newcommand{\nExclD}{2}
+\newcommand{\nExclE}{6}
+\newcommand{\nIncluded}{33}
+
+\title{Supplementary Information\\[4pt]\large Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline
+Topology Search under Equal Wall-Clock Budgets}
+\author{Abenezer Elias, Abel Guta, Bezawit Girma, Henok Asaye, Selamawit Kinetibeb,\\ Beakal Gizachew Assefa\\[2pt]
+\small School of Information Technology and Engineering, Addis Ababa University, Addis Ababa, Ethiopia}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This supplement contains the systematic literature review on which Section~2 of the main paper is based
+(Section~\ref{sec:s-review}), the exploratory study re-analysed with the dataset as the unit of analysis
+(Section~\ref{sec:s-expl}), the per-dataset results of the confirmatory study (Section~\ref{sec:s-perds}) and
+instructions for reproducing every table and figure (Section~\ref{sec:s-repro}). Section, equation and table
+numbers without the prefix S refer to the main paper.
+
+\input{supplementary/S1_review}
+
+\FloatBarrier
+\section{Exploratory study}\label{sec:s-expl}
+
+The exploratory study compared Repair-PSO with successive-halving rungs (20, 50 and 100\% of the training rows)
+against random search, TPE, a genetic algorithm, SMAC3 on the encoding and TPOT, and against four
+constraint-handling variants and three component variants of itself, on five OpenML-CC18 datasets
+(blood-transfusion, credit-g, vehicle, diabetes, qsar-biodeg), with 30 runs per method and dataset and $W=60$\,s,
+1950 runs in total. The protocol, splits and folds are those of Section~4.2. Twenty-seven runs that were in
+progress while the laptop was suspended lost part of their wall-clock budget; they were removed and run again
+with the same seeds (the removed runs are kept in the repository).
+
+Table~\ref{tab:s-expl} re-analyses these runs with the dataset as the unit of analysis, as in the main paper.
+The validation loss is $1-$ROC-AUC on the three search folds without the size penalty of the fitness (Section~3.1), so that the
+same quantity is compared for TPOT, which reports ROC-AUC directly. With only five datasets, the Nemenyi critical
+difference for six methods is 3.37 ranks. On the validation loss the methods differ (Friedman $p=0.002$), but
+the only pairs separated by more than the critical difference are TPOT versus TPE, GA and Repair-PSO with
+rungs; no method is separated from SMAC3 or from random search. On the held-out ROC-AUC the methods do not differ
+(Friedman $p=0.32$), and Repair-PSO with rungs has the worst average rank.
+
+An earlier analysis of the same runs treated each (dataset, seed) pair as a block, which gives 150 blocks
+instead of five. Because the 30 seeds of one dataset share the same data, splits and folds, they are not
+independent problems, and that analysis overstated the significance of every difference. It is not used in the
+main paper.
+
+Two findings of the exploratory study shaped the confirmatory study. First, the variant without rungs had the
+lowest validation loss of all methods (Table~\ref{tab:s-expl}), so the confirmatory study uses it as the
+default; this choice was made after seeing the data, which is why it is tested again on new seeds and 16 new
+datasets. Second, the death-penalty variant was not worse than the exact projection, and the heuristic repair
+was slightly better on the validation loss; the constraint study of Section~4.5 was designed to find conditions
+under which this changes. Figure~\ref{fig:s-box} shows the distribution of the search fitness over the 30 runs.
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory study (5 datasets, 30 runs each, $W=60$\,s). Mean over datasets of the per-dataset mean
+validation loss (penalty-free $1-$ROC-AUC) and of the held-out ROC-AUC, and average Friedman ranks over the
+five datasets for the six methods of the main comparison (lower rank is better; critical difference 3.37).
+The variants below the line were compared with Repair-PSO only.}\label{tab:s-expl}
+\input{tables/table_exploratory}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{expl_box}
+\caption{Exploratory study: distribution of the search fitness (with size penalty) at $W=60$\,s over 30 runs per
+method and dataset.}\label{fig:s-box}
+\end{figure}
+
+\FloatBarrier
+\section{Per-dataset results of the confirmatory study}\label{sec:s-perds}
+
+Tables~\ref{tab:s-auc} and \ref{tab:s-loss} give, for every dataset of Table~5 of the main paper, the mean held-out ROC-AUC and
+the mean validation loss at $W=60$\,s over the four seeds; the best value per dataset is in bold.
+
+\begin{sidewaystable}
+\centering
+\caption{Held-out ROC-AUC at $W=60$\,s, mean over four seeds per dataset (higher is better). NiaAML returns class
+labels only and is omitted.}\label{tab:s-auc}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/table_auc_per_dataset}
+\end{sidewaystable}
+
+\begin{sidewaystable}
+\centering
+\caption{Validation loss ($1-$ROC-AUC on the three search folds, without the size penalty) at $W=60$\,s, mean over
+four seeds per dataset (lower is better). Methods with their own validation (AutoGluon, NiaAML) and Repair-PSO
+with repeated cross-validation (scored on other folds) are omitted.}\label{tab:s-loss}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tables/table_loss_per_dataset}
+\end{sidewaystable}
+
+\FloatBarrier
+\section{Reproducing the results}\label{sec:s-repro}
+
+The code, the logs of every run and the scripts that produce every table and figure are available at
+\url{https://github.com/HenokAsaye/RepairPSO-AutoML-Pipeline-Search} and archived on Zenodo
+(\url{https://doi.org/10.5281/zenodo.25490132}). The from-scratch optimisers, the projection and the fitness
+are in \texttt{pipeline.py} and \texttt{optimizers.py}, the SMAC3 and TPOT adapters in \texttt{sota\_baselines.py},
+and FLAML, AutoGluon and NiaAML, which need different library versions, run in a second environment through
+\texttt{ext\_baselines.py}. The studies of the main paper are run by \texttt{run\_journal.py}
+(\texttt{main}, \texttt{w300}, \texttt{w900} and \texttt{cons}) and the scaling benchmark by \texttt{scaling.py};
+\texttt{gen\_journal.py} then writes every table and figure of the main paper and of this supplement from the
+logs in \texttt{journal\_results/}. The exploratory study is run by \texttt{run.py} and analysed by
+\texttt{gen.py}. All random seeds are derived from fixed base seeds, and every run is logged with its seed and
+budget.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

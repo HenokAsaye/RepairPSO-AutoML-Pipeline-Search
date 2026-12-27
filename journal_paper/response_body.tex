@@ -1,0 +1,138 @@
+\section*{A. Comments on the annotated manuscript (Dr.~Beakal)}
+
+\comment{Overall assessment: major revision. Validation gains do not transfer to held-out data.}
+We agree, and the revised paper is built around this point. The title, abstract, contributions and conclusion no
+longer present the validation loss as the main result. Held-out ROC-AUC and balanced accuracy are reported next to
+the validation loss for every method (Table~7), the confirmatory study tests the transfer explicitly on 21
+datasets, and Section~5.5 measures the selection bias that causes the gap (Fig.~5) and tests repeated
+cross-validation as a remedy. The result is stated plainly in the abstract: on held-out data Repair-PSO is not
+better than the other optimisers, and AutoGluon and FLAML rank higher.
+
+\comment{``evaluated only valid pipelines, against 66 percent'' --- Misleading comparison: a death penalty discards
+invalid pipelines without training them. Remove.}
+Removed from the abstract, the introduction, the results and the conclusion. The constraint study (Section~5.4,
+Table~9) now reports for each constraint-handling scheme the share of infeasible proposals, the number of pipelines
+actually trained and the time spent on infeasible pipelines, which is the meaningful comparison.
+
+\comment{``4.8\% lower validation loss than SMAC3'' --- This is the search objective. Held-out ROC-AUC shows no
+difference ($p=0.22$). Do not headline it.}
+The abstract no longer leads with the validation loss. It reports the held-out result first and gives the
+validation result only together with its limitation. With datasets as blocks, the old 4.8\% gain over SMAC3 is not
+significant in the exploratory study, and in the confirmatory study Repair-PSO beats SMAC3 only on our encoding,
+not on SMAC3's native space (Section~5.2).
+
+\comment{``Repairing instead of penalising \ldots'' --- Not supported by Table 14. Replace with the honest message
+in your conclusion.}
+Replaced. The sentence now reads, as suggested in the review, that repair guarantees that every evaluated pipeline
+is feasible but did not improve held-out performance. The conclusion states where repair helps and where it does
+not, based on the new constraint study (Section~5.4).
+
+\comment{A full PRISMA systematic review does not belong in a methods paper. Cut this to 1--1.5 pages of focused
+related work with one comparison table.}
+Section~2 is now about 1.5 pages with one comparison table (Table~1). The full review (search strings, PRISMA flow
+diagram, the 33 included studies and the gap matrix) is in Supplementary Section~S1.
+
+\comment{Student ID / course roster (highlighted on page 1).}
+Removed. The paper uses the Springer Nature author block with affiliations only; the contributions are in the
+Declarations.
+
+\comment{Remove ``Phase'' language from the course. Describe the work as one study.}
+Removed everywhere in the paper and the supplement. The work is described as one study in two stages, an
+exploratory and a confirmatory stage (Section~4.1), and the earlier heuristic repair is called ``heuristic
+repair''.
+
+\section*{B. Must-fix items of the pre-submission review}
+
+\comment{1. Remove course traces: the roster and contribution matrix with student IDs, ``Phase 1'' naming, and
+RQ5--RQ8 numbering.}
+Done. There are four research questions (RQ1--RQ4, Section~1), no roster and no ``Phase''.
+
+\comment{2. Change the template from Springer LNCS to the Springer Nature journal template.}
+Done (\texttt{sn-jnl.cls}, reference style \texttt{sn-mathphys-num}), with the Springer Nature Declarations section.
+Dr.~Beakal Gizachew Assefa is listed as corresponding author.
+
+\comment{3. Cut the review to 1.5 pages and move the rest to a supplement.}
+Done; see A above.
+
+\comment{4. Match claims to evidence: the title and abstract sell repair, but repair is no better than discarding;
+remove the 66\% comparison; say clearly that the best setting (no rungs) was found after the fact.}
+The title follows the review's suggestion. The abstract and contributions now state the repair result as
+measured: repair is not better than discarding or heuristic repair in the main comparison, and Section~5.4 reports
+when it does and does not help. The 66\% comparison is removed. Section~4.1 states that the configuration without
+rungs was chosen after the exploratory study and is therefore tested again in the confirmatory study on new seeds
+and 16 new datasets; the threats to validity repeat this (Section~6.1).
+
+\comment{5. Fairness: SMAC3 searches the 109-dimensional encoding instead of its native space; TPOT pays 5--12\,s of
+Dask start-up inside the 60\,s budget; all methods optimise the same three folds (selection bias).}
+(i) SMAC3 is now also run on a native conditional configuration space with the structure of Auto-sklearn (optional
+scaler, feature preprocessor and estimator, each with conditional hyperparameters, over-budget combinations
+forbidden); both versions are reported (Tables~6 and 7). (ii) TPOT's Dask worker is now started before the
+clock, and for every external system the clock starts after imports and data loading (Section~4.4). (iii)
+Selection bias is measured for every method (Section~5.5, Fig.~5), and a repeated cross-validation fitness is
+added as a variant.
+
+\comment{6. Statistics: Friedman/Nemenyi blocks are (dataset, seed) pairs, which is pseudo-replication. Use
+datasets as blocks.}
+Done throughout. Every test uses the per-dataset means: Friedman with the Nemenyi critical difference, and Wilcoxon
+signed-rank tests on dataset means with Holm's correction (Section~4.6). The exploratory study was re-analysed in
+the same way (Section~5.1, Supplementary Table~S7); this weakened several of its earlier conclusions, which the
+paper reports.
+
+\comment{7. Figures 3, 5 and 7 have unreadable legends; Table 15 headers are cramped.}
+All figures were redrawn with legends outside the plotting area or replaced by direct labels, font sizes of 9--10\,pt
+and distinct line styles. Wide tables use short headers and per-dataset tables are in the supplement in landscape
+format.
+
+\section*{C. Required experiments}
+
+\comment{1. Confirmatory study on $\ge20$ datasets including tasks with more than 10{,}000 rows, budgets of 1, 5 and 15
+minutes, fresh seeds, and ``no rungs'' as default.}
+Done: 21 OpenML-CC18 datasets with 540 to 48{,}842 rows, four of them above 10{,}000 rows (Table~5); new seeds; no
+rungs by default; 1260 runs at 60\,s, and runs at 300\,s (all 21 datasets) and 900\,s (six datasets)
+(Sections~4.4 and 5.3, Table~8).
+
+\comment{2. Add Auto-sklearn~2, FLAML, AutoGluon-Tabular, TPOT2, NiaAML, and CMA-ES and DE on the same encoding; use
+nested or repeated-CV fitness.}
+Added FLAML, AutoGluon-Tabular, NiaAML, CMA-ES and DE (Table~6). TPOT~1.1, used throughout, is the graph-based TPOT2
+implementation. Auto-sklearn~2 does not install on the current Python and scikit-learn versions; it is represented
+by SMAC3 on the native Auto-sklearn-style space, which uses the same optimiser without meta-learning and ensembling,
+and this is stated as a limitation (Section~6.1). A repeated-cross-validation fitness is tested as a variant
+(Section~5.5).
+
+\comment{3. Show a scenario where repair matters (hard limits or an evaluation-count budget) and report the
+violation rate and the benefit.}
+Done: a constraint study with three settings, a budget of 200 candidate proposals, the same with a tight resource
+limit under which 92\% of random points are infeasible, and a tight limit under a wall-clock budget (Sections~4.5
+and 5.4, Table~9, Fig.~4). It reports the infeasible share, the pipelines trained, the time wasted on infeasible
+pipelines and the effect on the loss.
+
+\comment{4. Test $K=12$ and 16 with a heuristic projection fallback and report the projection run time.}
+Done: Section~3.2 adds a greedy fallback; Section~5.6, Table~10 and Fig.~6 report exact and greedy run times and the
+distortion for $K=8$ to 16, with and without the resource limit.
+
+\comment{5. Dataset-level Friedman test with proper $n$.}
+Done; see B.6.
+
+\section*{D. Writing}
+
+\comment{Suggested title and contribution list.}
+The suggested title is used. The contribution list (Section~1) follows the suggestion, updated to the confirmatory
+study.
+
+\comment{``largely solved derivative-free search for well-performing pipelines'' $\rightarrow$ ``Derivative-free search
+already finds good pipelines on small tabular tasks.''}
+The sentence moved with the full review to the supplement and now reads as suggested (Supplementary
+Section~S1.3); the shortened Section~2 does not make this claim.
+
+\comment{``Lamarckian velocity drift'': define it in one sentence, or remove it.}
+Defined in Section~3.2: after repair, the old velocity keeps pointing into the infeasible region, so the next move
+carries the particle straight back there; we call this velocity drift.
+
+\comment{Fix split DOIs and cite AutoML Benchmark results.}
+Long URLs and DOIs now break correctly (\texttt{xurl}), and the bibliography entries were completed. The AutoML
+Benchmark (Gijsbers et al., 2024) is cited for evaluation practice (Section~2) and for the scale of our benchmark
+(Section~6.1).
+
+\comment{List Beakal Gizachew Assefa as corresponding author; the Overleaf project must compile without errors.}
+Done. The project compiles with pdfLaTeX and BibTeX without errors or undefined references; the supplement is a
+second document in the same project (\texttt{supplementary.tex}).
