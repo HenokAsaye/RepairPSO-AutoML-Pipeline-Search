@@ -2,30 +2,30 @@
 
 Code, run logs and LaTeX sources for Repair-PSO. The repository holds two studies:
 
-- **Journal version (`v3.0`, current):** the manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML
+- **Journal version (`v3.1`, current):** the manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML
   Pipeline Topology Search under Equal Wall-Clock Budgets*: a confirmatory study on 21 OpenML-CC18 datasets against
   FLAML, AutoGluon-Tabular, SMAC3, TPOT, NiaAML, CMA-ES, DE and other optimisers, longer budgets, a constraint study
-  and a scaling benchmark. See [Journal version](#journal-version-v30) below; the source is in `journal_paper/`.
-- **Exploratory study (`v2.0`):** the 1950 runs on five datasets, first written up as Group 13's course paper for
-  Selected Topics in AI (ST-AI-2026), AAU SITE (`Repair-PSO_paper.pdf`, source in `main.tex`, `sections/`).
+  and a scaling benchmark. See [Journal version](#journal-version-v31) below; the source is in `journal_paper/`.
+- **Exploratory study (`v2.0`):** the 1950 runs on five datasets and their first write-up
+  (`Repair-PSO_paper.pdf`, source in `main.tex`, `sections/`).
 
 Archived on Zenodo: [10.5281/zenodo.25490131](https://doi.org/10.5281/zenodo.25490131) (always the latest version).
 
 ## Authors and contribution matrix
 
-| Member | Student ID | Systematic review and gap analysis (paper Section 2) | Code repository and experiments (paper Sections 3–4) |
-|---|---|---|---|
-| Abenezer Elias (team leader) | UGR/3180/15 | Database searches and search strings (Crossref, Scopus, IEEE Xplore) | Dataset loading and splits (`data.py`), experiment runner (`run.py`), progress tracking (`progress.py`), run log, OpenML metadata cache |
-| Abel Guta | UGR/0165/15 | Title/abstract and full-text screening, eligibility criteria, PRISMA flow diagram | Repair-PSO and the Random Search, TPE and GA baselines (`optimizers.py`), SMAC3 and TPOT baselines (`sota_baselines.py`), anytime convergence figures, statistics log |
-| Bezawit Girma | UGR/6425/15 | Summary of key studies, search budgets and topology constraints | Pipeline encoding, projection and fitness (`pipeline.py`), dependencies, run logs (`results.jsonl`, removed suspended runs), boxplot figures and statistics file |
-| Henok Asaye | UGR/4382/15 | PRISMA screening records and counts, screening, included studies | Unit tests (`tests/`), quick analysis script (`analyze.py`), repository README, set-up and contribution file, results and ablation tables, PRISMA screening records, Phase-1 archive (`phase1/`) |
-| Selamawit Kinetibeb | UGR/9049/15 | Thematic taxonomy, gap analysis matrix and synthesis of the research gap | Statistics, tables and figure generation (`gen.py`), pooled statistics (`paper_numbers.py`), critical-difference diagrams, local copy of the OpenML datasets |
+| Member | Systematic review and gap analysis (paper Section 2) | Code repository and experiments (paper Sections 3–4) |
+|---|---|---|
+| Abenezer Elias (team leader) | Database searches and search strings (Crossref, Scopus, IEEE Xplore) | Dataset loading and splits (`data.py`), experiment runner (`run.py`), progress tracking (`progress.py`), run log, OpenML metadata cache |
+| Abel Guta | Title/abstract and full-text screening, eligibility criteria, PRISMA flow diagram | Repair-PSO and the Random Search, TPE and GA baselines (`optimizers.py`), SMAC3 and TPOT baselines (`sota_baselines.py`), anytime convergence figures, statistics log |
+| Bezawit Girma | Summary of key studies, search budgets and topology constraints | Pipeline encoding, projection and fitness (`pipeline.py`), dependencies, run logs (`results.jsonl`, removed suspended runs), boxplot figures and statistics file |
+| Henok Asaye | PRISMA screening records and counts, screening, included studies | Unit tests (`tests/`), quick analysis script (`analyze.py`), repository README, set-up and contribution file, results and ablation tables, PRISMA screening records, archive of the earlier version (`phase1/`) |
+| Selamawit Kinetibeb | Thematic taxonomy, gap analysis matrix and synthesis of the research gap | Statistics, tables and figure generation (`gen.py`), pooled statistics (`paper_numbers.py`), critical-difference diagrams, local copy of the OpenML datasets |
 
 ## Method and exploratory study (v2.0)
 
 Repair-PSO is a particle swarm optimiser, written from scratch in NumPy, that searches the topology of a
 machine-learning pipeline (a DAG of up to 8 preprocessing nodes followed by an estimator) together with all
-hyperparameters. Every candidate is encoded as a vector in [0,1]^109. Phase 2 adds three operators:
+hyperparameters. Every candidate is encoded as a vector in [0,1]^109. Three operators distinguish it from a standard PSO:
 
 1. **Minimum-distortion orthogonal DAG projection** (`pipeline.project`): every moved particle is replaced by the
    nearest feasible point (squared Euclidean distance). The projection clips to the box and then switches off the
@@ -47,7 +47,7 @@ external baselines.
 
 | File | Purpose |
 |---|---|
-| `pipeline.py` | encoding Φ, projection P_Ω, Phase-1 repair (ablation), soft-penalty execution (ablation), multi-fidelity fitness with deadline (Sections 3.1–3.2 of the paper) |
+| `pipeline.py` | encoding Φ, projection P_Ω, heuristic repair (ablation), soft-penalty execution (ablation), multi-fidelity fitness with deadline (Sections 3.1–3.2 of the paper) |
 | `optimizers.py` | Repair-PSO and its ablation variants, and the from-scratch baselines Random Search, TPE and GA, all under a wall-clock budget |
 | `sota_baselines.py` | SMAC3 2.4.1 (random-forest Bayesian optimisation, the optimiser of Auto-sklearn) on the same encoding, and TPOT 1.1.0 (graph search space), both with the same wall-clock budget, folds and metric |
 | `data.py` | the five OpenML-CC18 datasets (blood-transfusion 1464, credit-g 31, vehicle 54, diabetes 37, qsar-biodeg 1494), imputation and one-hot encoding, 70/30 split, fixed folds |
@@ -64,7 +64,7 @@ external baselines.
 | `out/` | generated tables, figures and `stats.json` used in the paper |
 | `prisma/` | screening records of the PRISMA 2020 review (IEEE Xplore and Scopus-only records) |
 | `CONTRIBUTIONS.md` | member roster, contribution matrix and the files each member is responsible for |
-| `phase1/` | frozen copy of the Phase-1 code and its 810 run logs (fixed budget of 100 evaluations); run its scripts from inside that folder |
+| `phase1/` | frozen copy of the earlier version of the code (heuristic repair) and its 810 run logs (fixed budget of 100 evaluations); run its scripts from inside that folder |
 | `main.tex`, `sections/`, `tables/`, `figures/`, `references.bib` | LaTeX source of the paper (Springer LNCS, pdfLaTeX) |
 | `Repair-PSO_paper.pdf` | the compiled paper |
 | `LICENSE`, `.zenodo.json` | MIT licence; metadata for the Zenodo archive |
@@ -77,10 +77,10 @@ Methods in `run.py`:
 | `RS`, `TPE`, `GA` | from-scratch Random Search, TPE and genetic algorithm on the same encoding and projection |
 | `SMAC` | SMAC3 hyperparameter-optimisation facade on the same encoding and projection |
 | `TPOT` | TPOT 1.1.0, graph search space, its own operator space |
-| `NOPROJ` | ablation A1: Phase-1 heuristic repair instead of the projection |
+| `NOPROJ` | ablation A1: heuristic repair instead of the projection |
 | `NOVS` | ablation A2: no velocity synchronisation |
 | `NOSH` | ablation A3: no successive halving (every particle at full fidelity) |
-| `P1` | Phase-1 Repair-PSO (heuristic repair, no velocity sync, no halving) under the same budget |
+| `P1` | earlier Repair-PSO (heuristic repair, no velocity sync, no halving) under the same budget |
 | `DP` | Death-Penalty PSO: infeasible candidates are discarded without training |
 | `SP` | Soft-Penalty PSO: infeasible candidates are trained and penalised (μ = 0.1) |
 | `DE` | ablation A4: + DE/current-to-pbest/1 donor for stagnant particles |
@@ -115,7 +115,7 @@ python3 -m venv .venv
   fresh budget; if the repeat also fails, it is scored as having found no pipeline (f = 1). Any other error in a
   single run is logged and the run is skipped, so rerunning `run.py` retries it.
 
-## Journal version (v3.0)
+## Journal version (v3.1)
 
 The journal manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search under
 Equal Wall-Clock Budgets* extends the study above (now called the exploratory study) with a confirmatory study.

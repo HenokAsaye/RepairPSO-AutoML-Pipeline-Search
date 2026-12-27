@@ -1,7 +1,7 @@
 {
   "title": "Repair-PSO: Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search under Equal Wall-Clock Budgets",
   "upload_type": "software",
-  "description": "<p>Source code, dataset loaders, run logs and LaTeX sources of Repair-PSO, a particle swarm optimiser written from scratch that searches the topology and hyperparameters of machine-learning pipelines and projects every infeasible candidate onto the nearest valid pipeline graph.</p><p>Version 3.0 adds the confirmatory study of the journal manuscript: 21 OpenML-CC18 datasets compared with FLAML, AutoGluon-Tabular, SMAC3, TPOT, NiaAML, CMA-ES, differential evolution and other optimisers under equal wall-clock budgets of 1, 5 and 15 minutes; a constraint study with proposal budgets and a tight resource limit; a scaling benchmark of the exact projection; and the scripts that produce every table and figure. It also keeps the exploratory study of version 2.0 (1950 runs on five datasets).</p>",
+  "description": "<p>Source code, dataset loaders, run logs and LaTeX sources of Repair-PSO, a particle swarm optimiser written from scratch that searches the topology and hyperparameters of machine-learning pipelines and projects every infeasible candidate onto the nearest valid pipeline graph.</p><p>Version 3 adds the confirmatory study of the journal manuscript: 21 OpenML-CC18 datasets compared with FLAML, AutoGluon-Tabular, SMAC3, TPOT, NiaAML, CMA-ES, differential evolution and other optimisers under equal wall-clock budgets of 1, 5 and 15 minutes; a constraint study with proposal budgets and a tight resource limit; a scaling benchmark of the exact projection; and the scripts that produce every table and figure. It also keeps the exploratory study of version 2.0 (1950 runs on five datasets).</p><p>Version 3.1 contains the final manuscript sources: the pseudocode is split into two algorithms, the abstract and conclusion lead with the held-out results, and the figures are redrawn at their printed size. The experiment code, run logs and results are unchanged from version 3.0.</p>",
   "creators": [
     {
       "name": "Elias, Abenezer",
@@ -34,5 +34,5 @@
     "equal wall-clock budget",
     "OpenML-CC18"
   ],
-  "version": "v3.0"
+  "version": "v3.1"
 }

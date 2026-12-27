@@ -1,15 +1,15 @@
-# Group 13: member roster and contribution matrix
+# Authors and contribution matrix
 
-Selected Topics in AI (ST-AI-2026), AAU SITE. Assignment 2, Topic #17, Phase 2 (revised full paper).
-Repair-PSO for AutoML Pipeline Topology Search.
+Repair-PSO: Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search.
+School of Information Technology and Engineering, Addis Ababa University.
 
-| Member | Student ID | Systematic review and gap analysis (paper Section 2) | Code and experiments (paper Sections 3–4) |
-|---|---|---|---|
-| Abenezer Elias (team leader) | UGR/3180/15 | Database searches and search strings (Crossref, Scopus, IEEE Xplore) | Dataset loading and splits for the five OpenML-CC18 datasets, experiment runner for the 1950 runs, progress tracking, run log, OpenML metadata cache |
-| Abel Guta | UGR/0165/15 | Title/abstract and full-text screening, eligibility criteria, PRISMA flow diagram | Repair-PSO with velocity synchronisation, successive halving and the DE hybrid, the death- and soft-penalty variants, the Random Search, TPE and GA baselines, the SMAC3 and TPOT baselines, anytime convergence figures, statistics log |
-| Bezawit Girma | UGR/6425/15 | Summary of key studies, search budgets and topology constraints | Pipeline encoding, exact minimum-distortion projection and multi-fidelity fitness, dependencies, the 1950 run logs and the removed suspended runs, boxplot figures, statistics file |
-| Henok Asaye | UGR/4382/15 | PRISMA screening records and counts, screening, included studies | Unit tests, quick analysis script, README, repository set-up and this file, results and ablation tables, PRISMA screening records, Phase-1 archive |
-| Selamawit Kinetibeb | UGR/9049/15 | Thematic taxonomy, gap analysis matrix and synthesis of the research gap | Statistics, tables and figure generation, pooled statistics for the text, critical-difference diagrams, local copy of the OpenML datasets |
+| Member | Systematic review and gap analysis (paper Section 2) | Code and experiments (paper Sections 3–4) |
+|---|---|---|
+| Abenezer Elias (team leader) | Database searches and search strings (Crossref, Scopus, IEEE Xplore) | Dataset loading and splits for the five OpenML-CC18 datasets, experiment runner for the 1950 runs, progress tracking, run log, OpenML metadata cache |
+| Abel Guta | Title/abstract and full-text screening, eligibility criteria, PRISMA flow diagram | Repair-PSO with velocity synchronisation, successive halving and the DE hybrid, the death- and soft-penalty variants, the Random Search, TPE and GA baselines, the SMAC3 and TPOT baselines, anytime convergence figures, statistics log |
+| Bezawit Girma | Summary of key studies, search budgets and topology constraints | Pipeline encoding, exact minimum-distortion projection and multi-fidelity fitness, dependencies, the 1950 run logs and the removed suspended runs, boxplot figures, statistics file |
+| Henok Asaye | PRISMA screening records and counts, screening, included studies | Unit tests, quick analysis script, README, repository set-up and this file, results and ablation tables, PRISMA screening records, archive of the earlier version |
+| Selamawit Kinetibeb | Thematic taxonomy, gap analysis matrix and synthesis of the research gap | Statistics, tables and figure generation, pooled statistics for the text, critical-difference diagrams, local copy of the OpenML datasets |
 
 ## Files per member
 
