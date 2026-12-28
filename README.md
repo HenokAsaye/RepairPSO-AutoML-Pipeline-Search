@@ -2,10 +2,10 @@
 
 Code, run logs and LaTeX sources for Repair-PSO. The repository holds two studies:
 
-- **Journal version (`v3.1`, current):** the manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML
+- **Journal version (`v3.2`, current):** the manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML
   Pipeline Topology Search under Equal Wall-Clock Budgets*: a confirmatory study on 21 OpenML-CC18 datasets against
   FLAML, AutoGluon-Tabular, SMAC3, TPOT, NiaAML, CMA-ES, DE and other optimisers, longer budgets, a constraint study
-  and a scaling benchmark. See [Journal version](#journal-version-v31) below; the source is in `journal_paper/`.
+  and a scaling benchmark. See [Journal version](#journal-version-v32) below; the source is in `journal_paper/`.
 - **Exploratory study (`v2.0`):** the 1950 runs on five datasets and their first write-up
   (`Repair-PSO_paper.pdf`, source in `main.tex`, `sections/`).
 
@@ -115,7 +115,7 @@ python3 -m venv .venv
   fresh budget; if the repeat also fails, it is scored as having found no pipeline (f = 1). Any other error in a
   single run is logged and the run is skipped, so rerunning `run.py` retries it.
 
-## Journal version (v3.1)
+## Journal version (v3.2)
 
 The journal manuscript *Constraint-Repairing Particle Swarm Optimisation for AutoML Pipeline Topology Search under
 Equal Wall-Clock Budgets* extends the study above (now called the exploratory study) with a confirmatory study.
