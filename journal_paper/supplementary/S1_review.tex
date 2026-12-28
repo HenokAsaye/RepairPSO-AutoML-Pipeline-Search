@@ -623,7 +623,7 @@ extracted, as budgets were extracted for the eleven key studies only (details in
 9  & Zhang et al.~\cite{Zhang2023} & n/a & n/e & \pmark & \xmark & \xmark & \xmark & \xmark \\
 10 & Matsumoto et al.~\cite{Matsumoto2023} & Tree & 20--100 gen. & \cmark & \cmark & \xmark & \pmark & \xmark \\
 11 & Teixeira \& Pappa~\cite{Teixeira2023} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
-12 & Oliveira et al.~\cite{Oliveira2023} & Fixed & 5 gen. & \cmark & \pmark & \xmark & \cmark & \pmark \\
+12 & Oliveira et al.~\cite{Oliveira2023} & Fixed & 5 gen. & \cmark & \pmark & \xmark & \pmark & \pmark \\
 13 & Kenny et al.~\cite{Kenny20242} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
 14 & Getmanov \& Nikitin~\cite{Getmanov2024} & DAG & n/e & \cmark & \cmark & \pmark & \pmark & \xmark \\
 15 & Huang et al.~\cite{Huang2024} & Fixed & 30 gen.\ ($\approx$21 h) & \cmark & \pmark & \pmark & \xmark & \cmark \\
@@ -684,11 +684,12 @@ candidate pipeline costs a full train-and-validate cycle. Throwing infeasible
 candidates away, or merely penalising them, wastes that budget and, under tight
 resource limits such as edge deployment, may leave much of the feasible region
 unexplored, whereas repairing them keeps the whole population usable.
-\textbf{P4} is fully satisfied by only two studies: EDCA~\cite{Simoes2025},
+\textbf{P4} is fully satisfied by only one study, EDCA~\cite{Simoes2025},
 which reports 30 independent runs on AMLB datasets against FLAML and TPOT with
-Bonferroni-corrected Mann--Whitney tests, and ASTeC~\cite{Oliveira2023}, which
+Bonferroni-corrected Mann--Whitney tests. ASTeC~\cite{Oliveira2023} comes close: it
 compares against TPOT, Google Cloud AutoML and MLJAR on 23 public datasets with
-statistical tests. Other studies compare against external systems on public
+statistical tests, but over cross-validation folds and confidence thresholds, not over
+repeated independent runs (P4 partial). Other studies compare against external systems on public
 benchmarks without repeated-run significance testing as the basis of the
 comparison
 \cite{Jurado2023,Arango2023,Getmanov2024,Sa2025,Li2025,Gu2026,Chang2026}, or
@@ -706,14 +707,15 @@ and differential-evolution operators explore in other ways, yet they have
 hardly been tried on open pipeline topologies.
 
 Which studies come closest, then? EDCA~\cite{Simoes2025} and, to a lesser
-extent, ASTeC~\cite{Oliveira2023} combine a genetic algorithm with a rigorous
-protocol (P4). Their pipeline structure, however, is derived from a data
+extent, ASTeC~\cite{Oliveira2023} combine a genetic algorithm with a comparison
+against AutoML systems backed by statistical tests (P4 met by EDCA, partial for ASTeC, whose
+genetic algorithm comes from the DEAP library, P5 partial). Their pipeline structure, however, is derived from a data
 analysis step or fixed per stage and only partly evolved (P2 partial), and
 infeasible candidates are not repaired (P3 absent). NiaAML~\cite{Fister2025}
 uses swarm and evolutionary metaheuristics, but it searches a fixed pipeline
 skeleton (P2 partial) with algorithms from an external library (P5 partial) and has no constraint repair or rigorous protocol (P3,
 P4 absent). Huang et al.~\cite{Huang2024} handle device budgets only through
-early elimination and compare against generic genetic algorithms rather than
+a penalty and early elimination and compare against generic genetic algorithms rather than
 AutoML baselines (P3 partial, P4 absent). On the other side, open-topology
 methods such as EVOSENS~\cite{Nikitin2024} or ProcessML~\cite{Gu2026} search
 unrestricted pipelines, but they rely on genetic programming or LLM generation

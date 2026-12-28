@@ -13,9 +13,9 @@ confirmatory study only the gain over TPOT remains significant.
 With five minutes, Repair-PSO matched FLAML and AutoGluon (0.914 against 0.915 and 0.914) and had the highest mean of six
 methods on the small datasets (0.885 against 0.876--0.881, one seed), but at fifteen minutes the established systems were ahead
 again by about 1 point. Repair guarantees that every evaluated pipeline is feasible; it improves the search when
-proposals are expensive and most of the space is infeasible (3.6 times as many pipelines trained as with rejection and a lower
-loss on all ten datasets), but it did not improve held-out performance, and a
-heuristic repair served as well as the exact projection. The projection itself is cheap up to 16 node slots under
+proposals are limited and most of the space is infeasible (3.6 times as many pipelines trained as with rejection and a lower
+loss on all ten datasets), but under wall-clock budgets it was no better than discarding infeasible pipelines, it did not
+improve held-out performance, and a heuristic repair served at least as well as the exact projection. The projection itself is cheap up to 16 node slots under
 a resource limit, and a greedy fallback covers larger graphs.
 
 Three directions follow from these results. First, constraints that are expensive to evaluate, such as latency or

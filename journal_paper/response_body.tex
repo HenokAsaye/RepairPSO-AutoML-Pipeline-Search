@@ -6,7 +6,7 @@ present the validation loss as the main result. Held-out ROC-AUC and balanced ac
 the validation loss for every method (Table~7), the confirmatory study tests the transfer explicitly on 21
 datasets, and Section~5.5 measures the selection bias that causes the gap (Fig.~5) and tests repeated
 cross-validation as a remedy. The result is stated plainly in the abstract: on held-out data at one minute
-Repair-PSO beats TPOT only, and AutoGluon and FLAML lead by 0.7 and 0.6 points.
+Repair-PSO beats TPOT, and AutoGluon and FLAML lead by 0.7 and 0.6 points.
 
 \comment{``evaluated only valid pipelines, against 66 percent'' --- Misleading comparison: a death penalty discards
 invalid pipelines without training them. Remove.}
@@ -57,10 +57,16 @@ Done; see A above.
 \comment{4. Match claims to evidence: the title and abstract sell repair, but repair is no better than discarding;
 remove the 66\% comparison; say clearly that the best setting (no rungs) was found after the fact.}
 The title follows the review's suggestion. The abstract and contributions now state the repair result as
-measured: it lowers the search loss against rejection only when proposals are limited and constraints are tight, a
-heuristic repair does as well, and held-out scores do not change. Section~5.4 reports when repair does and does not help. The 66\% comparison is removed. Section~4.1 states that the configuration without
+measured: under wall-clock budgets repair is no better than discarding invalid pipelines; it lowers the search loss only
+when proposals are limited and constraints are tight, a heuristic repair does at least as well, and held-out scores do not
+change. Section~5.4 reports when repair does and does not help. The 66\% comparison is removed. Section~4.1 states that the configuration without
 rungs was chosen after the exploratory study and is therefore tested again in the confirmatory study on new seeds
 and 16 new datasets; the threats to validity repeat this (Section~6.1).
+
+\comment{Abstract review: mention that repair was not better than discarding invalid pipelines, and state the scale of the
+study.}
+Done. The abstract says that under wall-clock budgets repair is no better than discarding infeasible pipelines, and it gives
+the scale: 21 datasets with 540 to 48{,}842 rows, 2130 runs, and budgets of one, five and fifteen minutes.
 
 \comment{5. Fairness: SMAC3 searches the 109-dimensional encoding instead of its native space; TPOT pays 5--12\,s of
 Dask start-up inside the 60\,s budget; all methods optimise the same three folds (selection bias).}
@@ -117,7 +123,9 @@ Done; see B.6.
 
 \comment{Suggested title and contribution list.}
 The suggested title is used. The contribution list (Section~1) has three bullets: the problem formulation, the
-algorithm with its repair operator, and the comparison with the state of the art in numbers from the confirmatory study.
+algorithm with its repair operator, and the comparison with the state of the art in numbers from the confirmatory study. The last bullet also carries the
+honest analysis that the review asked for: repair is no better than rejection under wall-clock budgets, successive
+halving does not help, and search-loss gains do not transfer to held-out data.
 
 \comment{``largely solved derivative-free search for well-performing pipelines'' $\rightarrow$ ``Derivative-free search
 already finds good pipelines on small tabular tasks.''}
@@ -144,10 +152,10 @@ those properties, and include a summary table at the end to clearly show the res
 Done. Section~2.1 defines five properties (P1 derivative-free search, P2 open topology, P3 constraint repair, P4
 rigorous benchmark, P5 self-contained nature-inspired optimiser). Section~2.2 compares the three groups of approaches on
 these properties. Section~2.3 ends with Table~1, which marks 13 representative studies from 2023 to 2026 and this work on
-P1--P5 and counts how many of all 33 reviewed studies satisfy each property: 30, 18, 0, 2 and 2. No study satisfies more
+P1--P5 and counts how many of all 33 reviewed studies satisfy each property: 30, 18, 0, 1 and 2. No study satisfies more
 than three properties, and none repairs infeasible pipelines. The matrix of all 33 studies and the marking rules are in
-Supplementary Section~S1.3. While preparing this table we corrected one mark: NiaAML uses the NiaPy library, so P5
-is now partly satisfied instead of satisfied.
+Supplementary Section~S1.3. While preparing this table we corrected two marks from satisfied to partly satisfied: P5 for NiaAML,
+which uses the NiaPy library, and P4 for ASTeC, which tests over folds and not over repeated runs.
 
 \comment{Abstract and introduction: follow the high-impact paper guidelines, quantify the results and explicitly
 compare them to the SOTA.}

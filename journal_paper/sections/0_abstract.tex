@@ -1,13 +1,12 @@
-\abstract{Automated machine learning (AutoML) must find a good pipeline within a fixed time budget.
-Swarm and Bayesian optimisers search pipeline graphs through continuous encodings in which most points are infeasible
-(79\% in ours); penalising or rejecting them can waste the budget. We propose Repair-PSO, a from-scratch particle swarm
-optimiser that projects every infeasible particle onto the nearest acyclic, within-budget pipeline graph and
-re-derives its velocity from the repaired step. In 2130 runs on 21 OpenML-CC18 datasets under equal budgets, we
-compare it with five optimisers on the same encoding, SMAC3, TPOT, FLAML, AutoGluon and NiaAML. At one minute,
-Repair-PSO reaches a mean held-out ROC-AUC of 0.906 and beats TPOT (0.851) by 5.5 percentage points (17 of 21 datasets,
-p~=~0.009; 4.0 without failed TPOT runs); AutoGluon (0.913) and FLAML (0.912) lead by 0.7 and 0.6 points, not
-significantly. At five minutes it matches both (0.914 against 0.914 and 0.915), but at fifteen minutes they lead by
-about 1 point. With few proposals and tight constraints, repair trains 3.6 times as many pipelines as rejection and
-lowers the search loss on all ten datasets (p~=~0.006), but a heuristic repair does as well and held-out scores
-do not change.}
+\abstract{Automated machine learning (AutoML) must find a good pipeline within a fixed budget. Swarm and Bayesian
+optimisers search pipeline graphs through continuous encodings in which most points are infeasible (79\% in ours);
+penalising or rejecting them can waste the budget. We propose Repair-PSO, a from-scratch particle swarm optimiser that
+projects infeasible particles onto the nearest acyclic, within-budget pipeline graph and re-derives their velocity from
+the repaired step. In 2130 runs on 21 OpenML-CC18 datasets (540 to 48,842 rows) under equal budgets, we compare it with
+five optimisers on the same encoding, SMAC3, TPOT, FLAML, AutoGluon and NiaAML. At one minute, its mean held-out ROC-AUC
+is 0.906, beating TPOT (0.851) by 5.5 percentage points (17 of 21 datasets, p~=~0.009; 4.0 without failed TPOT runs);
+AutoGluon and FLAML lead by 0.7 and 0.6 points, not significantly. At five minutes it matches both (0.914 against 0.914
+and 0.915); at fifteen minutes they lead by about 1 point. Under wall-clock budgets, repair is no better than discarding
+infeasible pipelines. With few proposals and tight constraints, it lowers the search loss on all ten datasets
+(p~=~0.006), but a heuristic repair does at least as well and held-out scores do not change.}
 \keywords{Automated machine learning, Pipeline topology search, Particle swarm optimisation, Constraint handling, Repair operator, Benchmarking}

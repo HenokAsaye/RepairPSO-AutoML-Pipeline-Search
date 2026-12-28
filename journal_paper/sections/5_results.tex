@@ -9,8 +9,8 @@ difference is 3.37 ranks, and only TPOT (average rank 6.0) is separated from TPE
 Repair-PSO with rungs (2.4); Repair-PSO is not separated from SMAC3 (5.0) or random search (3.2). On held-out
 ROC-AUC the methods do not differ (Friedman $p=0.315$), and Repair-PSO with rungs has the worst average rank
 (5.2). Among the variants, the one without rungs had the lowest validation loss (0.1412 against 0.1451 with
-rungs), and neither the death penalty (0.1457) nor the heuristic repair (0.1432) was worse than the exact
-projection. These observations motivated the default configuration and the constraint study tested below.
+rungs), and neither the death penalty (0.1457) nor the heuristic repair (0.1432) was clearly worse than the exact
+projection with rungs. These observations motivated the default configuration and the constraint study tested below.
 
 \subsection{Equal-budget comparison at one minute (RQ1)}\label{sec:res-main}
 
@@ -40,7 +40,7 @@ significant ($p\ge0.64$). The gains in validation loss over random search and SM
 carry over to held-out ROC-AUC ($p=0.70$ and $p=0.32$).
 
 \paragraph{Where the established systems win.} The held-out results depend on the size of the data. On the ten
-smallest datasets (at most 1{,}372 rows) Repair-PSO reaches a mean test ROC-AUC of 0.878, the same as FLAML and
+smallest datasets (at most 1{,}372 rows) Repair-PSO reaches a mean test ROC-AUC of 0.878, about the same as FLAML and
 AutoGluon (0.876 each), and all methods except TPOT are within 0.005 of each other. On the four datasets with
 more than 10{,}000 rows FLAML and AutoGluon reach 0.960 and Repair-PSO 0.931. There a single pipeline of our
 operator library takes several seconds to validate, so Repair-PSO trains a median of only nine pipelines in
@@ -94,7 +94,7 @@ FLAML it does not. The variants of Repair-PSO are omitted for readability.}\labe
 Table~\ref{tab:budgets} compares six methods at 60, 300 and 900\,s. At 60\,s, restricted to these six, the
 methods differ (Friedman $p<10^{-4}$), with AutoGluon and FLAML ranked first and TPOT last. At 300\,s the
 differences shrink and are no longer significant (Friedman $p=0.15$, 21 datasets, one seed): the mean held-out
-ROC-AUC of Repair-PSO (0.914) equals that of FLAML (0.915) and AutoGluon (0.914), and no pairwise difference
+ROC-AUC of Repair-PSO (0.914) is level with that of FLAML (0.915) and AutoGluon (0.914), and no pairwise difference
 with Repair-PSO is significant. With the longer budget Repair-PSO becomes the best of the six on the ten smallest
 datasets (mean ROC-AUC 0.885, against 0.876--0.881 for the others), whereas on the four large datasets FLAML and
 AutoGluon still lead (0.962 and 0.963, against 0.948 for Repair-PSO), although the gap halves relative to 60\,s.

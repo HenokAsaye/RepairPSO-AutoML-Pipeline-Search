@@ -32,8 +32,9 @@ models. Recent methods guide the search with pipeline embeddings, performance pr
 learns the graph by gradient descent with an acyclicity penalty (P1 not met, P3 in part), and language-model agents
 write whole pipelines as code \cite{Gu2026} without repairing invalid ones.
 
-\textbf{Nature-inspired search beyond genetic programming.} These are the closest studies. ASTeC
-\cite{Oliveira2023} and EDCA \cite{Simoes2025} pair a genetic algorithm with a rigorous protocol (P4), Huang et al.\
+\textbf{Nature-inspired search beyond genetic programming.} These are the closest studies. EDCA
+\cite{Simoes2025} pairs its own genetic algorithm with a rigorous protocol (P4, P5), ASTeC \cite{Oliveira2023} tests
+against AutoML systems over folds, not repeated runs, with a genetic algorithm from the DEAP library (P4 and P5 in part), Huang et al.\
 \cite{Huang2024} evolve models for edge devices and penalise those above the memory limit (P3 in part), and NiaAML
 \cite{Pecnik2021,Fister2025} uses swarm and evolutionary algorithms from the NiaPy library (P5 in part). All of them
 choose the components of a fixed or partly fixed skeleton (P2 in part).
@@ -51,7 +52,7 @@ are needed.
 \subsection{Research gap}\label{sec:gap-main}
 
 Table~\ref{tab:related} summarises the comparison. Of the 33 reviewed studies, 30 fully satisfy P1 and 18 satisfy
-P2, but only two satisfy P4, two satisfy P5 and none satisfies P3; no study satisfies more than three of the five.
+P2, but only one satisfies P4, two satisfy P5 and none satisfies P3; no study satisfies more than three of the five.
 Methods with an open topology lack repair and a self-contained swarm or evolutionary engine, and nature-inspired engines
 beyond genetic programming lack an open topology. Repair-PSO is designed to close this gap by satisfying all five.
 The marks state what a method provides, not how well it performs; whether repair improves the results is tested in
@@ -81,14 +82,14 @@ ProcessML (2026) \cite{Gu2026} & code & not repaired & \cmark & \cmark & \xmark 
 DAGPipe (2026) \cite{Chang2026} & DAG & acyclicity penalty & \xmark & \pmark & \pmark & \pmark & \xmark \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Nature-inspired search beyond genetic programming}} \\
-ASTeC (2023) \cite{Oliveira2023} & fixed & valid by construction & \cmark & \pmark & \xmark & \cmark & \pmark \\
+ASTeC (2023) \cite{Oliveira2023} & fixed & valid by construction & \cmark & \pmark & \xmark & \pmark & \pmark \\
 Huang et al.\ (2024) \cite{Huang2024} & fixed & memory penalty, early elimination & \cmark & \pmark & \pmark & \xmark & \cmark \\
 EDCA (2025) \cite{Simoes2025} & fixed & valid by construction & \cmark & \pmark & \xmark & \cmark & \cmark \\
 NiaAML (2025) \cite{Fister2025} & fixed & valid by construction & \cmark & \pmark & \xmark & \xmark & \pmark \\
 \midrule
 \textbf{Repair-PSO (this work)} & \textbf{DAG} & \textbf{exact projection (repair)} & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \midrule
-\multicolumn{3}{@{}l}{Reviewed studies that fully satisfy the property (of 33)} & 30 & 18 & 0 & 2 & 2 \\
+\multicolumn{3}{@{}l}{Reviewed studies that fully satisfy the property (of 33)} & 30 & 18 & 0 & 1 & 2 \\
 \bottomrule
 \end{tabularx}
 \end{table}

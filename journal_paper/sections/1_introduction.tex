@@ -20,8 +20,8 @@ preprocessing nodes, 79\% of uniformly drawn points decode to a graph with a dir
 exceeds the resource budget. Penalising such candidates still costs their training time, and rejecting them
 discards whatever the candidate had learned \cite{Coello2002,SalcedoSanz2009}. Repairing them is the third
 option, but none of the 33 recent pipeline-search studies that we reviewed repairs an infeasible pipeline graph
-(Section~\ref{sec:related}). Second, evidence is often weak: only two of these studies compare against independent
-AutoML systems over repeated runs with significance tests \cite{Simoes2025,Oliveira2023}, so it is unclear when a
+(Section~\ref{sec:related}). Second, evidence is often weak: only one of these studies compares against independent
+AutoML systems over repeated runs with significance tests \cite{Simoes2025}, so it is unclear when a
 new search operator helps.
 
 We propose \emph{Repair-PSO}, a particle swarm optimiser written from scratch. After every move, a particle is
@@ -50,9 +50,11 @@ points (better on 17 of 21 datasets, $p=0.009$; 4.0 points without the four TPOT
 (ii)~at five minutes, it matches FLAML and AutoGluon over all datasets (0.914 against 0.915 and 0.914) and has the
 highest mean of six methods on the ten smallest datasets (0.885 against 0.876--0.881; one seed, not significant);
 (iii)~with 200 candidate proposals and a tight resource limit, repair trains 3.6 times as many pipelines as
-rejection (198 against 55) and reaches a lower search loss on all ten datasets tested ($p=0.006$); a heuristic repair does as well, and
-held-out scores do not change. FLAML and AutoGluon remain ahead by 0.6 and 0.7 points at one minute (not significant), mainly
-through the largest datasets, and by about 1 point at fifteen minutes.
+rejection (198 against 55) and reaches a lower search loss on all ten datasets tested ($p=0.006$); a heuristic repair does at least as well,
+and held-out scores do not change. FLAML and AutoGluon remain ahead by 0.6 and 0.7 points at one minute (not significant), mainly
+through the largest datasets, and by about 1 point at fifteen minutes. Under
+wall-clock budgets, repair is no better than rejection, successive halving does not help, and the lower search loss than
+random search and SMAC3 on the same encoding does not carry over to held-out data.
 \end{itemize}
 
 The remainder of this manuscript is organized as follows: Section~\ref{sec:related} defines the desirable
