@@ -1,16 +1,13 @@
-\abstract{Swarm and Bayesian optimisers search machine-learning pipelines through fixed-length continuous
-encodings in which most points decode to invalid pipelines. We propose an exact minimum-distortion projection that
-maps any point to the nearest acyclic pipeline graph within a resource budget, and Repair-PSO, a particle swarm
-optimiser written from scratch that applies the projection after every move and re-derives the velocity from the
-repaired step. A confirmatory study with new seeds on 21 OpenML-CC18 datasets (540 to 48,842 rows) compares it,
-under equal wall-clock budgets and with the dataset as the unit of analysis, with five from-scratch optimisers on
-the same encoding and with SMAC3, TPOT, FLAML, AutoGluon and NiaAML. On held-out data at one minute, Repair-PSO was
-significantly better than TPOT only; AutoGluon and FLAML ranked first, though not significantly, mainly through
-the largest datasets. Its lower validation loss than random search and SMAC3 on our encoding did not carry over
-to held-out data. At five minutes Repair-PSO matched both systems and was best on the small datasets;
-at fifteen minutes they were ahead again. Repair outperformed rejection and penalties only when the budget was
-counted in candidate proposals and most of the space was infeasible; a heuristic repair did as well, and
-held-out performance did not change. The projection takes about 1\,ms (median) for graphs with 16 node slots under a resource limit. Repair
-guarantees that every evaluated pipeline is feasible, but it did not improve held-out performance on small and
-medium tabular data.}
+\abstract{Automated machine learning (AutoML) must find a good pipeline within a fixed time budget.
+Swarm and Bayesian optimisers search pipeline graphs through continuous encodings in which most points are infeasible
+(79\% in ours); penalising or rejecting them can waste the budget. We propose Repair-PSO, a from-scratch particle swarm
+optimiser that projects every infeasible particle onto the nearest acyclic, within-budget pipeline graph and
+re-derives its velocity from the repaired step. In 2130 runs on 21 OpenML-CC18 datasets under equal budgets, we
+compare it with five optimisers on the same encoding, SMAC3, TPOT, FLAML, AutoGluon and NiaAML. At one minute,
+Repair-PSO reaches a mean held-out ROC-AUC of 0.906 and beats TPOT (0.851) by 5.5 percentage points (17 of 21 datasets,
+p~=~0.009; 4.0 without failed TPOT runs); AutoGluon (0.913) and FLAML (0.912) lead by 0.7 and 0.6 points, not
+significantly. At five minutes it matches both (0.914 against 0.914 and 0.915), but at fifteen minutes they lead by
+about 1 point. With few proposals and tight constraints, repair trains 3.6 times as many pipelines as rejection and
+lowers the search loss on all ten datasets (p~=~0.006), but a heuristic repair does as well and held-out scores
+do not change.}
 \keywords{Automated machine learning, Pipeline topology search, Particle swarm optimisation, Constraint handling, Repair operator, Benchmarking}

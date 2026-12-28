@@ -3,67 +3,60 @@
 Most of the effort in applying machine learning to tabular data goes into building the pipeline: choosing
 preprocessing and feature-transformation operators, wiring them together, choosing an estimator and setting
 every hyperparameter. Automated machine learning (AutoML) systems take over this work
-\cite{Feurer2015,Hernandez2025,Kedziora2024,Gijsbers2024}. Every candidate pipeline has to be trained and
-validated before its quality is known, so the search is expensive, and in many deployments it runs under a
-fixed time budget.
+\cite{Feurer2015,Hernandez2025,Kedziora2024,Gijsbers2024}, which matters most where no expert is available to tune a
+model by hand. Every candidate pipeline has to be trained and validated before its quality is known, so the search is
+expensive, and in many deployments it runs under a fixed time budget.
 
-Pipeline topology search treats the structure of the pipeline, i.e.\ which operators are used and how they
-are connected, as part of the search space. Genetic programming systems such as TPOT and its graph-based
+Existing approaches fall into three groups. Genetic programming systems such as TPOT and its graph-based
 successor TPOT2 \cite{Ribeiro2024,Hernandez2025} and evolutionary graph frameworks
-\cite{Nikitin2023,Nikitin2024,Revin2023} do this with variation operators on trees or graphs. Swarm and
-Bayesian optimisers instead need a fixed-length continuous encoding, and there a large part of the space
-is invalid: in our encoding of a pipeline graph with up to eight preprocessing nodes, 79\% of uniformly
-drawn points decode to a graph with a directed cycle or a pipeline that exceeds the resource budget. An
-optimiser over such an encoding has three options \cite{Coello2002,SalcedoSanz2009}: it can penalise
-infeasible candidates, which still costs their training time; it can reject them, which discards whatever
-the candidate had learned; or it can repair them into the feasible set. Repair is common in evolutionary
-computation, but among the 33 recent pipeline-search studies that we reviewed (Supplementary Information),
-none repairs an infeasible pipeline graph back into the feasible region; constraints are handled as extra
-objectives, penalties, simplification or early elimination
-\cite{Guha2023,Chang2026,Getmanov2024,Huang2024,Hernandez2024}.
+\cite{Nikitin2023,Nikitin2024,Revin2023} search the structure of the pipeline with variation operators on trees or
+graphs. Model-based and portfolio systems such as Auto-sklearn \cite{Feurer2015,Feurer2022}, FLAML \cite{Wang2021FLAML} and
+AutoGluon \cite{Erickson2020} reach strong results, but on a fixed structure. Swarm and other nature-inspired methods
+\cite{Fister2025,Simoes2025,Huang2024} choose the components of a given skeleton.
 
-This paper studies repair for swarm-based pipeline topology search and asks when it pays off. We propose
-\emph{Repair-PSO}, a particle swarm optimiser written from scratch over a fixed-length encoding of a bounded
-pipeline graph. After every move, a particle is replaced by its exact minimum-distortion projection onto the
-set of acyclic, within-budget pipelines, computed by branch and bound over node sets and a dynamic programme
-for the minimum-weight feedback arc set; for larger graphs a greedy fallback is available. The velocity of the
-particle is then re-derived from the repaired step, so that the momentum does not carry it straight back into
-the infeasible region. Successive-halving fidelity rungs are available as an option.
+Two limitations remain. First, swarm and Bayesian optimisers need a fixed-length continuous encoding, and once the
+topology is open, a large part of that space is invalid: in our encoding of a pipeline graph with up to eight
+preprocessing nodes, 79\% of uniformly drawn points decode to a graph with a directed cycle or to a pipeline that
+exceeds the resource budget. Penalising such candidates still costs their training time, and rejecting them
+discards whatever the candidate had learned \cite{Coello2002,SalcedoSanz2009}. Repairing them is the third
+option, but none of the 33 recent pipeline-search studies that we reviewed repairs an infeasible pipeline graph
+(Section~\ref{sec:related}). Second, evidence is often weak: only two of these studies compare against independent
+AutoML systems over repeated runs with significance tests \cite{Simoes2025,Oliveira2023}, so it is unclear when a
+new search operator helps.
 
-Our first evaluation of this design, on five small datasets with 30 runs per method, found a lower validation
-loss than SMAC3 and TPOT under an equal one-minute budget, but no gain on held-out data, no benefit of exact
-repair over discarding infeasible pipelines, and a harmful effect of the fidelity rungs. Because the best
-configuration in that study was identified after the fact, and because five datasets give little power to
-rank tests over datasets, we treat that study as \emph{exploratory} and test its conclusions in a
-\emph{confirmatory} study with fresh seeds, 21 datasets of up to 48{,}842 rows, budgets of one, five and
-fifteen minutes, and a wider set of baselines. We also test repair where it should matter, under tight
-resource limits and under budgets counted in candidate proposals. We address four research questions:
-\begin{description}
-\item[RQ1] Under an equal wall-clock budget, how does Repair-PSO compare with from-scratch optimisers on
-the same encoding and with established AutoML systems, in validation loss and in held-out performance?
-\item[RQ2] When does repairing infeasible pipelines help, compared with heuristic repair, rejection and
-penalties?
-\item[RQ3] Do the optional components (successive halving and a repeated cross-validation fitness) help, and
-how large is the selection bias of the validation loss?
-\item[RQ4] How does the exact projection scale with the size of the pipeline graph?
-\end{description}
+We propose \emph{Repair-PSO}, a particle swarm optimiser written from scratch. After every move, a particle is
+replaced by its exact minimum-distortion projection onto the set of acyclic, within-budget pipelines, and its
+velocity is re-derived from the repaired step, so that the momentum does not carry it straight back into the
+infeasible region. A first, \emph{exploratory} study on five datasets with 30 runs per method suggested a lower
+validation loss than SMAC3 and TPOT but showed no gain on held-out data. We therefore test its conclusions in a
+\emph{confirmatory} study with fresh seeds, 21 datasets of up to 48{,}842 rows, budgets of one, five and fifteen
+minutes and more baselines. We ask how Repair-PSO compares with optimisers on the same encoding and with
+established AutoML systems (RQ1), when repair helps compared with heuristic repair, rejection and penalties (RQ2),
+whether successive halving and a repeated cross-validation fitness help and how large the selection bias of the
+validation loss is (RQ3), and how the exact projection scales with the size of the graph (RQ4).
 
-The contributions of this work are:
+The main contributions of this work are summarized as follows:
 \begin{itemize}
-\item an exact minimum-distortion projection onto valid, within-budget pipeline graphs for swarm search, with a
-greedy fallback for larger graphs and measured run times up to 16 node slots;
-\item Repair-PSO, a from-scratch particle swarm optimiser that combines the projection with velocity
-re-synchronisation;
-\item a reproducible equal-budget evaluation in two stages, an exploratory study of 1950 runs and a confirmatory
-study on 21 OpenML-CC18 datasets against five from-scratch optimisers and five AutoML systems, analysed with datasets as the
-unit of analysis;
-\item an honest analysis of when repair helps and when it does not, together with the negative findings on
-successive halving and on the transfer of validation gains to held-out data.
+\item \textbf{Problem formulation.} We formulate pipeline topology search as a derivative-free, constrained
+minimisation over a fixed-length encoding of a bounded pipeline graph, with acyclicity and a resource budget as
+explicit constraints, and position it against 33 recent studies on five desirable properties
+(Table~\ref{tab:related}).
+\item \textbf{Algorithm and repair operator.} We introduce an exact minimum-distortion projection onto acyclic,
+within-budget pipeline graphs and combine it with velocity re-synchronisation in Repair-PSO. The projection takes
+1.2\,ms (median) for graphs with 16 node slots under a resource limit, and a greedy fallback covers larger graphs.
+\item \textbf{Quantified comparison with the state of the art.} In 2130 confirmatory runs on 21 public datasets:
+(i)~at one minute, Repair-PSO raises the mean held-out ROC-AUC from 0.851 (TPOT) to 0.906, a gain of 5.5 percentage
+points (better on 17 of 21 datasets, $p=0.009$; 4.0 points without the four TPOT runs that returned no pipeline);
+(ii)~at five minutes, it matches FLAML and AutoGluon over all datasets (0.914 against 0.915 and 0.914) and has the
+highest mean of six methods on the ten smallest datasets (0.885 against 0.876--0.881; one seed, not significant);
+(iii)~with 200 candidate proposals and a tight resource limit, repair trains 3.6 times as many pipelines as
+rejection (198 against 55) and reaches a lower search loss on all ten datasets tested ($p=0.006$); a heuristic repair does as well, and
+held-out scores do not change. FLAML and AutoGluon remain ahead by 0.6 and 0.7 points at one minute (not significant), mainly
+through the largest datasets, and by about 1 point at fifteen minutes.
 \end{itemize}
 
-\input{sections/1b_findings}
-
-The remainder of the paper is organised as follows. Section~\ref{sec:related} reviews related work.
-Section~\ref{sec:method} presents the encoding, the projection and Repair-PSO. Section~\ref{sec:design}
-describes the experimental design, Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion}
-discusses them together with the threats to validity, and Section~\ref{sec:conclusion} concludes.
+The remainder of this manuscript is organized as follows: Section~\ref{sec:related} defines the desirable
+properties and compares related work against them. Section~\ref{sec:method} presents the problem formulation, the
+projection, Repair-PSO and its complexity. Section~\ref{sec:design} describes the experimental design,
+Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses them together with the
+threats to validity, and Section~\ref{sec:conclusion} concludes with directions for future work.

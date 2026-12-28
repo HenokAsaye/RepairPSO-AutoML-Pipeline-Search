@@ -1,57 +1,95 @@
 \section{Related work}\label{sec:related}
 
-\paragraph{Pipeline search.} AutoML systems for tabular data differ in how much of the pipeline they search.
-Auto-sklearn \cite{Feurer2015,Feurer2022} fixes the structure (data preprocessing, one feature preprocessor,
-one estimator) and selects components and hyperparameters with the random-forest Bayesian optimiser SMAC
-\cite{Hutter2011,Lindauer2022}. FLAML \cite{Wang2021FLAML} searches estimators and their hyperparameters with
-cost-frugal strategies, and AutoGluon-Tabular \cite{Erickson2020} trains a fixed portfolio of models and stacks
-them instead of searching. Topology search is mostly done by genetic programming: TPOT and TPOT2 evolve
-pipelines as trees or graphs \cite{Ribeiro2024,Hernandez2025}, with refined selection and validation
-schemes \cite{Hernandez2024,Hernandez20252,Matsumoto2023}, and evolutionary frameworks search general directed
-acyclic graphs \cite{Nikitin2023,Nikitin2024,Revin2023,Getmanov2024}. Model-based methods guide the search with
-pipeline embeddings, surrogates or meta-knowledge \cite{Arango2023,Zhang2023,Teixeira2025,Kedziora2024}, and
-newer work relaxes the pipeline graph into a differentiable space \cite{Chang2026} or uses language-model
-agents \cite{Gu2026}. Among nature-inspired methods other than genetic programming, NiaAML \cite{Pecnik2021}
-and related engines \cite{Fister2025,Simoes2025,Huang2024} use swarm or evolutionary algorithms to choose the
-components of a fixed pipeline skeleton.
+We define the properties that a pipeline topology search method should have, compare the literature against them, and
+end with the research gap. The basis is a systematic search (1108 records from Crossref, Scopus and IEEE Xplore, 33
+included studies from 2023 to 2026); its protocol, the marking rules and the matrix of all 33 studies are in the
+Supplementary Information.
 
-\paragraph{Constraint handling.} Population-based optimisers handle constraints by penalty functions, by
-rejection (the death penalty), by feasibility-preserving operators, or by repair \cite{Coello2002}. Repair maps
-an infeasible solution to a feasible one and can write it back into the population (Lamarckian) or use it only
-for evaluation (Baldwinian) \cite{SalcedoSanz2009,Whitley1994}. In pipeline search, the reviewed studies
-handle invalid or over-budget pipelines indirectly: as an extra objective \cite{Guha2023}, as a continuous
-acyclicity penalty \cite{Chang2026}, by simplifying over-complex pipelines \cite{Getmanov2024,Nikitin2024}, by
-early elimination under a device budget \cite{Huang2024}, or by removing invalid and timed-out pipelines
-\cite{Hernandez2024,Kedziora2024}. None projects an infeasible pipeline graph onto the feasible set.
+\subsection{Desirable properties}\label{sec:properties}
 
-\paragraph{Evaluation practice.} Budgets in the reviewed studies are stated in incompatible units (generations,
-evaluations, minutes), and only two compare against independent AutoML systems over repeated runs with
-significance tests \cite{Simoes2025,Oliveira2023}. The AutoML Benchmark \cite{Gijsbers2024} recommends equal
-wall-clock budgets on many datasets; for comparisons over datasets, the Friedman test with datasets as blocks
-and Wilcoxon signed-rank tests on per-dataset scores are standard \cite{Demsar2006,Benavoli2016}. Choosing the
-best of many candidates on the same validation folds also biases the validation score downwards
-\cite{Cawley2010,Bischl2023HPO}, so held-out scores are needed to judge the returned pipeline.
+\textbf{P1, derivative-free search:} operators and connections are discrete choices, so the search should not need
+gradients through the pipeline. \textbf{P2, open topology:} the structure (which operators, how many, how connected) is
+searched together with the hyperparameters, instead of filling a fixed skeleton. \textbf{P3, constraint repair:} a
+cyclic or over-budget pipeline is mapped back into the feasible set, not only penalised or discarded. \textbf{P4,
+rigorous benchmark:} the evaluation uses public datasets, independent AutoML baselines, repeated runs and significance
+tests. \textbf{P5, self-contained nature-inspired optimiser:} the search engine is a swarm or evolutionary algorithm
+other than genetic programming, written without an external optimisation library.
 
-Table~\ref{tab:related} positions this work. The systematic search behind this summary (1108 records from
-Crossref, Scopus and IEEE Xplore, 33 included studies from 2023 to 2026) and the full gap-analysis matrix are
-given in the Supplementary Information.
+\subsection{Comparison of existing approaches}\label{sec:comparison}
 
-\begin{table}[t]
-\caption{Representative pipeline-search methods. Topology: whether the pipeline structure is searched.
-Constraints: how invalid or over-budget pipelines are handled.}\label{tab:related}
-\footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.0cm}Y@{}}
+\textbf{Genetic programming and evolutionary graph search.} TPOT and its graph-based successor TPOT2 evolve
+pipelines as trees or graphs \cite{Hernandez2025,Ribeiro2024}, with refined selection and validation schemes
+\cite{Matsumoto2023,Hernandez2024,Hernandez20252}, and evolutionary frameworks search general directed acyclic
+graphs \cite{Nikitin2023,Revin2023,Getmanov2024,Nikitin2024}. These methods satisfy P1 and P2. They avoid or remove
+invalid graphs or simplify over-complex ones, so P3 is met in part at best, and many are compared only with variants
+of the same system (P4 in part).
+
+\textbf{Model-based and emerging search.} Auto-sklearn \cite{Feurer2015,Feurer2022} fixes the structure and
+selects components with the Bayesian optimiser SMAC \cite{Hutter2011,Lindauer2022}, FLAML \cite{Wang2021FLAML}
+searches estimators with cost-frugal strategies, and AutoGluon-Tabular \cite{Erickson2020} stacks a fixed portfolio of
+models. Recent methods guide the search with pipeline embeddings, performance predictors or meta-knowledge
+\cite{Arango2023,Zhang2023,Kedziora2024}. Most of them fill a given skeleton (P2 in part). DAGPipe \cite{Chang2026}
+learns the graph by gradient descent with an acyclicity penalty (P1 not met, P3 in part), and language-model agents
+write whole pipelines as code \cite{Gu2026} without repairing invalid ones.
+
+\textbf{Nature-inspired search beyond genetic programming.} These are the closest studies. ASTeC
+\cite{Oliveira2023} and EDCA \cite{Simoes2025} pair a genetic algorithm with a rigorous protocol (P4), Huang et al.\
+\cite{Huang2024} evolve models for edge devices and penalise those above the memory limit (P3 in part), and NiaAML
+\cite{Pecnik2021,Fister2025} uses swarm and evolutionary algorithms from the NiaPy library (P5 in part). All of them
+choose the components of a fixed or partly fixed skeleton (P2 in part).
+
+\textbf{Constraint handling and evaluation practice.} Population-based optimisers handle constraints by penalties,
+rejection, feasibility-preserving operators or repair \cite{Coello2002}; a repaired solution can be written back into
+the population (Lamarckian) or used only for evaluation (Baldwinian) \cite{SalcedoSanz2009,Whitley1994}. No reviewed
+pipeline-search study uses repair: constraints appear as an extra objective \cite{Guha2023} or a penalty
+\cite{Chang2026,Huang2024}, or are met by simplifying \cite{Getmanov2024,Nikitin2024} or removing pipelines
+\cite{Hernandez2024,Kedziora2024}. For evaluation, equal wall-clock budgets on many datasets \cite{Gijsbers2024} and
+Friedman and Wilcoxon tests with datasets as blocks \cite{Demsar2006,Benavoli2016} are recommended. Selecting the best
+of many candidates on the same folds biases the validation score \cite{Cawley2010,Bischl2023HPO}, so held-out scores
+are needed.
+
+\subsection{Research gap}\label{sec:gap-main}
+
+Table~\ref{tab:related} summarises the comparison. Of the 33 reviewed studies, 30 fully satisfy P1 and 18 satisfy
+P2, but only two satisfy P4, two satisfy P5 and none satisfies P3; no study satisfies more than three of the five.
+Methods with an open topology lack repair and a self-contained swarm or evolutionary engine, and nature-inspired engines
+beyond genetic programming lack an open topology. Repair-PSO is designed to close this gap by satisfying all five.
+The marks state what a method provides, not how well it performs; whether repair improves the results is tested in
+Section~\ref{sec:res-cons}.
+
+\begin{table}[!ht]
+\caption{Summary of related work and research gap: representative studies from 2023 to 2026 against the desirable
+properties P1 (derivative-free), P2 (open topology), P3 (constraint repair), P4 (rigorous benchmark) and P5
+(self-contained nature-inspired optimiser). \cmark{} satisfied, \pmark{} partly satisfied, \xmark{} not
+satisfied. DAG: directed acyclic graph.}\label{tab:related}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.75cm}>{\raggedright\arraybackslash}p{1.15cm}Yccccc@{}}
 \toprule
-Method & Search engine & Topology & Constraints \\
+Study & Topology & Invalid or over-budget pipelines & P1 & P2 & P3 & P4 & P5 \\
 \midrule
-Auto-sklearn \cite{Feurer2015,Feurer2022} & Bayesian optimisation (SMAC) & fixed & forbidden combinations in the space \\
-FLAML \cite{Wang2021FLAML} & cost-frugal search & fixed (estimator only) & not applicable \\
-AutoGluon-Tabular \cite{Erickson2020} & model portfolio and stacking & fixed & not applicable \\
-TPOT / TPOT2 \cite{Ribeiro2024,Hernandez2025} & genetic programming & tree / graph & restricted operators, invalid pipelines removed \\
-Evolutionary graph search \cite{Nikitin2023,Nikitin2024} & evolutionary algorithm & DAG & simplification, rejection \\
-DAGPipe \cite{Chang2026} & gradient descent & relaxed DAG & continuous acyclicity penalty \\
-NiaAML \cite{Pecnik2021} & nature-inspired (e.g.\ PSO) & fixed & not applicable \\
-\textbf{Repair-PSO (this work)} & particle swarm, from scratch & bounded DAG & exact projection onto the feasible set \\
+\multicolumn{8}{@{}l}{\emph{Genetic programming and evolutionary graph search}} \\
+Matsumoto et al.\ (2023) \cite{Matsumoto2023} & tree & valid by construction & \cmark & \cmark & \xmark & \pmark & \xmark \\
+TPOT2 (2024) \cite{Ribeiro2024} & DAG & not repaired & \cmark & \cmark & \xmark & \pmark & \xmark \\
+Lexidate (2024) \cite{Hernandez2024} & DAG & invalid pipelines removed & \cmark & \cmark & \xmark & \pmark & \xmark \\
+Getmanov, Nikitin (2024) \cite{Getmanov2024} & DAG & simplification & \cmark & \cmark & \pmark & \pmark & \xmark \\
+EVOSENS (2024) \cite{Nikitin2024} & DAG & simplification & \cmark & \cmark & \pmark & \xmark & \xmark \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Model-based and emerging search}} \\
+Arango, Grabocka (2023) \cite{Arango2023} & fixed & valid by construction & \cmark & \pmark & \xmark & \pmark & \xmark \\
+Kedziora et al.\ (2024) \cite{Kedziora2024} & fixed & invalid pipelines excluded & \pmark & \pmark & \xmark & \xmark & \xmark \\
+ProcessML (2026) \cite{Gu2026} & code & not repaired & \cmark & \cmark & \xmark & \pmark & \xmark \\
+DAGPipe (2026) \cite{Chang2026} & DAG & acyclicity penalty & \xmark & \pmark & \pmark & \pmark & \xmark \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Nature-inspired search beyond genetic programming}} \\
+ASTeC (2023) \cite{Oliveira2023} & fixed & valid by construction & \cmark & \pmark & \xmark & \cmark & \pmark \\
+Huang et al.\ (2024) \cite{Huang2024} & fixed & memory penalty, early elimination & \cmark & \pmark & \pmark & \xmark & \cmark \\
+EDCA (2025) \cite{Simoes2025} & fixed & valid by construction & \cmark & \pmark & \xmark & \cmark & \cmark \\
+NiaAML (2025) \cite{Fister2025} & fixed & valid by construction & \cmark & \pmark & \xmark & \xmark & \pmark \\
+\midrule
+\textbf{Repair-PSO (this work)} & \textbf{DAG} & \textbf{exact projection (repair)} & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\midrule
+\multicolumn{3}{@{}l}{Reviewed studies that fully satisfy the property (of 33)} & 30 & 18 & 0 & 2 & 2 \\
 \bottomrule
 \end{tabularx}
 \end{table}
+\FloatBarrier

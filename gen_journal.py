@@ -137,6 +137,11 @@ L = table_means(main, mL, DS, "vloss"); A = table_means(main, mA, DS, "test_auc"
 fr = {"loss": friedman(L, mL, True), "auc": friedman(A, mA, False), "bacc": friedman(B, M_ALL, False)}
 vs = {"loss": versus(L, mL, "RPSO", True, 1e-4), "auc": versus(A, mA, "RPSO", False, 1e-4), "bacc": versus(B, M_ALL, "RPSO", False, 1e-4)}
 stats["main"] = dict(datasets=DS, friedman=fr, versus=vs, n_runs=len(main))
+# sensitivity of the TPOT gap: the same comparison without the TPOT runs that returned no pipeline (scored 0.5)
+A_ok = table_means([r for r in main if not (r["m"] == "TPOT" and r.get("failed"))], mA, DS, "test_auc")
+stats["main"]["tpot_without_failures"] = dict(mean_auc=float(np.nanmean(A_ok[:, mA.index("TPOT")])),
+                                              versus=versus(A_ok, mA, "RPSO", False, 1e-4)["TPOT"])
+say("TPOT without failed runs:", stats["main"]["tpot_without_failures"])
 # size groups: the ten smallest datasets (<= 1372 rows) and the four with more than 10,000 rows
 GROUPS = {"small10": ["climate", "wdbc", "ilpd", "credit_approval", "blood_transfusion", "diabetes", "vehicle", "credit_g", "qsar_biodeg", "banknote"],
           "large4": ["phishing", "bank_marketing", "electricity", "adult"]}

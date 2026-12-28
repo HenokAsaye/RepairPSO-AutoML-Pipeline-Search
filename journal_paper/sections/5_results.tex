@@ -33,7 +33,9 @@ critical difference 4.33). AutoGluon (average rank 4.57, mean ROC-AUC 0.9134) an
 first; Repair-PSO (7.07, 0.9062) is in the middle of the from-scratch group. AutoGluon is better than Repair-PSO on
 15 of the 21 datasets and FLAML on 14, but neither difference is significant after Holm's correction
 ($p=0.51$ and $p=0.80$) or by the Nemenyi test (rank differences 2.5 and 1.9). Repair-PSO is significantly
-better than TPOT only (17/0/4, $p=0.009$). On balanced accuracy no pairwise difference with Repair-PSO is
+better than TPOT only (17/0/4, $p=0.009$): the mean ROC-AUC is 5.5 percentage points higher (0.9062 against 0.8511).
+Part of this gap comes from four TPOT runs that returned no pipeline and are scored 0.5; without them it is 4.0
+points (0.8660 for TPOT) and remains significant (16/0/5, $p=0.043$). On balanced accuracy no pairwise difference with Repair-PSO is
 significant ($p\ge0.64$). The gains in validation loss over random search and SMAC3 on the encoding do not
 carry over to held-out ROC-AUC ($p=0.70$ and $p=0.32$).
 
@@ -170,7 +172,7 @@ seeds) and median over datasets (bars). Positive values are worse than Repair-PS
 \subsection{Optional components and selection bias (RQ3)}\label{sec:res-bias}
 
 \paragraph{Successive halving.} With rungs, Repair-PSO trains a quarter as many pipelines at full fidelity (111
-against 484 per run). Its validation loss is worse on 12 of the 21 datasets and its average rank lower (5.90
+against 484 per run). Its validation loss is worse on 12 of the 21 datasets and its average rank is worse (5.90
 against 5.02), but neither this nor any held-out difference is significant ($p=1.0$). The exploratory
 finding that the rungs hurt is therefore not confirmed as a significant effect, but nothing indicates that they
 help at these budgets, and the default without rungs is the simpler choice.

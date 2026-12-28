@@ -18,12 +18,16 @@
 \usepackage{algpseudocode}
 \usepackage{listings}
 \usepackage{tabularx}
+\usepackage{placeins}
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage{xurl}                 % long URLs and DOIs break across lines
 \graphicspath{{figures/}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\DeclareRobustCommand{\cmark}{\checkmark}
+\DeclareRobustCommand{\xmark}{--}
+\DeclareRobustCommand{\pmark}{\tikz[baseline=-0.55ex]{\draw (0,0) circle (0.8ex);\fill (0,-0.8ex) arc (-90:90:0.8ex) -- cycle;}}
 \raggedbottom
 
 \begin{document}

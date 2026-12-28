@@ -436,8 +436,9 @@ enforced by construction, by excluding or removing invalid candidates
 \cite{Huang2024,Chang2026} or by pruning harmful nodes and edges
 \cite{Nikitin2024}, and never by repairing an infeasible DAG back into the
 feasible region. These observations shaped our own protocol: one wall-clock
-budget per run that is identical for every compared method, 30 independent
-runs, an explicit bound on the number of DAG nodes, and a repair operator that
+budget per run that is identical for every compared method, repeated
+independent runs (30 per method and dataset in the exploratory study, four in
+the one-minute confirmatory comparison), an explicit bound on the number of DAG nodes, and a repair operator that
 restores acyclicity and resource feasibility (property P3).
 
 \subsubsection{Synthesis by research question.}
@@ -518,7 +519,7 @@ moves particles by velocity updates instead of crossover and subtree mutation;
 feasibility is restored by an explicit projection onto the feasible set.
 
 \subsubsection{Other nature-inspired heuristics.}
-Self-contained engines beyond GP include Baldwin-effect genetic
+Engines beyond GP include Baldwin-effect genetic
 algorithms~\cite{Huang2024}, data-centric evolution~\cite{Simoes2025},
 migration models~\cite{Jurado2023} and swarm or differential-evolution
 component search~\cite{Fister2025}. They search fixed or partly fixed pipeline
@@ -579,7 +580,8 @@ method with established systems on one protocol is reported in Section~5 of the 
   model-size budgets) are explicitly repaired back into the feasible region
   rather than only penalised or discarded. \pmark: constraints are handled
   only indirectly, e.g.\ as an extra objective or penalty, by simplification
-  or by early elimination.
+  or by early elimination under a resource budget. \xmark: pipelines are valid
+  by construction or invalid ones are simply removed.
   \item[P4 -- Rigorous benchmark protocol.] Evaluation on public benchmarks
   against strong, independent AutoML baselines, over multiple independent
   runs, with statistical significance testing. \pmark: public benchmarks and
@@ -635,7 +637,7 @@ extracted, as budgets were extracted for the eleven key studies only (details in
 23 & Sim\~{o}es \& Correia~\cite{Simoes2025} & Fixed & 900 s & \cmark & \pmark & \xmark & \cmark & \cmark \\
 24 & Hernandez et al.~\cite{Hernandez20252} & DAG & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
 25 & de S\'{a} et al.~\cite{Sa2025} & Tree & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
-26 & Fister et al.~\cite{Fister2025} & Fixed & none fixed & \cmark & \pmark & \xmark & \xmark & \cmark \\
+26 & Fister et al.~\cite{Fister2025} & Fixed & none fixed & \cmark & \pmark & \xmark & \xmark & \pmark \\
 27 & Hernandez et al.~\cite{Hernandez2025} & Tree/DAG & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
 28 & Teixeira \& Pappa~\cite{Teixeira2025} & Tree & n/e & \cmark & \cmark & \xmark & \xmark & \xmark \\
 29 & Li et al.~\cite{Li2025} & Fixed & n/e & \cmark & \pmark & \xmark & \pmark & \xmark \\
@@ -644,7 +646,7 @@ extracted, as budgets were extracted for the eleven key studies only (details in
 32 & Gu et al.~\cite{Gu2026} & Code & n/e & \cmark & \cmark & \xmark & \pmark & \xmark \\
 33 & Chang \& Liu~\cite{Chang2026} & DAG ($K{=}12$, depth $\le 3$) & 200 epochs ($\approx$27 min) & \xmark & \pmark & \pmark & \pmark & \xmark \\
 \midrule
-   & \textbf{Proposed work (ours)} & \textbf{DAG ($K{\le}8$)} & \textbf{60 s wall-clock} & \cmark & \cmark & \cmark & \cmark & \cmark \\
+   & \textbf{Proposed work (ours)} & \textbf{DAG ($K{\le}8$)} & \textbf{60--900 s wall-clock} & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -693,9 +695,11 @@ comparison
 compare only against variants of the same system
 \cite{Kenny2023,Kenny2024,Ribeiro2024,Matsumoto2023,Hernandez2024}.
 \textbf{P5}, finally, is rare because genetic programming dominates the field.
-A self-contained nature-inspired engine beyond GP appears in just three
-studies: NiaAML~\cite{Fister2025}, EDCA~\cite{Simoes2025} and the
-Baldwin-effect genetic algorithm of Huang et al.~\cite{Huang2024}. The point is
+A self-contained nature-inspired engine beyond GP appears in just two
+studies: EDCA~\cite{Simoes2025} and the
+Baldwin-effect genetic algorithm of Huang et al.~\cite{Huang2024};
+NiaAML~\cite{Fister2025} takes its swarm and evolutionary algorithms from the
+NiaPy library (P5 partial). The point is
 not academic, since GP-based pipeline search is prone to bloat (pipelines grow
 without getting fitter) and to an early loss of population diversity. Swarm
 and differential-evolution operators explore in other ways, yet they have
@@ -707,7 +711,7 @@ protocol (P4). Their pipeline structure, however, is derived from a data
 analysis step or fixed per stage and only partly evolved (P2 partial), and
 infeasible candidates are not repaired (P3 absent). NiaAML~\cite{Fister2025}
 uses swarm and evolutionary metaheuristics, but it searches a fixed pipeline
-skeleton (P2 partial) and has no constraint repair or rigorous protocol (P3,
+skeleton (P2 partial) with algorithms from an external library (P5 partial) and has no constraint repair or rigorous protocol (P3,
 P4 absent). Huang et al.~\cite{Huang2024} handle device budgets only through
 early elimination and compare against generic genetic algorithms rather than
 AutoML baselines (P3 partial, P4 absent). On the other side, open-topology
@@ -720,7 +724,7 @@ pipeline topologies together with their hyperparameters and explicitly repairs
 infeasible candidates. It is the only study in Table~\ref{tab:gap-matrix} that
 fully satisfies all five properties, and the only one that fully satisfies P3.
 Its evaluation in the main paper is designed to meet P4: 21 datasets of the
-OpenML-CC18 suite; SMAC3, TPOT, FLAML, AutoGluon and NiaAML as established systems; six from-scratch
+OpenML-CC18 suite; SMAC3, TPOT, FLAML, AutoGluon and NiaAML as established systems; five from-scratch
 optimisers on the same encoding; one wall-clock budget for every method; and rank and signed-rank tests with
 the dataset as the unit of analysis. The marks in the last row of Table~\ref{tab:gap-matrix} state what the
 method is designed to provide, not a measured advantage: whether constraint repair improves the results is a

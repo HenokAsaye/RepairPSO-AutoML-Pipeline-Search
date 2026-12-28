@@ -1,5 +1,6 @@
 runs without a pipeline (scored as failures): {'DE': 2, 'DP': 2, 'NIAAML': 2, 'RPSO_RCV': 1, 'TPOT': 4}
 main: 1260 runs, 21 datasets, methods ['RPSO', 'RPSO_SH', 'RPSO_RCV', 'DP', 'RS', 'TPE', 'GA', 'DE', 'CMAES', 'SMAC', 'SMAC_N', 'TPOT', 'FLAML', 'AG', 'NIAAML']
+TPOT without failed runs: {'mean_auc': 0.8660216131096495, 'versus': {'w': 16, 't': 0, 'l': 5, 'p': 0.0032787322998046875, 'n': 21, 'p_holm': 0.04262351989746094}}
 size group small10: mean test AUC {'TPE': 0.8805, 'DE': 0.8802, 'SMAC_N': 0.8798, 'GA': 0.879, 'CMAES': 0.8784, 'RPSO_RCV': 0.8784, 'RS': 0.8784, 'RPSO': 0.8777, 'RPSO_SH': 0.8769, 'SMAC': 0.8763, 'FLAML': 0.8762, 'AG': 0.8762, 'DP': 0.876, 'TPOT': 0.8622}
 size group large4: mean test AUC {'FLAML': 0.9602, 'AG': 0.96, 'GA': 0.9319, 'RPSO': 0.9314, 'TPE': 0.9306, 'RPSO_SH': 0.93, 'SMAC_N': 0.921, 'CMAES': 0.9194, 'SMAC': 0.9121, 'RS': 0.9018, 'RPSO_RCV': 0.8929, 'DP': 0.8728, 'DE': 0.8585, 'TPOT': 0.7739}
 new16 Friedman loss: p=3.20e-09 CD=4.17 {'FLAML': 3.75, 'CMAES': 4.75, 'RPSO': 5.41, 'TPE': 5.5, 'GA': 5.78, 'DP': 5.81, 'DE': 5.81, 'SMAC_N': 5.94, 'RPSO_SH': 6.25, 'RS': 8.56, 'SMAC': 8.81, 'TPOT': 11.62}

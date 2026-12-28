@@ -1,12 +1,12 @@
 \section*{A. Comments on the annotated manuscript (Dr.~Beakal)}
 
 \comment{Overall assessment: major revision. Validation gains do not transfer to held-out data.}
-We agree, and the revised paper is built around this point. The title, abstract, contributions and conclusion no
-longer present the validation loss as the main result. Held-out ROC-AUC and balanced accuracy are reported next to
+We agree, and the revised paper is built around this point. The title, abstract, contributions and conclusion do not
+present the validation loss as the main result. Held-out ROC-AUC and balanced accuracy are reported next to
 the validation loss for every method (Table~7), the confirmatory study tests the transfer explicitly on 21
 datasets, and Section~5.5 measures the selection bias that causes the gap (Fig.~5) and tests repeated
-cross-validation as a remedy. The result is stated plainly in the abstract: on held-out data Repair-PSO is not
-better than the other optimisers, and AutoGluon and FLAML rank higher.
+cross-validation as a remedy. The result is stated plainly in the abstract: on held-out data at one minute
+Repair-PSO beats TPOT only, and AutoGluon and FLAML lead by 0.7 and 0.6 points.
 
 \comment{``evaluated only valid pipelines, against 66 percent'' --- Misleading comparison: a death penalty discards
 invalid pipelines without training them. Remove.}
@@ -16,21 +16,21 @@ actually trained and the time spent on infeasible pipelines, which is the meanin
 
 \comment{``4.8\% lower validation loss than SMAC3'' --- This is the search objective. Held-out ROC-AUC shows no
 difference ($p=0.22$). Do not headline it.}
-The abstract no longer leads with the validation loss. It reports the held-out result first and gives the
-validation result only together with its limitation. With datasets as blocks, the old 4.8\% gain over SMAC3 is not
+The abstract no longer reports the 4.8\% figure. Its main numbers are held-out ROC-AUC values; the search loss appears only
+for the constraint study, together with the statement that it brings no held-out gain. With datasets as blocks, the old 4.8\% gain over SMAC3 is not
 significant in the exploratory study, and in the confirmatory study Repair-PSO beats SMAC3 only on our encoding,
 not on SMAC3's native space (Section~5.2).
 
 \comment{``Repairing instead of penalising \ldots'' --- Not supported by Table 14. Replace with the honest message
 in your conclusion.}
-Replaced. The sentence now reads, as suggested in the review, that repair guarantees that every evaluated pipeline
-is feasible but did not improve held-out performance. The conclusion states where repair helps and where it does
+Replaced. The conclusion now says, as suggested in the review, that repair guarantees that every evaluated pipeline
+is feasible but did not improve held-out performance, and the abstract says that held-out scores do not change. The conclusion states where repair helps and where it does
 not, based on the new constraint study (Section~5.4).
 
 \comment{A full PRISMA systematic review does not belong in a methods paper. Cut this to 1--1.5 pages of focused
 related work with one comparison table.}
-Section~2 is now about 1.5 pages with one comparison table (Table~1). The full review (search strings, selection
-counts, the 33 included studies and the gap matrix) is in Supplementary Section~S1.
+Section~2 is now less than 1.5 pages of text with one comparison table (Table~1). The full review (search strings, selection
+counts, the 33 included studies and the full gap matrix) is in Supplementary Section~S1.
 
 \comment{Student ID / course roster (highlighted on page 1).}
 Removed. The paper uses the Springer Nature author block with affiliations only; the contributions are in the
@@ -57,8 +57,8 @@ Done; see A above.
 \comment{4. Match claims to evidence: the title and abstract sell repair, but repair is no better than discarding;
 remove the 66\% comparison; say clearly that the best setting (no rungs) was found after the fact.}
 The title follows the review's suggestion. The abstract and contributions now state the repair result as
-measured: repair is not better than discarding or heuristic repair in the main comparison, and Section~5.4 reports
-when it does and does not help. The 66\% comparison is removed. Section~4.1 states that the configuration without
+measured: it lowers the search loss against rejection only when proposals are limited and constraints are tight, a
+heuristic repair does as well, and held-out scores do not change. Section~5.4 reports when repair does and does not help. The 66\% comparison is removed. Section~4.1 states that the configuration without
 rungs was chosen after the exploratory study and is therefore tested again in the confirmatory study on new seeds
 and 16 new datasets; the threats to validity repeat this (Section~6.1).
 
@@ -116,8 +116,8 @@ Done; see B.6.
 \section*{D. Writing}
 
 \comment{Suggested title and contribution list.}
-The suggested title is used. The contribution list (Section~1) follows the suggestion, updated to the confirmatory
-study.
+The suggested title is used. The contribution list (Section~1) has three bullets: the problem formulation, the
+algorithm with its repair operator, and the comparison with the state of the art in numbers from the confirmatory study.
 
 \comment{``largely solved derivative-free search for well-performing pipelines'' $\rightarrow$ ``Derivative-free search
 already finds good pipelines on small tabular tasks.''}
@@ -136,3 +136,30 @@ Benchmark (Gijsbers et al., 2024) is cited for evaluation practice (Section~2) a
 \comment{List Beakal Gizachew Assefa as corresponding author; the Overleaf project must compile without errors.}
 Done. The project compiles with pdfLaTeX and BibTeX without errors or undefined references; the supplement is a
 second document in the same project (\texttt{supplementary.tex}).
+
+\section*{E. Further comments on the summary table, the abstract and the contributions}
+
+\comment{Related work and summary table: first define the desirable properties, compare the reviewed papers based on
+those properties, and include a summary table at the end to clearly show the research gap.}
+Done. Section~2.1 defines five properties (P1 derivative-free search, P2 open topology, P3 constraint repair, P4
+rigorous benchmark, P5 self-contained nature-inspired optimiser). Section~2.2 compares the three groups of approaches on
+these properties. Section~2.3 ends with Table~1, which marks 13 representative studies from 2023 to 2026 and this work on
+P1--P5 and counts how many of all 33 reviewed studies satisfy each property: 30, 18, 0, 2 and 2. No study satisfies more
+than three properties, and none repairs infeasible pipelines. The matrix of all 33 studies and the marking rules are in
+Supplementary Section~S1.3. While preparing this table we corrected one mark: NiaAML uses the NiaPy library, so P5
+is now partly satisfied instead of satisfied.
+
+\comment{Abstract and introduction: follow the high-impact paper guidelines, quantify the results and explicitly
+compare them to the SOTA.}
+Done. The abstract (200 words) follows the five parts of the guidelines and states the results in numbers: a mean
+held-out ROC-AUC of 0.906 against 0.851 for TPOT (+5.5 percentage points, 17 of 21 datasets, $p=0.009$), $-0.7$ and
+$-0.6$ points against AutoGluon and FLAML at one minute (not significant), the same level at five minutes and about
+$-1$ point at fifteen minutes. The introduction follows the prescribed order: significance, grouped related work, gaps,
+proposed solution, contributions, organisation.
+
+\comment{Contributions: the final contribution bullet should highlight the experimental results with the actual
+numbers showing where and by how much the method improves on existing work.}
+Done. The third and last bullet gives the numbers for each setting in which Repair-PSO improves on or matches existing
+methods (one minute against TPOT, five minutes against FLAML and AutoGluon, limited proposals against rejection) and
+names the settings in which FLAML and AutoGluon remain ahead. Because four TPOT runs returned no pipeline, the gain over
+TPOT is also given without them (4.0 points, $p=0.043$, Section~5.2).
