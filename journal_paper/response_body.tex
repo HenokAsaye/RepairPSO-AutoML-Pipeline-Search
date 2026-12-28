@@ -1,12 +1,15 @@
 \section*{A. Comments on the annotated manuscript (Dr.~Beakal)}
 
-\comment{Overall assessment: major revision. Validation gains do not transfer to held-out data.}
-We agree, and the revised paper is built around this point. The title, abstract, contributions and conclusion do not
+\comment{Overall assessment: major revision. Validation gains do not transfer to held-out data; repair not better than
+discarding.}
+We agree, and the revised paper is built around both points. The title, abstract, contributions and conclusion do not
 present the validation loss as the main result. Held-out ROC-AUC and balanced accuracy are reported next to
 the validation loss for every method (Table~7), the confirmatory study tests the transfer explicitly on 21
 datasets, and Section~5.5 measures the selection bias that causes the gap (Fig.~5) and tests repeated
 cross-validation as a remedy. The result is stated plainly in the abstract: on held-out data at one minute
-Repair-PSO beats TPOT, and AutoGluon and FLAML lead by 0.7 and 0.6 points.
+Repair-PSO beats TPOT, and AutoGluon and FLAML lead by 0.7 and 0.6 points. The abstract, the last
+contribution bullet and the conclusion also state that under wall-clock budgets repair is no better than discarding
+infeasible pipelines (Sections~5.2 and 5.4).
 
 \comment{``evaluated only valid pipelines, against 66 percent'' --- Misleading comparison: a death penalty discards
 invalid pipelines without training them. Remove.}
